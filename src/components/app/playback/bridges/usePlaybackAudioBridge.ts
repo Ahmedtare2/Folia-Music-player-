@@ -16,6 +16,7 @@ import { markProgrammaticPause, registerPlaybackFadeGraph } from '../../../../se
 import {
     bindAudioElementToNativeExoPlayer,
     getInterpolatedAndroidPlaybackPositionSec,
+    msSinceAndroidNativePlaying,
     isAndroidSafStreamUrl,
     loadAndroidNativeTrack,
     pauseAndroidNativeAudio,
@@ -457,7 +458,10 @@ export function usePlaybackAudioBridge({
             // that gives the deck its real source, and that run is the one meant to start it.
             if (useNativeExoPlayer) {
                 bindAudioElementToNativeExoPlayer(audioRef.current, true);
-                const autoPlayWanted = Boolean(shouldAutoPlayRef.current && !isAutoplayHeld && !suppressAutoplayRef.current);
+                // Skipping to the next song while the native player was playing carries on playing: the pause that
+                // the old song's teardown fires can clear the autoplay intent before this effect runs.
+                const wasJustPlaying = msSinceAndroidNativePlaying() < 3000;
+                const autoPlayWanted = Boolean((shouldAutoPlayRef.current || wasJustPlaying) && !isAutoplayHeld && !suppressAutoplayRef.current);
                 if (lastLoadedExoSrcRef.current !== audioSrc) {
                     lastLoadedExoSrcRef.current = audioSrc;
                     const handover = nativeHandoverRef.current;
@@ -469,7 +473,7 @@ export function usePlaybackAudioBridge({
                         suppressAutoplayRef.current = false;
                         shouldAutoPlayRef.current = false;
                         setPlayerState(PlayerState.PAUSED);
-                    } else if (shouldAutoPlayRef.current) {
+                    } else if (autoPlayWanted) {
                         shouldAutoPlayRef.current = false;
                         setPlayerState(PlayerState.PLAYING);
                     }

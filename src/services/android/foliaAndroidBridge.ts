@@ -1184,6 +1184,11 @@ const getNowPerfMs = (): number => (
         : Date.now()
 );
 
+let lastNativePlayingAtPerfMs = -1e9;
+let nativeCommandGeneration = 0;
+/** Milliseconds since the native player last reported itself playing (large when it never did). */
+export const msSinceAndroidNativePlaying = (): number => getNowPerfMs() - lastNativePlayingAtPerfMs;
+
 export const updateAndroidPlaybackClockAnchor = (
     raw: Partial<FoliaNativePlaybackClockAnchor> | null | undefined,
 ): StampedPlaybackClockAnchor | null => {
@@ -1222,6 +1227,7 @@ export const updateAndroidPlaybackClockAnchor = (
         reason: raw.reason ?? 'sync',
     };
     latestPlaybackClockAnchor = stamped;
+    if (isPlaying && !ended && stamped.reason !== 'track-change') lastNativePlayingAtPerfMs = nowPerf;
     clockAnchorSubscribers.forEach(cb => {
         try {
             cb(stamped);
@@ -1344,6 +1350,7 @@ export const loadAndroidNativeTrack = async (
     const plugin = getNativePlugin();
     if (!plugin?.loadTrack) return null;
     nativeExoPlayerRoutingActive = true;
+    nativeCommandGeneration += 1;
     const startPosMs = Math.max(0, Math.round(options.startPositionMs ?? 0));
     const speed = options.playbackSpeed && options.playbackSpeed > 0 ? options.playbackSpeed : 1;
     updateAndroidPlaybackClockAnchor({
@@ -1387,8 +1394,10 @@ export const playAndroidNativeAudio = async (): Promise<StampedPlaybackClockAnch
         reason: 'play',
     });
     try {
+        const gen = nativeCommandGeneration;
         const res = await plugin.play();
-        return updateAndroidPlaybackClockAnchor({ ...res, isPlaying: true, reason: 'play' });
+        if (gen !== nativeCommandGeneration) return latestPlaybackClockAnchor;
+        return updateAndroidPlaybackClockAnchor({ ...res, positionMs: undefined, isPlaying: true, reason: 'play' });
     } catch {
         return latestPlaybackClockAnchor;
     }
@@ -1404,8 +1413,10 @@ export const pauseAndroidNativeAudio = async (): Promise<StampedPlaybackClockAnc
         reason: 'pause',
     });
     try {
+        const gen = nativeCommandGeneration;
         const res = await plugin.pause();
-        return updateAndroidPlaybackClockAnchor({ ...res, isPlaying: false, reason: 'pause' });
+        if (gen !== nativeCommandGeneration) return latestPlaybackClockAnchor;
+        return updateAndroidPlaybackClockAnchor({ ...res, positionMs: undefined, isPlaying: false, reason: 'pause' });
     } catch {
         return latestPlaybackClockAnchor;
     }
@@ -1423,10 +1434,14 @@ export const seekAndroidNativeAudio = async (
     });
     if (!plugin?.seekTo) return latestPlaybackClockAnchor;
     try {
+        const gen = nativeCommandGeneration;
         const res = await plugin.seekTo({ positionMs: clampedMs });
+        if (gen !== nativeCommandGeneration) return latestPlaybackClockAnchor;
+        // The reply's play state comes from a snapshot that can be stale (the bridge answers off the main
+        // thread), so only the duration is taken from it; the player's own events carry the play state.
         return updateAndroidPlaybackClockAnchor({
-            ...res,
-            positionMs: res?.positionMs ?? clampedMs,
+            durationMs: res?.durationMs,
+            positionMs: clampedMs,
             ended: false,
             reason: 'seek',
         });
