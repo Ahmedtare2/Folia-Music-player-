@@ -126,6 +126,24 @@ export function usePlaybackAudioBridge({
     const wasNativeRef = useRef(false);
     const handoverSrcRef = useRef<string | null>(audioSrc);
     const nativeHandoverRef = useRef<{ positionMs: number; playing: boolean } | null>(null);
+    // The web element's last good position for this source, so a reload or reset that lands in the same commit
+    // as the engine switch cannot turn the handover into a restart from 0.
+    const lastWebPositionRef = useRef<{ src: string | null; sec: number }>({ src: audioSrc, sec: 0 });
+    useEffect(() => {
+        if (useNativeExoPlayer) return undefined;
+        const timer = window.setInterval(() => {
+            const el = audioRef.current;
+            if (!el || !audioSrc) return;
+            const sec = el.currentTime || 0;
+            const last = lastWebPositionRef.current;
+            if (last.src !== audioSrc) {
+                lastWebPositionRef.current = { src: audioSrc, sec };
+            } else if (sec > 0) {
+                last.sec = sec;
+            }
+        }, 250);
+        return () => window.clearInterval(timer);
+    }, [audioRef, audioSrc, useNativeExoPlayer]);
     useEffect(() => {
         const element = audioRef.current;
         const sameSong = handoverSrcRef.current === audioSrc;
@@ -134,7 +152,8 @@ export function usePlaybackAudioBridge({
         wasNativeRef.current = useNativeExoPlayer;
         if (element && sameSong && useNativeExoPlayer && !wasNative && audioSrc) {
             // Web engine -> native: read the web element BEFORE it is bound (and muted) to the native player.
-            const positionMs = Math.round((element.currentTime || 0) * 1000);
+            const trackedSec = lastWebPositionRef.current.src === audioSrc ? lastWebPositionRef.current.sec : 0;
+            const positionMs = Math.round(Math.max(element.currentTime || 0, trackedSec) * 1000);
             const playing = !element.paused && !element.ended;
             if (positionMs > 0 || playing) {
                 nativeHandoverRef.current = { positionMs, playing };

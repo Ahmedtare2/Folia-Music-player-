@@ -19,7 +19,10 @@ export const describeNativeEqStatus = (status: FoliaNativeEqStatus | null, nativ
         return { running: false, text: 'Native engine is playing, but its EQ did not answer. This build may be missing the native EQ.' };
     }
     if (!status.configured) {
-        return { running: false, text: `Native engine is playing, but its EQ cannot process this audio format (${status.format || 'unknown'}).` };
+        if (!status.format) {
+            return { running: false, text: 'Native engine is playing, but audio is not passing through its EQ yet (no format reported).' };
+        }
+        return { running: false, text: `Native engine is playing, but its EQ cannot process this audio format (${status.format}).` };
     }
     const khz = (status.sampleRate / 1000).toFixed(1).replace(/\.0$/, '');
     const format = `${khz} kHz, ${status.channels} ch, ${status.format}`;

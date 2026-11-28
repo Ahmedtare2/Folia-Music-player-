@@ -363,7 +363,7 @@ public class FoliaPlaybackService extends Service {
                 boolean enableAudioTrackPlaybackParams
             ) {
                 return new DefaultAudioSink.Builder(context)
-                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableFloatOutput(false)
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                     .setAudioProcessors(new androidx.media3.common.audio.AudioProcessor[] {
                         new FoliaEqAudioProcessor()
@@ -372,14 +372,22 @@ public class FoliaPlaybackService extends Service {
             }
         }
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
-            .setEnableAudioFloatOutput(true);
+            .setEnableAudioFloatOutput(false);
 
         AudioAttributes audioAttributes = new AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build();
 
-        exoPlayer = new ExoPlayer.Builder(this, renderersFactory)
+        // MP3 files without a Xing/VBRI header (and ADTS/AMR) are "unseekable" to ExoPlayer by default, so every
+        // seek and every start position fell back to 0. Constant-bitrate seeking plus the MP3 index make them seekable.
+        androidx.media3.extractor.DefaultExtractorsFactory extractorsFactory =
+            new androidx.media3.extractor.DefaultExtractorsFactory()
+                .setConstantBitrateSeekingEnabled(true)
+                .setMp3ExtractorFlags(androidx.media3.extractor.mp3.Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING);
+
+        exoPlayer = new ExoPlayer.Builder(this, renderersFactory,
+                new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this, extractorsFactory))
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
