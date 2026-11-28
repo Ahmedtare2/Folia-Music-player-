@@ -2,7 +2,7 @@ Folia Android Diagnostic Debug APK Build Summary
 ================================================
 Version: 0.8.2
 Branch: main
-Commit: a1d031195ddc85d2db3cb869fc79fffd96a94fa0
+Commit: b674662d1e76c76bf52755790aafdcb8a43890da
 APK File: Folia-0.8.2-android-debug.apk
-Size: 21M (21875160 bytes)
-SHA-256: de5327a42b11ddcef830c3d7f9b86508f433c75e0b9206c76206bb9be83b5852
+Size: 21M (21875244 bytes)
+SHA-256: 1f8b8306b4e7def05058b9a8307c33481e977fedb8b32d7c754e80329264cf14
