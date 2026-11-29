@@ -1659,8 +1659,16 @@ export const bindAudioElementToNativeExoPlayer = (
         },
     });
 
+    // `loadedmetadata` means "a new song's length is known". The player reports 'ready' again after every
+    // seek (it buffers, then is ready), and the app answers loadedmetadata by resetting the clock to 0, so
+    // each seek snapped the bar back to the start. Fire it once per loaded song, when its length is first known.
+    let metadataSentForLoad = false;
     const unbindSub = subscribeAndroidPlaybackClockAnchor((anchor) => {
-        if (anchor.reason === 'ready' || anchor.reason === 'track-change') {
+        if (anchor.reason === 'track-change') {
+            metadataSentForLoad = false;
+        }
+        if (!metadataSentForLoad && (anchor.durationMs ?? 0) > 0 && (anchor.reason === 'ready' || anchor.reason === 'track-change')) {
+            metadataSentForLoad = true;
             audioElement.dispatchEvent(new Event('durationchange'));
             audioElement.dispatchEvent(new Event('loadedmetadata'));
         }
