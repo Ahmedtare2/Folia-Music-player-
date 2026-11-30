@@ -1258,7 +1258,7 @@ public class FoliaNativeBridgePlugin extends Plugin {
     @PluginMethod
     public void readFileBase64(PluginCall call) {
         final String rawContentUri = call.getString("contentUri", "");
-        final Long offsetParam = call.getLong("offset", 0L);
+        final Long offsetParam = readLong(call, "offset", 0L);
         final Integer lengthParam = call.getInt("length", -1);
         if (rawContentUri == null || rawContentUri.isEmpty()) {
             call.reject("Missing contentUri");
@@ -1528,8 +1528,8 @@ public class FoliaNativeBridgePlugin extends Plugin {
         String artist = call.getString("artist", "");
         String album = call.getString("album", "");
         String artworkUrl = call.getString("artworkUrl", "");
-        Long durationMs = call.getLong("durationMs", 0L);
-        Long positionMs = call.getLong("positionMs", 0L);
+        Long durationMs = readLong(call, "durationMs", 0L);
+        Long positionMs = readLong(call, "positionMs", 0L);
         Boolean isPlaying = call.getBoolean("isPlaying", false);
         Float speed = call.getFloat("playbackSpeed", 1.0f);
 
@@ -1573,6 +1573,22 @@ public class FoliaNativeBridgePlugin extends Plugin {
         call.resolve();
     }
 
+    /**
+     * Capacitor's PluginCall.getLong only accepts a Long, but org.json parses any whole number below 2^31 as an
+     * Integer, so getLong silently returned the default (0) for every position under about 24 days. That sent
+     * every seek and every start position to 0.
+     */
+    private static Long readLong(PluginCall call, String name, Long fallback) {
+        try {
+            Object v = call.getData().opt(name);
+            if (v instanceof Number) return ((Number) v).longValue();
+            if (v instanceof String) return Long.parseLong(((String) v).trim());
+        } catch (Exception ignored) {
+            // fall through
+        }
+        return fallback;
+    }
+
     @PluginMethod
     public void loadTrack(PluginCall call) {
         Context context = getContext();
@@ -1587,7 +1603,7 @@ public class FoliaNativeBridgePlugin extends Plugin {
         String album = call.getString("album", "");
         String artworkUrl = call.getString("artworkUrl", "");
         boolean autoPlay = Boolean.TRUE.equals(call.getBoolean("autoPlay", true));
-        Long startPosParam = call.getLong("startPositionMs", 0L);
+        Long startPosParam = readLong(call, "startPositionMs", 0L);
         Float volumeParam = call.getFloat("volume", 1.0f);
         Float speedParam = call.getFloat("playbackSpeed", 1.0f);
 
@@ -1689,7 +1705,7 @@ public class FoliaNativeBridgePlugin extends Plugin {
 
     @PluginMethod
     public void seekTo(PluginCall call) {
-        Long posParam = call.getLong("positionMs", 0L);
+        Long posParam = readLong(call, "positionMs", 0L);
         long positionMs = posParam != null ? Math.max(0L, posParam) : 0L;
         FoliaPlaybackService.commandSeekTo(getContext(), positionMs);
         FoliaPlaybackService.PlaybackClockSnapshot snap = FoliaPlaybackService.getPlaybackClockSnapshot();
