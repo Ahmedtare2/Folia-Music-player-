@@ -1184,6 +1184,8 @@ const getNowPerfMs = (): number => (
         : Date.now()
 );
 
+let lastSeekRequestPerfMs = -1e9;
+let lastSeekRequestMs = 0;
 let lastNativePlayingAtPerfMs = -1e9;
 let nativeCommandGeneration = 0;
 /** Milliseconds since the native player last reported itself playing (large when it never did). */
@@ -1195,6 +1197,16 @@ export const updateAndroidPlaybackClockAnchor = (
     if (!raw || typeof raw !== 'object') return latestPlaybackClockAnchor;
     const nowPerf = getNowPerfMs();
     const prev = latestPlaybackClockAnchor;
+    // A clock report the player made BEFORE it got our seek arrives after it and carries the old position:
+    // for a moment after a seek, a report that is not about the seek and is far from its target is stale.
+    if (
+        raw.reason !== 'seek' && raw.reason !== 'track-change'
+        && nowPerf - lastSeekRequestPerfMs < 700
+        && Number.isFinite(Number(raw.positionMs))
+        && Math.abs(Number(raw.positionMs) - lastSeekRequestMs) > 1500
+    ) {
+        return prev;
+    }
     const positionMs = Number.isFinite(Number(raw.positionMs))
         ? Math.max(0, Number(raw.positionMs))
         : (prev?.positionMs ?? 0);
@@ -1427,6 +1439,8 @@ export const seekAndroidNativeAudio = async (
 ): Promise<StampedPlaybackClockAnchor | null> => {
     const plugin = getNativePlugin();
     const clampedMs = Math.max(0, Math.round(Number.isFinite(positionMs) ? positionMs : 0));
+    lastSeekRequestMs = clampedMs;
+    lastSeekRequestPerfMs = getNowPerfMs();
     updateAndroidPlaybackClockAnchor({
         positionMs: clampedMs,
         ended: false,

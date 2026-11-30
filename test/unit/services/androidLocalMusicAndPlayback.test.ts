@@ -1548,6 +1548,7 @@ describe('Android SAF local music adapter & Media3 playback bridge', () => {
         const posSnap = await getAndroidNativePlaybackPosition();
         expect(posSnap?.positionMs).toBe(45_500);
 
+        await new Promise(resolve => setTimeout(resolve, 750)); // past the stale-report window after a seek
         const anchorEvents: number[] = [];
         const unsubAnchor = subscribeAndroidPlaybackClockAnchor(a => anchorEvents.push(a.positionMs));
         window.dispatchEvent(

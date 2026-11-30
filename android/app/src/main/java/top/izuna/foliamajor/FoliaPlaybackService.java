@@ -402,6 +402,11 @@ public class FoliaPlaybackService extends Service {
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
                 if (!nativeExoModeActive) return;
+                // Buffering after a seek is not a pause: the listener still wants sound, so the app must not see one.
+                if (!isPlaying && exoPlayer != null && exoPlayer.getPlayWhenReady()
+                    && exoPlayer.getPlaybackState() == Player.STATE_BUFFERING) {
+                    return;
+                }
                 currentIsPlaying = isPlaying;
                 playbackActive = isPlaying;
                 if (isPlaying) {
@@ -429,6 +434,9 @@ public class FoliaPlaybackService extends Service {
                     // Notify frontend or advance queue when track finishes
                     FoliaNativeBridgePlugin.dispatchMediaAction("nexttrack", null);
                 } else if (playbackState == Player.STATE_READY) {
+                    if (!exoPlayer.isCurrentMediaItemSeekable()) {
+                        tryWavFallback(Math.max(0L, exoPlayer.getCurrentPosition()), "not-seekable");
+                    }
                     captureAndEmitClockAnchor("ready", true);
                     syncNotificationAndPlatformSession();
                 }
@@ -441,6 +449,12 @@ public class FoliaPlaybackService extends Service {
                 int reason
             ) {
                 if (!nativeExoModeActive) return;
+                if (reason == Player.DISCONTINUITY_REASON_SEEK
+                    && lastSeekRequestMs > 5000L
+                    && Math.abs(newPosition.positionMs - lastSeekRequestMs) > 5000L) {
+                    // The seek did not land where it was asked: this file cannot be seeked as it is.
+                    tryWavFallback(lastSeekRequestMs, "seek-missed");
+                }
                 captureAndEmitClockAnchor("seek", true);
                 syncNotificationAndPlatformSession();
             }
@@ -659,6 +673,8 @@ public class FoliaPlaybackService extends Service {
 
         exoPlayer.setVolume(this.currentVolume);
         exoPlayer.setPlaybackSpeed(this.currentSpeed);
+        wavFallbackTried = false;
+        lastSeekRequestMs = Math.max(0L, startPositionMs);
         exoPlayer.setMediaItem(mediaItem, Math.max(0L, startPositionMs));
         exoPlayer.prepare();
         exoPlayer.setPlayWhenReady(autoPlay);
@@ -698,9 +714,50 @@ public class FoliaPlaybackService extends Service {
         syncNotificationAndPlatformSession();
     }
 
+    private volatile long lastSeekRequestMs = 0L;
+    private boolean wavFallbackTried = false;
+
+    /**
+     * Some files (FLAC without a seek table or total length, for one) are "unseekable" to ExoPlayer: every seek
+     * falls back to 0. The same file converted to WAV seeks exactly, so the song is reloaded from a cached WAV
+     * at the current position. Runs once per loaded song.
+     */
+    private void tryWavFallback(long resumePositionMs, String why) {
+        if (wavFallbackTried || exoPlayer == null) return;
+        MediaItem item = exoPlayer.getCurrentMediaItem();
+        if (item == null || item.localConfiguration == null) return;
+        Uri uri = item.localConfiguration.uri;
+        if (uri == null || !"file".equals(uri.getScheme()) || uri.getPath() == null) return;
+        final String path = uri.getPath();
+        if (path.endsWith("_pcm.wav")) return;
+        wavFallbackTried = true;
+        final boolean resumePlaying = exoPlayer.getPlayWhenReady();
+        final String trackAtStart = currentTrackId;
+        new Thread(() -> {
+            try {
+                File src = new File(path);
+                File wav = FoliaAlacAndPcmTranscoder.transcodeToCachedWav(FoliaPlaybackService.this, src, src.getName());
+                if (wav == null || !wav.isFile() || wav.length() <= 44L) return;
+                mainHandler.post(() -> {
+                    if (exoPlayer == null || !trackAtStart.equals(currentTrackId)) return;
+                    MediaItem current = exoPlayer.getCurrentMediaItem();
+                    if (current == null) return;
+                    MediaItem wavItem = current.buildUpon().setUri(Uri.fromFile(wav)).build();
+                    long at = Math.max(resumePositionMs, lastSeekRequestMs);
+                    exoPlayer.setMediaItem(wavItem, at);
+                    exoPlayer.prepare();
+                    exoPlayer.setPlayWhenReady(resumePlaying);
+                });
+            } catch (Throwable ignored) {
+                // Keep playing the original file
+            }
+        }, "FoliaWavFallback").start();
+    }
+
     private void seekToInternal(long positionMs) {
         if (exoPlayer == null) return;
         long clamped = Math.max(0L, positionMs);
+        lastSeekRequestMs = clamped;
         exoPlayer.seekTo(clamped);
         currentPositionMs = clamped;
         captureAndEmitClockAnchor("seek", true);
