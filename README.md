@@ -1,305 +1,133 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
+  <img src="./android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Folia" width="120" />
 </p>
 
-<div align="center">
-<a href="https://trendshift.io/repositories/71740?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-71740" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/71740" alt="chthollyphile%2Ffolia-major | Trendshift" width="250" height="55"/></a>
+<h1 align="center">Folia Music Player</h1>
 
-# Folia
+<p align="center">
+  Full-screen lyrics that move with the music. Built for Android, Windows and iPhone, with first-class Arabic.
+</p>
 
-Lyrics Reimagined // 辞曲新境
+<p align="center">
+  <a href="../../releases/latest">Download</a> ·
+  <a href="https://ahmedtare2.github.io/Folia-Music-player-/">iPhone / web app</a> ·
+  <a href="#build-it-yourself">Build it yourself</a>
+</p>
 
-简体中文 | [English](README.en.md)
+---
 
-[![GitHub release](https://img.shields.io/github/v/release/chthollyphile/folia-major?label=release)](https://github.com/chthollyphile/folia-major/releases)
-[![License](https://img.shields.io/github/license/chthollyphile/folia-major)](https://github.com/chthollyphile/folia-major/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social)](https://github.com/chthollyphile/folia-major/stargazers)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D24-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/chthollyphile/folia-major)
-[![Discord](https://img.shields.io/discord/1541051241822687232?logo=discord&logoColor=white&label=Join%20our%20Discord)](https://discord.gg/dMDBTHxeKd)
-<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-35-orange.svg?style=flat-square)](CONTRIBUTORS.md)
-<!-- ALL-CONTRIBUTORS-BADGE:END -->
+## What this is
 
-[获取方式](https://github.com/chthollyphile/folia-major#%E8%8E%B7%E5%8F%96%E6%96%B9%E5%BC%8F)
-·
-[Vercel 部署](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major)
-·
-[使用指南](https://folia-site.cielaniska.top/guide/)
-·
-[技术说明](docs/technical.md)
+Folia Music Player is my fork of [Folia](https://github.com/chthollyphile/folia-major) (folia-major), a music player that turns lyrics into a full-screen show. This fork is rebased onto upstream **0.8.2** and adds an Android app, an Android native audio engine, a better equalizer, offline video export, extra visualizer styles and careful Arabic lyric rendering.
 
-</div>
+One codebase, three ways to run it:
 
-## 项目简介
-
-Folia是一个以全屏沉浸式歌词播放为核心的在线音乐播放器，支持网易云、酷狗、QQ 音乐、Navidrome 和本地音乐库，桌面端还支持波点音乐、YouTube Music、Spotify 和汽水音乐，通过智能歌词匹配，AI生成配色主题，以及多种全屏歌词动画为用户提供独特的听歌体验。
-
-提供基于Electron的 windows/ macOS/ Linux 桌面端版本与基于 Node.js 的 Web 版本，支持多平台部署。
-
-如果希望能够在移动设备上使用，或在浏览器上体验，可以选择[一键部署到 Vercel](https://folia-site.cielaniska.top/guide/deploy-vercel) 的 Web 版本，或自行部署到其他支持 Node.js 的平台。
-
-## 快速下载
-
-> [!TIP]
-> - **GitHub**：[Latest Release](https://github.com/chthollyphile/folia-major/releases/latest)，提供 Windows / macOS / Linux 全平台安装包。
-> - **网盘**：[夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) · [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia)（提取码 `flia`），适合国内网络，仅提供 Windows 与 Apple silicon 的正式版安装包。
->
-> 更多获取方式（Web 部署、Docker、AUR、Flatpak、移动端）见下方 [获取方式](#获取方式)。
-
-## 展示
-
-![visualizer](./img/visualizer.png)
-
-### 在线体验（社区版）
-
-在浏览器里直接试用：[folia-ce.cn](https://folia-ce.cn/)
-
-> [!NOTE]
-> 这是社区部署的演示站，仅供体验，部署来源为 [folia-ce/folia-web](https://github.com/folia-ce/folia-web)。它包含社区作者自己的改动，与官方 Web 版并不完全一致；使用中遇到问题请反馈到该社区仓库。长期使用建议下载桌面版或自行部署。
-
-### 演示视频
-
-https://github.com/user-attachments/assets/af806cf1-f67f-4b88-b2e7-57db507e9e81
-
-https://github.com/user-attachments/assets/fd27f4f0-64b9-4c57-8c3b-10df767f934b
-
-https://github.com/user-attachments/assets/704f195a-2194-434b-86e8-8f36290e5cc4
-
-### 部分主题预览
-
-<table>
-  <tr>
-    <td width="50%">
-      <img src="./img/preview-fume.png" alt="Fume 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-lumi.png" alt="Lumi 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>浮名</strong></td>
-    <td align="center"><strong>流光</strong></td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="./img/preview-cad.png" alt="Cad 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-pat.png" alt="Pat 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>心象</strong></td>
-    <td align="center"><strong>云阶</strong></td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="./img/preview-cappella.jpg" alt="群唱 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-tilt.png" alt="Tilt 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>群唱</strong></td>
-    <td align="center"><strong>倾诉</strong></td>
-  </tr>
-    <tr>
-    <td width="50%">
-      <img src="./img/preview-diorama.png" alt="镜台 主题预览" />
-    </td>
-    <td width="50%">
-      <img src="./img/preview-pendolo.png" alt="时计 主题预览" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>镜台</strong></td>
-    <td align="center"><strong>时计</strong></td>
-  </tr>
-</table>
-
-不同的歌词动画具有不同的排版氛围和可调参数，让全屏歌词拥有如同文字PV般的丰富视觉效果，同时又能兼顾响应式布局，自动适配不同窗口尺寸。
-
-## 核心能力
-
-| 模块 | 说明 |
+| Platform | How you get it |
 | --- | --- |
-| 在线搜索与播放 | 搜索歌曲、歌手或专辑后即可播放，并自动加载相关封面与歌词。 |
-| 本地音乐支持 | 可导入本地音频文件，在本地安全保存索引信息，不上传文件内容。详细用法见 [本地音乐库管理](docs/local-library-management.md)。 |
-| 智能歌词匹配 | 本地歌曲可自动匹配在线歌词与封面，也支持手动修正匹配结果。 |
-| 本地歌词文件识别 | 自动加载同目录同名 `.lrc`、`.vtt`、`.ttml`、`.qrc`、`.yrc`、`.krc` 歌词文件，或歌词文件内嵌 LRC 歌词。适配 LDDC 生成的增强型逐字歌词格式。 |
-| Now Playing 接入 | 支持通过本机 [Now Playing](https://github.com/Widdit/now-playing-service/) 服务接入外部播放器的歌曲、时间轴与歌词信息，并驱动 Folia 的舞台视图与全屏歌词渲染。 |
-| AI 主题生成 | 基于歌曲情绪与歌词内容生成沉浸式背景与视觉参数。 |
-| 多端体验 | 提供 Web 部署方式，同时支持桌面端打包分发。 |
-| 模组系统 | 桌面版可通过 Folium 模组添加歌词动画、背景、播放页图层、命令、音源等；模组市场就在「设置 → 模组」里，安装、更新、卸载都在应用内完成。详见 [模组系统](#模组系统folium-2)。 |
+| **Android** | Signed APK in the latest [Release](../../releases/latest) |
+| **Windows 10/11 (64-bit)** | Installer `.exe` in the same Release |
+| **iPhone / any browser** | Web app on GitHub Pages, installable to the home screen |
 
-## 获取方式
+## Features
 
-桌面版内置前后端运行环境，适合希望即装即用的用户。
+### Lyrics and visualizers
+- **20 lyric styles**, each a full-screen scene with its own settings: the original set plus Hanabi (fireworks), Machi (town dioramas), Metaphor (ink and halftone), Nebbia (writing on a fogged window), FILMGATE and ASTRAL (3D scenes).
+- Word-by-word timing: lyric files with per-word timing (`.lrc`, `.ttml`, `.qrc`, `.yrc`, `.krc`, `.vtt`) animate word by word. Sustained words build up and release instead of popping.
+- Interlude dots when the singer pauses.
+- Opening splash with the four-block "F" mark.
 
-### 一键部署
+### Arabic done properly
+- Arabic is drawn **one whole word at a time**, so letters stay joined and nothing is clipped or split.
+- Right-to-left lines lay out and highlight right to left in every style.
+- Three Arabic test suites run on every build and must pass.
 
-如果你希望快速上线 Web 版本，请阅读 [Vercel 一键部署指南](https://folia-site.cielaniska.top/guide/deploy-vercel) 来创建项目
+### Library and playback
+- Local music library plus online sources (NetEase, QQ Music, KuGou, Navidrome and others in the upstream list).
+- Automatic lyric and cover matching, with QQ and KuGou lyric fetch going through the Android bridge. You can fix a wrong match by hand.
+- **A to Z side rail** for the library: Latin A to Z, then Arabic alif to ya, then #.
+- Next-song preloading and caching for fast skips.
+- Performance self-test.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/chthollyphile/folia-major) 
+### Sound
+- **10-band equalizer** with a **preamp** and a **limiter**, shared by both audio engines.
+- **Native audio engine (Android)**: plays through Android's own ExoPlayer with the equalizer, preamp and limiter running inside it. Switch between Standard and Native in the EQ window at any time; the song carries on from the same position. It plays MP3, FLAC, AAC/M4A, OGG, Opus and WAV directly, and converts ALAC, AIFF, WMA and APE on the way in.
+- Things to know about Native mode: output is 16-bit (24-bit files are reduced to 16-bit; the equalizer math itself runs in double precision), the visualizer is not beat-reactive yet, and the web effects (punch, width, space) do not run there. Automix and stem separation stay on the Standard engine.
 
-项目也支持一键部署到 Cloudflare，请参考 Vercel 的部署教程进行相应调整。
+### Video export
+- Export a lyric video to MP4 (H.264 + AAC) from Android or Windows: 16:9, 9:16, 1:1, 4:5, 4:3 or 21:9, at 2K60, 4K30 or 4K60, for the whole song or a chosen section.
+- Windows: Settings, Remote Control, Offline video export. Some in-page styles cannot be exported.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/chthollyphile/folia-major)
+### Desktop (Windows)
+- Everything above in a packaged desktop app, built from the same source on every release.
+- Folium mods (Settings, Mods): extra lyric animations, backgrounds and commands. Mods are community code, so install only ones you trust.
 
-Vercel 与 Cloudflare 上的 QQ 音乐不再需要额外部署一个常驻 API 实例：把 `VITE_QQ_API_BASE` 填成 `/api/qq`，再配一个 `QQ_SESSION_SECRET`（服务端密钥，**不加 `VITE_` 前缀**）即可。这种形态支持微信扫码和手机 QQ 扫码登录（手机 QQ 扫码要 qq-music-api 3.3.3 或更高版本），且播放前必须先登录；Cloudflare 上可以再绑定一个 Durable Object，让 QQ 扫码改走长连接，并多一个 QQ 音乐 App 扫码。完整步骤、平台差异和排错方法见 [QQ 音乐部署指南](docs/qq-music-deployment.md)。
+### iPhone
+- No App Store needed. Open the web app in Safari, tap Share, then **Add to Home Screen**. It opens full screen like an app.
+- Updates itself: the site is rebuilt and republished after every successful Android build.
 
-自托管用户可以使用 [Docker Compose 全栈部署](deploy/docker/README.md)。本地音乐目录访问依赖可信 HTTPS 安全上下文，部署文档包含 NAS 反向代理和证书要求。
+## Visualizer styles
 
-### 直接下载
+Every lyric style has a short preview clip in [`media/styles/`](media/styles). Tap Watch to play it right here on GitHub. The in-app names match this list (Cover, Lyrics, Visualizer tabs in the player, or the grid button for all styles).
 
-- **Windows / macOS / Linux**: 最新版本的安装包请前往 [Releases 页面](https://github.com/chthollyphile/folia-major/releases/latest) 下载。
-- **Arch Linux**: 可通过 AUR 获取 [folia-major-bin](https://aur.archlinux.org/packages/folia-major-bin)。
-- **Flatpak**: 社区提供的第三方 flatpak，详情见 [Flatpark](https://flatpark.org/apps/top.izuna.foliamajor/)。
-- **Android**: 社区第三方移植版见下方 [移动端](#移动端)。
-
-> [!IMPORTANT]
-> 如果国内网络从 GitHub Releases 下载较慢，可以使用 [夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) 或 [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) 下载。网盘链接仅提供 Windows 与 Apple silicon 的正式版安装包.
-
-> [!WARNING]
-> **装了卡巴斯基，Folia 打开后是黑窗口并弹出崩溃提示？**
->
-> 卡巴斯基不认识没有代码签名的 `Folia.exe`，会把它放进受限制的组，由「系统监控」拦下页面进程。
->
-> 解决办法：在卡巴斯基的「受信任的应用程序」里添加 `Folia.exe`，并勾选「不监控应用程序活动」，然后退出 Folia 再重新打开。只把信任组改成「受信任」不管用。详见 [#1346](https://github.com/chthollyphile/folia-major/issues/1346)。
-
-Linux 包、Wayland / Hyprland 遥控窗和桌面端细节见 [技术与开发说明](docs/technical.md)。
-
-### 移动端与原生 Android 应用
-
-| 方式 | 说明 |
+| Style | Preview |
 | --- | --- |
-| **PWA（推荐）** | 部署 Web 版本或自托管版本后，在 Chrome for Android / iOS Safari 中将网页添加到主屏幕，即可作为 PWA 应用使用。 |
-| **社区移植版（Android）** | [folia-ce/folia-sonnet](https://github.com/folia-ce/folia-sonnet) · [whycfawa/folia-android](https://github.com/whycfawa/folia-android) |
-| **自行打包（Android）** | 有一定技术基础的用户可以用 Capacitor 将 Web 版本打包为可安装的 APK，参考示范仓库 [chthollyphile/folia-sonnet](https://github.com/chthollyphile/folia-sonnet)。 |
+| Cadenza | [Watch](media/styles/cadenza.mp4) |
+| Cappella | [Watch](media/styles/cappella.mp4) |
+| Claddagh | [Watch](media/styles/claddagh.mp4) |
+| Classic | [Watch](media/styles/classic.mp4) |
+| Diorama | [Watch](media/styles/diorama.mp4) |
+| Nebbia | [Watch](media/styles/nebbia.mp4) |
+| Fume | [Watch](media/styles/fume.mp4) |
+| Hanabi | [Watch](media/styles/hanabi.mp4) |
+| Lumiere | [Watch](media/styles/lumiere.mp4) |
+| FILMGATE | [Watch](media/styles/filmgate.mp4) |
+| ASTRAL | [Watch](media/styles/astral.mp4) |
+| Machi | [Watch](media/styles/machi.mp4) |
+| Metaphor | [Watch](media/styles/metaphor.mp4) |
+| Monet | [Watch](media/styles/monet.mp4) |
+| Partita | [Watch](media/styles/partita.mp4) |
+| Pendolo | [Watch](media/styles/pendolo.mp4) |
+| Sonnet | [Watch](media/styles/sonnet.mp4) |
+| Still | [Watch](media/styles/still.mp4) |
+| Tempera | [Watch](media/styles/tempera.mp4) |
+| Tilt | [Watch](media/styles/tilt.mp4) |
 
-#### Android 原生构建、权限与安装说明
+## Install
 
-1. **环境要求**：
-   - Node.js >= 22（推荐 Node.js 24）
-   - JDK 21（Android Gradle Plugin 8.13 要求）
-   - Android SDK（`compileSdkVersion = 36`, `targetSdkVersion = 36`, `minSdkVersion = 24`）
+**Android**
+1. Open the latest [Release](../../releases/latest) on your phone.
+2. Download the `Folia-...-android-release.apk` file and open it.
+3. Allow installs from your browser if Android asks. Updates install over the old app because every build is signed with the same key.
 
-2. **构建命令**：
-   ```bash
-   # 1. 构建针对 Android 优化的前端静态资源（禁用 Web PWA Precache SW，保留原生插件注入）
-   npm run build:android:web
+**Windows**
+1. Download `Folia-Setup-....exe` from the same Release and run it.
 
-   # 2. 将构建产物同步至 android/app/src/main/assets/public 并更新 Capacitor 配置
-   npm run android:sync
+**iPhone**
+1. Open https://ahmedtare2.github.io/Folia-Music-player-/ in Safari.
+2. Share, then Add to Home Screen.
 
-   # 3. 一键执行前端构建 + Capacitor 同步
-   npm run build:android
+## Build it yourself
 
-   # 4. 使用 Gradle 构建可安装的 Debug APK（需配置 ANDROID_HOME 与 JDK 21）
-   npm run android:apk:debug
-   # 或在 android/ 目录下直接运行：
-   cd android && ./gradlew assembleDebug
-   ```
+You can build everything from a phone browser with GitHub Actions. No computer is needed.
 
-3. **APK 产物位置与 GitHub Actions 下载**：
-   - 本地构建输出路径：`android/app/build/outputs/apk/debug/app-debug.apk`
-   - CI 自动构建产物：推送或触发 `.github/workflows/android-debug-apk.yml`（**Build Android Debug APK** 工作流）后，可在 GitHub Actions 页面对应运行记录的 **Artifacts** 区域下载 `folia-android-debug-apk`（内含 `app-debug.apk`）。
+1. Put your source zip in the repo root, named exactly `folia-android-source.zip`, with the files at the top level of the zip (no extra folder).
+2. Commit it. The **Import Source ZIP and Build Android Release & Debug APKs** workflow runs, builds a signed release APK and a debug APK, and publishes them to the `android-release-latest` Release.
+3. The Windows installer and the iPhone web app build automatically after it finishes.
+4. For stable, update-compatible signing, add the four `ANDROID_KEYSTORE_*` / `ANDROID_KEY_*` secrets described in [PHONE_SETUP.md](PHONE_SETUP.md).
 
-4. **在 Android 设备上安装 Debug APK**：
-   - **方式 A（ADB 命令行安装）**：
-     ```bash
-     adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-     ```
-   - **方式 B（手机直接安装）**：将 `app-debug.apk` 传输到手机，在系统文件管理器中点击打开，并允许「安装未知应用」权限完成安装。
+On a computer:
 
-5. **存储权限与后台播放说明**：
-   - **本地音乐访问（SAF）**：应用遵循 Android 现代分区存储规范，优先通过系统 **Storage Access Framework (SAF)**（`ACTION_OPEN_DOCUMENT_TREE` / `ACTION_OPEN_DOCUMENT`）授予持久化目录读取权限（`takePersistableUriPermission`），同时在 `AndroidManifest.xml` 中声明 `READ_MEDIA_AUDIO`（Android 13+）与 `READ_EXTERNAL_STORAGE`（Android 12 及以下）以兼容系统媒体选择器。
-   - **后台与锁屏播放**：应用内置 `FoliaPlaybackService`（`FOREGROUND_SERVICE_MEDIA_PLAYBACK`）与 AndroidX Media3 `MediaSession`，支持锁屏控制、蓝牙耳机按键、通知栏进度拖动与音频焦点（AudioFocus）自动闪避/暂停。
-   - **移动端 GPU 与电量优化**：在手机高分屏上自动将 Canvas 2D DPR 限制在 `1.5x`、Pixi 滤镜纹理分辨率限制在安全预算内，并在锁屏或退至后台时自动挂起 WebGL/Canvas 渲染循环，仅保持低功耗音频解码。
+```bash
+npm install
+npm run dev              # web app
+npm run build:android:web && npm run android:sync   # Android assets
+npm test                 # unit tests
+```
 
-6. **已知平台限制**：
-   - 桌面端专属能力（Electron 透明桌面壁纸穿透、全局系统快捷键、本地 FFmpeg 透明视频导出、Koffi 原生模块与桌面端嵌入式 Node API 代理）在 Android 端不可用，界面已默认聚焦于本地音乐库与全屏歌词体验。
+Node 24 or newer is required.
 
-## 文档与开发
+## Credits
 
-更完整的使用说明请访问 [Folia Guide](https://folia-site.cielaniska.top/guide/)。
+Folia is by [chthollyphile](https://github.com/chthollyphile/folia-major) and its contributors. This fork keeps their license (see [LICENSE](LICENSE)) and adds the Android app, native audio engine, equalizer work, video export, Arabic handling and extra styles.
 
-部署、环境变量、本地开发、Stage API、常用脚本和技术栈见 [技术与开发说明](docs/technical.md)。
-
-## 模组系统（Folium 2）
-
-> [!NOTE]
-> 模组系统仅桌面版可用，Folium 2 起默认开启，但只装、只跑官方签名的音源模组；其它模组要先在「设置 → 模组」里打开「社区模组」。
-
-Folium 是 Folia 的模组平台。模组可以添加新的歌词动画模式和背景类型、在播放页上叠加内容、给进度条加按钮和标记、注册命令与设置分区、在歌词显示前改写歌词，也可以通过 Node 入口调用 ffmpeg 等本地能力。模组以可信代码运行，每个模组在启用前都要在原生窗口中确认，文件变化后需要重新确认。
-
-- **模组市场**：「设置 → 模组」把已安装的模组和 [模组市场](https://folium-compound.cielaniska.top) 合在一个视图里，可以按分类和关键词查找，一键安装、更新和卸载（卸载的文件夹进回收站）。也可以在网站上下载 zip，拖进模组页安装。
-- **反馈问题**：模组由各自的作者维护。模组出了问题，请在模组详情里点「反馈问题」，到作者的仓库反馈，不要提交到 Folia 的仓库。
-- **第三方音源与外部作品**：第三方音源模组、系统插件和外部程序不收进模组市场的仓库，以外部链接登记在 Awesome-Folia，同样能在应用里的模组市场找到。
-- **版本声明过期的模组**：清单里写了 `<0.8.0` 之类上界的模组在更新的 Folia 上不会自动加载，但仍能安装，可以在模组详情里手动「仍然尝试加载」。
-- **官方认证**：市场里的模组都带有 Folium 签名，安装后显示「官方认证」；只通过安全审查的先行测试模组显示「先行测试」；没有签名的第三方模组显示「未验证」，同样可以使用。
-- **开发与贡献**：[模组开发与贡献指南](docs/folium/contributing.md)，从写第一个模组、本地调试，到提交到模组市场、审查与签名、发布更新。
-- **API 参考**：[Folium API 参考](docs/folium/api.md)，由契约文件生成的完整接口文档，按注册表、上下文、事件、服务等分类查询。
-- **平台规范**：[Folium 规范](mods/README.md)，包括清单字段、权限、注册表语义、事件、安全模型与版本策略。
-- **示范模组**：仓库的 [`mods/`](mods/) 目录，覆盖歌词动画、调参、进度条、播放页图层与透明视频导出。
-
-## Sync Server
-
-Folia 提供了可选的官方同步服务端 `sync-server`，用于在多个设备之间同步外观设置与 AI 主题库。服务端由用户自行托管，适合希望跨设备同步配色主题的用户。
-
-支持以下部署方式：
-
-- **Cloudflare Workers / D1**：免服务器运维的 Serverless 部署，推荐使用。
-  [![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/chthollyphile/folia-major/tree/main/sync-server)
-- **Docker**：镜像与 Compose 入口见 [Docker 部署目录](deploy/docker/README.md)。
-- **Node.js 自托管**：使用 SQLite，适合本地或不方便使用 Docker 的环境。
-
-详细的环境变量、Token 配置与部署步骤请参阅 [Sync-Server 部署指南](https://folia-site.cielaniska.top/guide/deploy-sync)。部署完成后，在 Folia 的「设置 → 连接与集成」中填写服务端地址和 `SYNC_TOKEN` 即可启用同步。
-
-## 本地音乐与匹配说明
-
-Folia 会读取音频文件元数据、同目录歌词和封面，并可通过网易云、QQ 音乐或酷狗音乐补全歌曲信息。自动匹配按网易云、QQ、酷狗依次回退；匹配不准确时，可以手动选择候选、恢复首次导入的本地信息，或进一步合并、拆分艺术家与专辑实体。
-
-完整的导入、重扫、匹配、实体编辑、歌单、缓存和故障排查说明见 [本地音乐库管理](docs/local-library-management.md)。
-
-## Community
-
-加入discord社群，共同交流，获得帮助
-
-[![Discord](https://img.shields.io/discord/1541051241822687232?logo=discord&logoColor=white&label=Join%20our%20Discord)](https://discord.gg/dMDBTHxeKd)
-
-## 贡献者
-
-感谢所有为本项目进行 Issue 提交、Bug 报告、想法建议、测试与代码编写的贡献者，均依据 all-contributors 规范进行统计
-
-由于列表过长，贡献记录请见 [贡献者名单](CONTRIBUTORS.md)。
-
-## 法律与免责声明
-
-本项目在 AI 的广泛协助下开发，因此仍可能存在细微或不易察觉的问题。若给你带来不便，敬请理解。
-
-本项目主要用于展示播放动效、界面设计与相关工程实现。应用中涉及的在线音乐流媒体、歌词、专辑封面及其他内容，其版权均归对应权利人所有。
-
-本仓库及其源代码仅供个人学习、技术交流与非营利测试使用。请勿将其用于商业盈利用途。若因对在线资源的传播、加工或再分发而引发版权纠纷或其他责任，均由使用者自行承担，项目开发者不承担相关责任。
-
-请始终尊重数字版权，并在条件允许时通过官方平台支持正版音乐。
-
-## 致谢
-
-特别感谢以下项目和资源：
-
-- [chenmozhijin/LDDC](https://github.com/chenmozhijin/LDDC)
-- [NeteaseCloudMusicApiEnhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced)
-- [chenglou/pretext](https://github.com/chenglou/pretext)
-- [MakcRe/KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi)
-- [paper-design/shaders](https://github.com/paper-design/shaders)
-- [yakult-green-tea/qq-music-api](https://github.com/yakult-green-tea/qq-music-api)
-- [zzyoxml/md3Music](https://github.com/zzyoxml/md3Music)
-
-本项目接入了 [Apple Music-like Lyrics TTML 逐词歌词库](https://github.com/amll-dev/amll-ttml-db) 以提供高质量的歌词文件，感谢此歌词库的作者和贡献者们。
-
-## 许可证
-
-本项目基于 `AGPL-3.0` 许可证开源。
+Bugs and ideas: open an [issue](../../issues).

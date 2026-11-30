@@ -235,9 +235,14 @@ const VisualizerStyleSelectorStrip: React.FC<VisualizerStyleSelectorStripProps> 
         const container = stripRef.current;
         if (!container) return;
         const activeBtn = container.querySelector<HTMLElement>(`[data-visualizer-mode="${visualizerMode}"]`);
-        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+        if (activeBtn && typeof container.scrollTo === 'function') {
             try {
-                activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+                // Scroll only the strip itself. scrollIntoView also scrolls every ancestor, which nudged the whole
+                // (overflow-hidden) player page sideways after coming back from the visualizer.
+                const cRect = container.getBoundingClientRect();
+                const bRect = activeBtn.getBoundingClientRect();
+                const target = container.scrollLeft + (bRect.left - cRect.left) - (cRect.width - bRect.width) / 2;
+                container.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
             } catch {
                 // Ignore in non-DOM test environments
             }
@@ -555,6 +560,12 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
         })),
     );
     const activeBackgroundMode = visualizerBackgroundMode ?? DEFAULT_VISUALIZER_BACKGROUND_MODE;
+    const sheetRootRef = useRef<HTMLDivElement>(null);
+    // The page never scrolls sideways; undo any drift left behind when switching tabs.
+    useEffect(() => {
+        const el = sheetRootRef.current;
+        if (el && el.scrollLeft !== 0) el.scrollLeft = 0;
+    }, [displayMode]);
     const progressFillRef = useRef<HTMLDivElement>(null);
     const progressThumbRef = useRef<HTMLDivElement>(null);
     const currentTimeTextRef = useRef<HTMLSpanElement>(null);
@@ -1057,6 +1068,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
 
     return (
         <div
+            ref={sheetRootRef}
             data-testid="mobile-now-playing-sheet"
             data-display-mode={displayMode}
             data-immersive-lyrics={effectiveSystemBars.isImmersiveLyricsActive ? 'true' : 'false'}
@@ -1204,7 +1216,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     {/* Portrait: the album cover runs edge to edge from the very top of the screen and fades into the
                         controls (full-bleed style). Landscape keeps the cover card. */}
                     {effectiveCover && !(videoStageState.shouldShowVideo && effectiveAlbumVideoUrl) && (
-                        <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 h-[70%] landscape:hidden">
+                        <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 h-1/2 landscape:hidden" style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 62%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 62%, transparent 100%)' }}>
                             <img
                                 src={effectiveCover}
                                 alt=""
@@ -1218,7 +1230,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     <div
                         className="absolute inset-0 landscape:hidden"
                         style={{
-                            background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 44%, color-mix(in srgb, ${bgTint} 62%, transparent) 60%, color-mix(in srgb, ${bgTint} 90%, #060609) 74%, color-mix(in srgb, ${bgTint} 70%, #050507) 100%)`,
+                            background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 30%, color-mix(in srgb, ${bgTint} 55%, transparent) 42%, color-mix(in srgb, ${bgTint} 88%, #060609) 52%, color-mix(in srgb, ${bgTint} 80%, #050507) 100%)`,
                         }}
                     />
                 </div>
@@ -1766,7 +1778,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                 <div
                     data-testid="mobile-cohesive-controls-dock"
                     className={`w-full shrink-0 landscape:w-[42%] landscape:max-w-[360px] min-w-0 flex flex-col justify-center space-y-2.5 landscape:space-y-1.5 rounded-3xl px-3.5 py-2.5 transition-opacity duration-300 ${
-                        displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5' : ''
+                        displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5 portrait:mb-[15vh]' : ''
                     } ${
                         displayMode === 'stage' && stageChromeHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'
                     }`}
