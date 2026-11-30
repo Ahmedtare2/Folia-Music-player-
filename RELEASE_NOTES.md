@@ -1,9 +1,3 @@
-**Title:** Folia Music Player 0.8.2: Native audio engine, new equalizer, Arabic lyrics
-
-**Tag:** `android-release-latest` (the workflow reuses this tag; edit the existing release and paste the text below)
-
----
-
 ## Folia Music Player 0.8.2
 
 The biggest update so far. The app is rebased onto upstream Folia **0.8.2**, and Android gets its own audio engine.
@@ -16,6 +10,7 @@ The biggest update so far. The app is rebased onto upstream Folia **0.8.2**, and
 | iPhone | Open https://ahmedtare2.github.io/Folia-Music-player-/ in Safari, then Share, then Add to Home Screen |
 
 ### New
+- **New player page (phone).** The album cover now runs edge to edge from the top of the screen and fades into the controls. The lyric line under the cover is gone; tap the cover or the Lyrics tab for lyrics.
 - **Native audio engine (Android).** Plays through Android's ExoPlayer with Folia's equalizer, preamp and limiter built in. Switch Standard or Native in the EQ window and the song carries on from the same spot. Plays MP3, FLAC, AAC/M4A, OGG, Opus and WAV directly, and converts ALAC, AIFF, WMA and APE.
 - **Better equalizer.** New preamp slider and limiter, smoother bass filters, a corrected EQ curve. Works on both engines.
 - **Offline video export** on Android and Windows: MP4, 2K60 / 4K30 / 4K60, six aspect ratios, pick any section of the song.

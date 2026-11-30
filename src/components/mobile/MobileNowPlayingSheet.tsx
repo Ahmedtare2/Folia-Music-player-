@@ -1201,6 +1201,26 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                             style={{ opacity: 0.44 }}
                         />
                     )}
+                    {/* Portrait: the album cover runs edge to edge from the very top of the screen and fades into the
+                        controls (Apple Music style). Landscape keeps the cover card. */}
+                    {effectiveCover && !(videoStageState.shouldShowVideo && effectiveAlbumVideoUrl) && (
+                        <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 h-[70%] landscape:hidden">
+                            <img
+                                src={effectiveCover}
+                                alt=""
+                                aria-hidden="true"
+                                onError={() => setCoverLoadError(true)}
+                                className="h-full w-full object-cover"
+                                style={{ objectPosition: 'center 18%' }}
+                            />
+                        </div>
+                    )}
+                    <div
+                        className="absolute inset-0 landscape:hidden"
+                        style={{
+                            background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 44%, color-mix(in srgb, ${bgTint} 62%, transparent) 60%, color-mix(in srgb, ${bgTint} 90%, #060609) 74%, color-mix(in srgb, ${bgTint} 70%, #050507) 100%)`,
+                        }}
+                    />
                 </div>
             )}
             {displayMode === 'lyrics' && (
@@ -1396,7 +1416,17 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                                 </div>
                             </div>
                         ) : (
-                            /* Apple Music-Inspired Dynamic Album Cover Stage (or Unmodified Static Cover when toggled Off) */
+                            <>
+                            {/* Portrait: the full-bleed cover behind the page is the artwork; tapping it opens the lyrics. */}
+                            <button
+                                type="button"
+                                data-testid="mobile-cover-fullbleed-tap"
+                                aria-label="Switch to synchronized lyrics view"
+                                onClick={() => onChangeDisplayMode('lyrics')}
+                                className="min-h-0 w-full flex-1 landscape:hidden"
+                            />
+                            {/* Landscape: Apple Music-Inspired Dynamic Album Cover Stage (or Unmodified Static Cover when toggled Off) */}
+                            <div className="hidden landscape:contents">
                             <DynamicAlbumCoverStage
                                 songId={currentSong.id}
                                 songTitle={currentSong.name}
@@ -1410,13 +1440,15 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                                 onToggleEnabled={() => setDynamicArtworkEnabled(!dynamicArtworkEnabled)}
                                 onImageError={() => setCoverLoadError(true)}
                             />
+                            </div>
+                            </>
                         )}
 
-                        {/* Live 2-Line Synchronized Lyric Preview Pill blended with Artwork Gradient & Frosted Blur */}
+                        {/* Live 2-Line Synchronized Lyric Preview Pill (landscape only; portrait has no lyric line on the cover page) */}
                         <button
                             type="button"
                             onClick={() => onChangeDisplayMode('lyrics')}
-                            className="w-full max-w-md rounded-2xl border border-white/[0.10] px-4 py-2.5 text-center backdrop-blur-xl active:scale-[0.99] transition-transform"
+                            className="hidden landscape:block w-full max-w-md rounded-2xl border border-white/[0.10] px-4 py-2.5 text-center backdrop-blur-xl active:scale-[0.99] transition-transform"
                             style={{
                                 background: `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, rgba(255,255,255,0.05)) 0%, color-mix(in srgb, ${bgTint} 78%, rgba(10,10,16,0.72)) 100%)`,
                             }}
@@ -1734,16 +1766,15 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                 <div
                     data-testid="mobile-cohesive-controls-dock"
                     className={`w-full shrink-0 landscape:w-[42%] landscape:max-w-[360px] min-w-0 flex flex-col justify-center space-y-2.5 landscape:space-y-1.5 rounded-3xl px-3.5 py-2.5 transition-opacity duration-300 ${
+                        displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5' : ''
+                    } ${
                         displayMode === 'stage' && stageChromeHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'
                     }`}
                     style={
                         displayMode === 'cover'
-                            ? {
-                                  background: `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 11%, rgba(255,255,255,0.03)) 0%, color-mix(in srgb, ${bgTint} 74%, rgba(8,8,12,0.78)) 100%)`,
-                                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
-                                  backdropFilter: 'blur(20px)',
-                                  WebkitBackdropFilter: 'blur(20px)',
-                              }
+                            ? ({
+                                  '--dock-bg': `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 11%, rgba(255,255,255,0.03)) 0%, color-mix(in srgb, ${bgTint} 74%, rgba(8,8,12,0.78)) 100%)`,
+                              } as React.CSSProperties)
                             : undefined
                     }
                 >
@@ -1752,7 +1783,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <div className="min-w-0 flex-1">
                             <h2
                                 dir={titleDir}
-                                className="truncate text-base landscape:text-sm font-bold tracking-tight text-white"
+                                className={`truncate text-base landscape:text-sm font-bold tracking-tight text-white ${displayMode === 'cover' ? 'portrait:text-xl' : ''}`}
                                 style={{ unicodeBidi: 'plaintext' }}
                             >
                                 {currentSong.name}
