@@ -68,7 +68,8 @@ export interface FoliaAndroidPlaybackMetadataPayload {
     durationMs: number;
     positionMs: number;
     isPlaying: boolean;
-    playbackSpeed?: number;
+    playbackSpeed?: number;    /** Small JPEG of the cover as a data: URL, for the system notification (native code cannot read blob: URLs). */
+    artworkDataUrl?: string | null;
 }
 
 export interface FoliaAndroidExtractedMetadata {
@@ -322,6 +323,14 @@ export interface FoliaNativeBridgePluginContract {
     seekTo?: (options: { positionMs: number }) => Promise<FoliaNativePlaybackClockAnchor & { ok: boolean }>;
     setVolume?: (options: { volume: number }) => Promise<{ ok: boolean; volume?: number }>;
     setPlaybackSpeed?: (options: { playbackSpeed: number; speed?: number }) => Promise<FoliaNativePlaybackClockAnchor & { ok: boolean }>;
+    setBlendPlan?: (options: {
+        trackId: string;
+        outStartMs: number;
+        overlapMs: number;
+        inStartMs: number;
+        stretch: number;
+        beatCut: boolean;
+    }) => Promise<{ ok: boolean }>;
     getPlaybackPosition?: () => Promise<FoliaNativePlaybackClockAnchor & { ok: boolean }>;
     setEqProcessorSettings?: (options: { enabled: boolean; gainsDb: number[]; preampDb: number; limiterEnabled: boolean }) => Promise<{ ok: boolean }>;
     getEqProcessorStatus?: () => Promise<FoliaNativeEqStatus & { ok: boolean }>;
@@ -844,6 +853,46 @@ export const cacheAndroidCoverAndExtractPalette = async (options: {
     }
 };
 
+const notificationArtworkCache = new Map<string, Promise<string | null>>();
+
+/**
+ * Turns a cover URL (blob:, https://localhost/..., http(s), data:) into a small JPEG data URL that the native
+ * notification can decode. Cached per URL; resolves to null when the image cannot be read.
+ */
+export const getAndroidNotificationArtworkDataUrl = (sourceUrl: string): Promise<string | null> => {
+    const key = sourceUrl.trim();
+    if (!key) return Promise.resolve(null);
+    const cached = notificationArtworkCache.get(key);
+    if (cached) return cached;
+    const task = (async (): Promise<string | null> => {
+        try {
+            const response = await fetch(key);
+            if (!response.ok) return null;
+            const blob = await response.blob();
+            if (blob.size <= 0) return null;
+            const bitmap = await createImageBitmap(blob);
+            const longSide = Math.max(bitmap.width, bitmap.height);
+            const scale = longSide > 512 ? 512 / longSide : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            bitmap.close?.();
+            return canvas.toDataURL('image/jpeg', 0.86);
+        } catch {
+            return null;
+        }
+    })();
+    notificationArtworkCache.set(key, task);
+    if (notificationArtworkCache.size > 12) {
+        const oldest = notificationArtworkCache.keys().next().value;
+        if (oldest !== undefined) notificationArtworkCache.delete(oldest);
+    }
+    return task;
+};
+
 export const syncAndroidPlaybackNotification = async (
     payload: FoliaAndroidPlaybackMetadataPayload,
 ): Promise<void> => {
@@ -1284,11 +1333,58 @@ export const isAndroidNativeExoPlayerActive = (): boolean => (
     nativeExoPlayerRoutingActive && hasAndroidNativeExoPlayerBridge()
 );
 
+const nativeRoutingSubscribers = new Set<() => void>();
+
+/** Lets React follow whether the native player is carrying the song right now. */
+export const subscribeAndroidNativeExoPlayerActive = (cb: () => void): (() => void) => {
+    nativeRoutingSubscribers.add(cb);
+    return () => {
+        nativeRoutingSubscribers.delete(cb);
+    };
+};
+
 export const setAndroidNativeExoPlayerActive = (active: boolean): void => {
+    const changed = nativeExoPlayerRoutingActive !== Boolean(active);
     nativeExoPlayerRoutingActive = Boolean(active);
     if (!active) {
         latestPlaybackClockAnchor = null;
     }
+    if (changed) {
+        nativeRoutingSubscribers.forEach(cb => {
+            try {
+                cb();
+            } catch {
+                // Ignore subscriber error
+            }
+        });
+    }
+};
+
+export interface AndroidNativeBlendPlan {
+    trackId: string;
+    outStartMs: number;
+    overlapMs: number;
+    inStartMs: number;
+    stretch: number;
+    beatCut: boolean;
+}
+
+/**
+ * Hands the native player the blend planned for the song it is playing: when to ask for the next song,
+ * when to start it, how long the overlap lasts and the tempo bend for the outgoing tail. A null plan clears it.
+ */
+export const setAndroidNativeBlendPlan = (plan: AndroidNativeBlendPlan | null): void => {
+    if (!hasAndroidNativeExoPlayerBridge()) return;
+    const plugin = getNativePlugin();
+    if (!plugin || typeof plugin.setBlendPlan !== 'function') return;
+    void plugin.setBlendPlan(plan ?? {
+        trackId: '',
+        outStartMs: 0,
+        overlapMs: 0,
+        inStartMs: 0,
+        stretch: 1,
+        beatCut: false,
+    }).catch(() => undefined);
 };
 
 /**

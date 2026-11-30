@@ -1532,6 +1532,10 @@ public class FoliaNativeBridgePlugin extends Plugin {
         Long positionMs = readLong(call, "positionMs", 0L);
         Boolean isPlaying = call.getBoolean("isPlaying", false);
         Float speed = call.getFloat("playbackSpeed", 1.0f);
+        String artworkDataUrl = call.getString("artworkDataUrl", "");
+        if (artworkDataUrl != null && !artworkDataUrl.isEmpty()) {
+            FoliaPlaybackService.pendingArtworkDataUrl = artworkDataUrl;
+        }
 
         Intent serviceIntent = new Intent(context, FoliaPlaybackService.class);
         serviceIntent.setAction(FoliaPlaybackService.ACTION_UPDATE_STATE);
@@ -1727,6 +1731,27 @@ public class FoliaNativeBridgePlugin extends Plugin {
         JSObject res = new JSObject();
         res.put("ok", true);
         res.put("volume", volume);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void setBlendPlan(PluginCall call) {
+        String trackId = call.getString("trackId", "");
+        Long outStartMs = readLong(call, "outStartMs", 0L);
+        Long overlapMs = readLong(call, "overlapMs", 0L);
+        Long inStartMs = readLong(call, "inStartMs", 0L);
+        Float stretch = call.getFloat("stretch", 1.0f);
+        Boolean beatCut = call.getBoolean("beatCut", false);
+        FoliaPlaybackService.commandSetBlendPlan(
+            trackId == null ? "" : trackId,
+            outStartMs == null ? 0L : outStartMs,
+            overlapMs == null ? 0L : overlapMs,
+            inStartMs == null ? 0L : inStartMs,
+            stretch == null ? 1.0f : stretch,
+            beatCut != null && beatCut
+        );
+        JSObject res = new JSObject();
+        res.put("ok", true);
         call.resolve(res);
     }
 

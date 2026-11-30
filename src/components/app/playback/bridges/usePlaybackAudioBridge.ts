@@ -117,7 +117,8 @@ export function usePlaybackAudioBridge({
     const nativeEngineSelected = useSyncExternalStore(subscribeAudioEngine, getAudioEngine, getAudioEngine) === 'native';
     const useNativeExoPlayer = (forceNativeExoOverride || nativeEngineSelected) && shouldRouteToAndroidNativeExoPlayer({
         audioSrc,
-        automixEnabled,
+        // The native engine blends songs itself (crossfade and the timing of Automix), so it stays on.
+        automixEnabled: nativeEngineSelected ? false : automixEnabled,
         stemSeparationEnabled,
         equalizerEnabled: nativeEngineSelected ? false : !shouldBypassDsp,
     });
@@ -167,6 +168,10 @@ export function usePlaybackAudioBridge({
             if (clock) {
                 backToWeb = { positionSec: clock.positionSec, playing: clock.isPlaying && !clock.ended };
             }
+            void pauseAndroidNativeAudio();
+        }
+        if (!sameSong && !useNativeExoPlayer && wasNative) {
+            // A song the native player cannot carry follows one it was playing: the old sound must not play on.
             void pauseAndroidNativeAudio();
         }
         setAndroidNativeExoPlayerActive(useNativeExoPlayer);

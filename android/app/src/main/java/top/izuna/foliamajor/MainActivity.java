@@ -458,7 +458,7 @@ public class MainActivity extends BridgeActivity {
         // or the user switches apps while FoliaPlaybackService is actively playing a track, while
         // window.__FOLIA_NATIVE_VISIBLE__ = false and backgroundSurfaceView.onHostPause() strictly
         // freeze all native OpenGL and WebView visualizers at 0% GPU.
-        if (!FoliaPlaybackService.isNativeExoModeActive() && FoliaPlaybackService.isPlaybackActive() && this.bridge != null && this.bridge.getWebView() != null) {
+        if (FoliaPlaybackService.isPlaybackActive() && this.bridge != null && this.bridge.getWebView() != null) {
             WebView webView = this.bridge.getWebView();
             webView.onResume();
             webView.resumeTimers();
@@ -472,7 +472,7 @@ public class MainActivity extends BridgeActivity {
         }
         dispatchNativeVisibility(false);
         super.onStop();
-        if (!FoliaPlaybackService.isNativeExoModeActive() && FoliaPlaybackService.isPlaybackActive() && this.bridge != null && this.bridge.getWebView() != null) {
+        if (FoliaPlaybackService.isPlaybackActive() && this.bridge != null && this.bridge.getWebView() != null) {
             WebView webView = this.bridge.getWebView();
             webView.onResume();
             webView.resumeTimers();

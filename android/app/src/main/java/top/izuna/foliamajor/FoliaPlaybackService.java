@@ -142,6 +142,32 @@ public class FoliaPlaybackService extends Service {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     @Nullable
     private ExoPlayer exoPlayer = null;
+    private Player.Listener playerListener = null;
+
+    // Native crossfade / Automix blend: the page sends a plan for the playing song; the service then asks the
+    // page for the next song early, starts it on a second player and fades the two against each other.
+    private static final long BLEND_ARM_LEAD_MS = 2500L;
+    private static final long BLEND_ARM_GIVE_UP_MS = 5000L;
+    private static final long BLEND_TICK_IDLE_MS = 200L;
+    private static final long BLEND_TICK_RAMP_MS = 40L;
+    private String planTrackId = "";
+    private long planOutStartMs = 0L;
+    private long planOverlapMs = 0L;
+    private long planInStartMs = 0L;
+    private float planStretch = 1f;
+    private boolean planBeatCut = false;
+    private boolean blendArmed = false;
+    private long blendArmedAtUptimeMs = 0L;
+    private boolean blendIncomingPending = false;
+    private boolean blendRamping = false;
+    private long blendRampStartUptimeMs = 0L;
+    private ExoPlayer fadingPlayer = null;
+    private final Runnable blendTick = new Runnable() {
+        @Override
+        public void run() {
+            tickBlend();
+        }
+    };
     @Nullable
     private DynamicsProcessing dynamicsProcessing = null;
     private int boundDynamicsAudioSessionId = C.AUDIO_SESSION_ID_UNSET;
@@ -166,6 +192,31 @@ public class FoliaPlaybackService extends Service {
     private boolean currentIsPlaying = false;
     private float currentSpeed = 1.0f;
     private float currentVolume = 1.0f;
+
+    /** Small JPEG (as a data: URL) of the current cover, handed over by the web layer for the notification. */
+    @Nullable
+    public static volatile String pendingArtworkDataUrl = null;
+    @Nullable
+    private android.graphics.Bitmap currentArtworkBitmap = null;
+    private int currentArtworkBitmapKey = 0;
+
+    private void applyArtworkDataUrl(@Nullable String dataUrl) {
+        if (dataUrl == null || dataUrl.isEmpty()) return;
+        int key = dataUrl.hashCode() * 31 + dataUrl.length();
+        if (currentArtworkBitmap != null && key == currentArtworkBitmapKey) return;
+        try {
+            int comma = dataUrl.indexOf(',');
+            if (comma < 0) return;
+            byte[] bytes = android.util.Base64.decode(dataUrl.substring(comma + 1), android.util.Base64.DEFAULT);
+            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+            if (bmp != null) {
+                currentArtworkBitmap = bmp;
+                currentArtworkBitmapKey = key;
+            }
+        } catch (Exception ignored) {
+            // Keep whatever cover was there; the notification still works without one.
+        }
+    }
 
     private final Runnable driftSyncRunnable = new Runnable() {
         @Override
@@ -309,6 +360,20 @@ public class FoliaPlaybackService extends Service {
         }
     }
 
+    public static void commandSetBlendPlan(
+        String trackId,
+        long outStartMs,
+        long overlapMs,
+        long inStartMs,
+        float stretch,
+        boolean beatCut
+    ) {
+        FoliaPlaybackService svc = activeServiceRef.get();
+        if (svc != null) {
+            svc.mainHandler.post(() -> svc.setBlendPlanInternal(trackId, outStartMs, overlapMs, inStartMs, stretch, beatCut));
+        }
+    }
+
     public static void commandSetVolume(float volume) {
         FoliaPlaybackService svc = activeServiceRef.get();
         if (svc != null) {
@@ -353,7 +418,7 @@ public class FoliaPlaybackService extends Service {
         initExoPlayerAndMediaSessions();
     }
 
-    private void initExoPlayerAndMediaSessions() {
+    private ExoPlayer buildExoPlayer(boolean handleAudioFocus) {
         // The audio sink carries Folia's own equalizer (preamp, ten RBJ biquad bands, look-ahead limiter).
         DefaultRenderersFactory renderersFactory = new DefaultRenderersFactory(this) {
             @Override
@@ -386,14 +451,18 @@ public class FoliaPlaybackService extends Service {
                 .setConstantBitrateSeekingEnabled(true)
                 .setMp3ExtractorFlags(androidx.media3.extractor.mp3.Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING);
 
-        exoPlayer = new ExoPlayer.Builder(this, renderersFactory,
+        return new ExoPlayer.Builder(this, renderersFactory,
                 new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this, extractorsFactory))
-            .setAudioAttributes(audioAttributes, true)
+            .setAudioAttributes(audioAttributes, handleAudioFocus)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build();
+    }
 
-        exoPlayer.addListener(new Player.Listener() {
+    private void initExoPlayerAndMediaSessions() {
+        exoPlayer = buildExoPlayer(true);
+
+        playerListener = new Player.Listener() {
             @Override
             public void onAudioSessionIdChanged(int audioSessionId) {
                 attachHardwareDynamicsLimiter(audioSessionId);
@@ -401,7 +470,7 @@ public class FoliaPlaybackService extends Service {
 
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
-                if (!nativeExoModeActive) return;
+                if (!nativeExoModeActive || blendIncomingPending) return;
                 // Buffering after a seek is not a pause: the listener still wants sound, so the app must not see one.
                 if (!isPlaying && exoPlayer != null && exoPlayer.getPlayWhenReady()
                     && exoPlayer.getPlaybackState() == Player.STATE_BUFFERING) {
@@ -473,7 +542,8 @@ public class FoliaPlaybackService extends Service {
                 stopDriftSync();
                 captureAndEmitClockAnchor("error", true);
             }
-        });
+        };
+        exoPlayer.addListener(playerListener);
 
         attachHardwareDynamicsLimiter(exoPlayer.getAudioSessionId());
 
@@ -645,7 +715,17 @@ public class FoliaPlaybackService extends Service {
         }
         if (exoPlayer == null) return;
 
+        final boolean blendLoad = shouldBlendLoad(trackId, autoPlay);
+        if (blendLoad) {
+            beginBlendLoad();
+        } else {
+            cancelBlend();
+        }
         nativeExoModeActive = true;
+        if (trackId == null || !trackId.equals(this.currentTrackId)) {
+            currentArtworkBitmap = null;
+            currentArtworkBitmapKey = 0;
+        }
         this.currentTrackId = trackId != null ? trackId : "";
         this.currentTitle = (title != null && !title.isEmpty()) ? title : "Folia";
         this.currentArtist = artist != null ? artist : "";
@@ -675,9 +755,18 @@ public class FoliaPlaybackService extends Service {
         exoPlayer.setPlaybackSpeed(this.currentSpeed);
         wavFallbackTried = false;
         lastSeekRequestMs = Math.max(0L, startPositionMs);
-        exoPlayer.setMediaItem(mediaItem, Math.max(0L, startPositionMs));
+        long startAt = Math.max(0L, startPositionMs);
+        if (blendLoad && startAt == 0L) {
+            startAt = planInStartMs;
+        }
+        exoPlayer.setMediaItem(mediaItem, startAt);
         exoPlayer.prepare();
-        exoPlayer.setPlayWhenReady(autoPlay);
+        exoPlayer.setPlayWhenReady(autoPlay && !blendLoad);
+        if (blendLoad) {
+            lastSeekRequestMs = startAt;
+            mainHandler.removeCallbacks(blendTick);
+            mainHandler.postDelayed(blendTick, 20L);
+        }
 
         this.currentIsPlaying = autoPlay;
         playbackActive = autoPlay;
@@ -685,6 +774,200 @@ public class FoliaPlaybackService extends Service {
         syncNotificationAndPlatformSession();
         if (autoPlay) {
             scheduleNextDriftSync();
+        }
+    }
+
+    // ---- Native blend -------------------------------------------------------------------------------------
+
+    private void setBlendPlanInternal(
+        @Nullable String trackId,
+        long outStartMs,
+        long overlapMs,
+        long inStartMs,
+        float stretch,
+        boolean beatCut
+    ) {
+        if (trackId == null || trackId.isEmpty() || overlapMs <= 0L) {
+            planTrackId = "";
+            if (!blendIncomingPending && !blendRamping) {
+                blendArmed = false;
+                mainHandler.removeCallbacks(blendTick);
+            }
+            return;
+        }
+        boolean sameTrack = trackId.equals(planTrackId);
+        planTrackId = trackId;
+        planOutStartMs = Math.max(0L, outStartMs);
+        planOverlapMs = Math.max(50L, overlapMs);
+        planInStartMs = Math.max(0L, inStartMs);
+        planStretch = stretch > 0.5f && stretch < 2f ? stretch : 1f;
+        planBeatCut = beatCut;
+        if (!sameTrack && !blendIncomingPending && !blendRamping) {
+            blendArmed = false;
+        }
+        mainHandler.removeCallbacks(blendTick);
+        mainHandler.postDelayed(blendTick, BLEND_TICK_IDLE_MS);
+    }
+
+    private void tickBlend() {
+        if (exoPlayer == null || !nativeExoModeActive) return;
+        long delay = BLEND_TICK_IDLE_MS;
+        try {
+            if (blendRamping) {
+                delay = BLEND_TICK_RAMP_MS;
+                stepBlendRamp();
+            } else if (blendIncomingPending) {
+                ExoPlayer out = fadingPlayer;
+                if (out == null) {
+                    blendIncomingPending = false;
+                } else if (out.getCurrentPosition() >= planOutStartMs
+                    || out.getPlaybackState() == Player.STATE_ENDED) {
+                    startBlendRamp();
+                    delay = BLEND_TICK_RAMP_MS;
+                } else {
+                    delay = 50L;
+                }
+            } else if (!planTrackId.isEmpty() && planTrackId.equals(currentTrackId)) {
+                if (!blendArmed) {
+                    if (exoPlayer.isPlaying()
+                        && exoPlayer.getCurrentPosition() >= planOutStartMs - BLEND_ARM_LEAD_MS) {
+                        blendArmed = true;
+                        blendArmedAtUptimeMs = SystemClock.uptimeMillis();
+                        FoliaNativeBridgePlugin.dispatchMediaAction("nexttrack", null);
+                    }
+                } else if (SystemClock.uptimeMillis() - blendArmedAtUptimeMs > BLEND_ARM_GIVE_UP_MS) {
+                    // The page did not load a next song (end of queue, repeat one): play on and let the normal end handle it.
+                    blendArmed = false;
+                    planTrackId = "";
+                }
+            }
+        } catch (Throwable ignored) {
+            // A failed tick must never stop the music.
+        }
+        boolean keep = blendRamping || blendIncomingPending || blendArmed || !planTrackId.isEmpty();
+        if (keep) {
+            mainHandler.postDelayed(blendTick, delay);
+        }
+    }
+
+    /** True when this load should be blended into the song that is playing now. */
+    private boolean shouldBlendLoad(@Nullable String trackId, boolean autoPlay) {
+        return blendArmed
+            && autoPlay
+            && exoPlayer != null
+            && !planTrackId.isEmpty()
+            && planTrackId.equals(currentTrackId)
+            && trackId != null
+            && !trackId.isEmpty()
+            && !trackId.equals(currentTrackId)
+            && exoPlayer.isPlaying();
+    }
+
+    /** Moves the playing song to the fading player and builds a fresh player for the incoming song. */
+    private void beginBlendLoad() {
+        releaseFadingPlayer();
+        fadingPlayer = exoPlayer;
+        if (playerListener != null) {
+            fadingPlayer.removeListener(playerListener);
+        }
+        exoPlayer = buildExoPlayer(false);
+        exoPlayer.addListener(playerListener);
+        if (media3Session != null) {
+            try {
+                media3Session.setPlayer(exoPlayer);
+            } catch (Exception ignored) {}
+        }
+        attachHardwareDynamicsLimiter(exoPlayer.getAudioSessionId());
+        blendIncomingPending = true;
+        blendArmed = false;
+    }
+
+    private void startBlendRamp() {
+        if (exoPlayer == null || fadingPlayer == null) {
+            blendIncomingPending = false;
+            return;
+        }
+        blendIncomingPending = false;
+        blendRamping = true;
+        blendRampStartUptimeMs = SystemClock.uptimeMillis();
+        try {
+            if (planStretch != 1f && !planBeatCut) {
+                fadingPlayer.setPlaybackSpeed(planStretch * Math.max(0.25f, currentSpeed));
+            }
+            exoPlayer.setVolume(0f);
+            exoPlayer.setPlayWhenReady(true);
+        } catch (Throwable ignored) {}
+    }
+
+    private void stepBlendRamp() {
+        if (exoPlayer == null || fadingPlayer == null) {
+            blendRamping = false;
+            return;
+        }
+        long elapsed = SystemClock.uptimeMillis() - blendRampStartUptimeMs;
+        long span = planBeatCut ? 40L : planOverlapMs;
+        float f = Math.max(0f, Math.min(1f, elapsed / (float) span));
+        double angle = f * Math.PI / 2.0;
+        float out = (float) Math.cos(angle) * currentVolume;
+        float in = (float) Math.sin(angle) * currentVolume;
+        try {
+            fadingPlayer.setVolume(out);
+            exoPlayer.setVolume(in);
+        } catch (Throwable ignored) {}
+        if (f >= 1f || fadingPlayer.getPlaybackState() == Player.STATE_ENDED) {
+            finishBlend();
+        }
+    }
+
+    private void finishBlend() {
+        blendRamping = false;
+        blendIncomingPending = false;
+        releaseFadingPlayer();
+        if (exoPlayer != null) {
+            try {
+                exoPlayer.setVolume(currentVolume);
+                exoPlayer.setPlaybackSpeed(currentSpeed);
+                // Audio focus goes to the new player now that the old one is gone.
+                exoPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(), true);
+            } catch (Throwable ignored) {}
+        }
+        planTrackId = "";
+        captureAndEmitClockAnchor("play", true);
+        syncNotificationAndPlatformSession();
+    }
+
+    private void releaseFadingPlayer() {
+        if (fadingPlayer != null) {
+            try {
+                fadingPlayer.release();
+            } catch (Exception ignored) {}
+            fadingPlayer = null;
+        }
+    }
+
+    /** Ends any blend now (pause, seek, stop): the new song stays, the old one is dropped. */
+    private void cancelBlend() {
+        boolean was = blendIncomingPending || blendRamping || fadingPlayer != null;
+        blendArmed = false;
+        planTrackId = "";
+        mainHandler.removeCallbacks(blendTick);
+        if (was) {
+            blendRamping = false;
+            blendIncomingPending = false;
+            releaseFadingPlayer();
+            if (exoPlayer != null) {
+                try {
+                    exoPlayer.setVolume(currentVolume);
+                    exoPlayer.setPlaybackSpeed(currentSpeed);
+                    exoPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(C.USAGE_MEDIA)
+                        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                        .build(), true);
+                } catch (Throwable ignored) {}
+            }
         }
     }
 
@@ -706,6 +989,7 @@ public class FoliaPlaybackService extends Service {
 
     private void pauseInternal() {
         if (exoPlayer == null) return;
+        cancelBlend();
         exoPlayer.pause();
         currentIsPlaying = false;
         playbackActive = false;
@@ -756,6 +1040,7 @@ public class FoliaPlaybackService extends Service {
 
     private void seekToInternal(long positionMs) {
         if (exoPlayer == null) return;
+        cancelBlend();
         long clamped = Math.max(0L, positionMs);
         lastSeekRequestMs = clamped;
         exoPlayer.seekTo(clamped);
@@ -915,10 +1200,19 @@ public class FoliaPlaybackService extends Service {
         boolean isPlaying,
         float speed
     ) {
+        boolean sameTrack = title != null && title.equals(this.currentTitle) && artist != null && artist.equals(this.currentArtist);
+        String artworkDataUrl = pendingArtworkDataUrl;
+        pendingArtworkDataUrl = null;
         this.currentTitle = title;
         this.currentArtist = artist;
         this.currentAlbum = album;
         this.currentArtworkUrl = artworkUrl;
+        if (artworkDataUrl != null && !artworkDataUrl.isEmpty()) {
+            applyArtworkDataUrl(artworkDataUrl);
+        } else if (!sameTrack) {
+            currentArtworkBitmap = null;
+            currentArtworkBitmapKey = 0;
+        }
         if (durationMs > 0L) {
             this.currentDurationMs = durationMs;
         }
@@ -986,6 +1280,10 @@ public class FoliaPlaybackService extends Service {
             .putString(MediaMetadata.METADATA_KEY_ARTIST, currentArtist)
             .putString(MediaMetadata.METADATA_KEY_ALBUM, currentAlbum)
             .putLong(MediaMetadata.METADATA_KEY_DURATION, currentDurationMs > 0 ? currentDurationMs : -1L);
+        if (currentArtworkBitmap != null) {
+            metaBuilder.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, currentArtworkBitmap);
+            metaBuilder.putBitmap(MediaMetadata.METADATA_KEY_ART, currentArtworkBitmap);
+        }
         platformMediaSession.setMetadata(metaBuilder.build());
 
         long actions = PlaybackState.ACTION_PLAY
@@ -1035,6 +1333,9 @@ public class FoliaPlaybackService extends Service {
         }
         mediaStyle.setShowActionsInCompactView(0, 1, 2);
 
+        if (currentArtworkBitmap != null) {
+            builder.setLargeIcon(currentArtworkBitmap);
+        }
         builder.setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(currentTitle)
             .setContentText(currentArtist)
@@ -1088,6 +1389,7 @@ public class FoliaPlaybackService extends Service {
     }
 
     private void clearAndStopPlayback() {
+        cancelBlend();
         stopDriftSync();
         playbackActive = false;
         nativeExoModeActive = false;
@@ -1213,6 +1515,7 @@ public class FoliaPlaybackService extends Service {
 
     @Override
     public void onDestroy() {
+        cancelBlend();
         stopDriftSync();
         playbackActive = false;
         nativeExoModeActive = false;

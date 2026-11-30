@@ -1205,18 +1205,42 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     }}
                 >
                     {effectiveCover && (
-                        <img
-                            src={effectiveCover}
-                            alt=""
-                            aria-hidden="true"
-                            className="absolute inset-0 h-full w-full scale-125 object-cover blur-3xl saturate-150 transition-opacity duration-700"
-                            style={{ opacity: 0.44 }}
-                        />
+                        <>
+                            <style>{`
+                                @keyframes folia-flow-a { 0% { transform: translate3d(-12%, -6%, 0) rotate(0deg) scale(1.9); } 50% { transform: translate3d(10%, 8%, 0) rotate(180deg) scale(2.3); } 100% { transform: translate3d(-12%, -6%, 0) rotate(360deg) scale(1.9); } }
+                                @keyframes folia-flow-b { 0% { transform: translate3d(12%, 10%, 0) rotate(0deg) scale(2.2); } 50% { transform: translate3d(-10%, -8%, 0) rotate(-180deg) scale(1.8); } 100% { transform: translate3d(12%, 10%, 0) rotate(-360deg) scale(2.2); } }
+                                @keyframes folia-flow-c { 0% { transform: translate3d(0%, 14%, 0) rotate(90deg) scale(2.6); } 50% { transform: translate3d(8%, -12%, 0) rotate(270deg) scale(2.1); } 100% { transform: translate3d(0%, 14%, 0) rotate(450deg) scale(2.6); } }
+                                @media (prefers-reduced-motion: reduce) { .folia-flow-layer { animation: none !important; } }
+                            `}</style>
+                            {/* Flowing colour field: the cover, blurred and slowly drifting in three layers. */}
+                            <img
+                                src={effectiveCover}
+                                alt=""
+                                aria-hidden="true"
+                                className="folia-flow-layer absolute inset-0 h-full w-full object-cover blur-3xl saturate-[1.8] will-change-transform"
+                                style={{ opacity: 0.85, animation: 'folia-flow-a 38s ease-in-out infinite' }}
+                            />
+                            <img
+                                src={effectiveCover}
+                                alt=""
+                                aria-hidden="true"
+                                className="folia-flow-layer absolute inset-0 h-full w-full object-cover blur-3xl saturate-[1.8] will-change-transform"
+                                style={{ opacity: 0.55, mixBlendMode: 'screen', animation: 'folia-flow-b 51s ease-in-out infinite' }}
+                            />
+                            <img
+                                src={effectiveCover}
+                                alt=""
+                                aria-hidden="true"
+                                className="folia-flow-layer absolute inset-0 h-full w-full object-cover blur-3xl saturate-[1.6] will-change-transform"
+                                style={{ opacity: 0.5, animation: 'folia-flow-c 67s ease-in-out infinite' }}
+                            />
+                            <div className="absolute inset-0 bg-black/20" />
+                        </>
                     )}
                     {/* Portrait: the album cover runs edge to edge from the very top of the screen and fades into the
                         controls (full-bleed style). Landscape keeps the cover card. */}
                     {effectiveCover && !(videoStageState.shouldShowVideo && effectiveAlbumVideoUrl) && (
-                        <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 h-1/2 landscape:hidden" style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 62%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 62%, transparent 100%)' }}>
+                        <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 h-1/2 landscape:hidden" style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)' }}>
                             <img
                                 src={effectiveCover}
                                 alt=""
@@ -1230,7 +1254,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     <div
                         className="absolute inset-0 landscape:hidden"
                         style={{
-                            background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 30%, color-mix(in srgb, ${bgTint} 55%, transparent) 42%, color-mix(in srgb, ${bgTint} 88%, #060609) 52%, color-mix(in srgb, ${bgTint} 80%, #050507) 100%)`,
+                            background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.10) 70%, rgba(0,0,0,0.34) 100%)`,
                         }}
                     />
                 </div>
@@ -1778,7 +1802,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                 <div
                     data-testid="mobile-cohesive-controls-dock"
                     className={`w-full shrink-0 landscape:w-[42%] landscape:max-w-[360px] min-w-0 flex flex-col justify-center space-y-2.5 landscape:space-y-1.5 rounded-3xl px-3.5 py-2.5 transition-opacity duration-300 ${
-                        displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5 portrait:mb-[15vh]' : ''
+                        displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5 portrait:mb-[3vh]' : ''
                     } ${
                         displayMode === 'stage' && stageChromeHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'
                     }`}
@@ -1834,7 +1858,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                             >
                                 <div
                                     ref={progressFillRef}
-                                    className="h-full w-full origin-left rounded-full"
+                                    className={`h-full w-full origin-left rounded-full ${displayMode === 'cover' ? 'portrait:![background-image:none] portrait:!bg-white/90 portrait:!shadow-none' : ''}`}
                                     style={{
                                         backgroundImage: `linear-gradient(90deg, ${accentColor} 0%, ${primaryColor} 100%)`,
                                         boxShadow: `0 0 12px color-mix(in srgb, ${accentColor} 45%, transparent)`,
@@ -1968,7 +1992,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <button
                             type="button"
                             onClick={onPrevTrack}
-                            className="flex h-11 w-11 landscape:h-10 landscape:w-10 items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-90 transition-all"
+                            className={`flex h-11 w-11 landscape:h-10 landscape:w-10 items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-90 transition-all ${displayMode === 'cover' ? 'portrait:[&_svg]:h-9 portrait:[&_svg]:w-9' : ''}`}
                             aria-label="Previous track"
                         >
                             <SkipBack size={24} fill="currentColor" />
@@ -1977,7 +2001,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <button
                             type="button"
                             onClick={onTogglePlay}
-                            className="flex h-14 w-14 landscape:h-12 landscape:w-12 items-center justify-center rounded-full text-zinc-950 shadow-[0_8px_28px_rgba(255,255,255,0.22)] active:scale-95 transition-transform"
+                            className={`flex h-14 w-14 landscape:h-12 landscape:w-12 items-center justify-center rounded-full text-zinc-950 shadow-[0_8px_28px_rgba(255,255,255,0.22)] active:scale-95 transition-transform ${displayMode === 'cover' ? 'portrait:h-[76px] portrait:w-[76px] portrait:!bg-transparent portrait:!text-white portrait:!shadow-none portrait:[&_svg]:h-12 portrait:[&_svg]:w-12' : ''}`}
                             style={{ backgroundColor: accentColor }}
                             aria-label={isPlaying ? 'Pause' : 'Play'}
                         >
@@ -1991,7 +2015,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <button
                             type="button"
                             onClick={onNextTrack}
-                            className="flex h-11 w-11 landscape:h-10 landscape:w-10 items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-90 transition-all"
+                            className={`flex h-11 w-11 landscape:h-10 landscape:w-10 items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-90 transition-all ${displayMode === 'cover' ? 'portrait:[&_svg]:h-9 portrait:[&_svg]:w-9' : ''}`}
                             aria-label="Next track"
                         >
                             <SkipForward size={24} fill="currentColor" />

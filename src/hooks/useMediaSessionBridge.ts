@@ -7,6 +7,7 @@ import {
     hasFoliaAndroidBridge,
     stopAndroidPlaybackNotification,
     subscribeAndroidMediaActions,
+    getAndroidNotificationArtworkDataUrl,
     syncAndroidPlaybackNotification,
 } from '../services/android/foliaAndroidBridge';
 import { currentTime } from '../stores/motionSignals';
@@ -213,6 +214,7 @@ export const useMediaSessionBridge = ({
         const baseUri = typeof document !== 'undefined' ? document.baseURI : 'https://localhost/';
         let artworkUrl = getSupportedMediaSessionArtworkUrl(sourceArtworkUrl, baseUri);
         let disposableArtworkUrl: string | null = null;
+        let notificationArtworkDataUrl: string | null = null;
 
         const publish = () => {
             if (disposed) return;
@@ -247,6 +249,7 @@ export const useMediaSessionBridge = ({
                     artist,
                     album,
                     artworkUrl: artworkUrl || sourceArtworkUrl || null,
+                    artworkDataUrl: notificationArtworkDataUrl,
                     durationMs: Math.round(durationSec * 1000),
                     positionMs: Math.round(positionSec * 1000),
                     isPlaying,
@@ -289,6 +292,13 @@ export const useMediaSessionBridge = ({
         audio.addEventListener('playing', publish);
         publish();
         void prepareUnsupportedArtwork();
+        if (hasFoliaAndroidBridge() && sourceArtworkUrl) {
+            void getAndroidNotificationArtworkDataUrl(sourceArtworkUrl).then((dataUrl) => {
+                if (disposed || !dataUrl) return;
+                notificationArtworkDataUrl = dataUrl;
+                publish();
+            });
+        }
 
         return () => {
             disposed = true;

@@ -132,6 +132,7 @@ import { useIdleCursorHide } from './hooks/useIdleCursorHide';
 import { usePlaybackAudioBridge } from './components/app/playback/bridges/usePlaybackAudioBridge';
 import { useTranscodeFallback } from './hooks/useTranscodeFallback';
 import { useAutomixDecks, type AutomixDeckId } from './services/automix/useAutomixDecks';
+import { useAndroidNativeExoPlayerActive, useNativeBlendPlan } from './hooks/useNativeBlendPlan';
 import { usePlaybackInteractionBridge } from './components/app/playback/bridges/usePlaybackInteractionBridge';
 import { usePersonalFmModeController } from './hooks/usePersonalFmModeController';
 import { fmModeCommandIdNow } from './components/app/command-palette-context/personalFmPicker';
@@ -1148,13 +1149,15 @@ export default function App() {
     const hifiBlocksAutomix = useHifiAutomixGate();
     // Nor does a provider's own player have a deck to blend into.
     const externalBlocksAutomix = useExternalAutomixGate();
+    // On the native player the web decks stay out of it: the native engine does the blend (useNativeBlendPlan).
+    const nativeBlendsActive = useAndroidNativeExoPlayerActive();
     const automix = useAutomixDecks({
         audioRef,
         audioContextRef,
         currentSongKeyRef: currentSongRef,
         coverUrl,
         loopMode: effectiveLoopMode,
-        isEnabled: automixEnabled && !isNowPlayingStageActive && !hifiBlocksAutomix && !externalBlocksAutomix,
+        isEnabled: automixEnabled && !nativeBlendsActive && !isNowPlayingStageActive && !hifiBlocksAutomix && !externalBlocksAutomix,
         transition: transitionSettings,
         onAdvanceTrack: () => {
             // Same advance the end of a track would trigger, only early enough for the outgoing
@@ -1173,6 +1176,14 @@ export default function App() {
     });
 
     automixRef.current = automix;
+    useNativeBlendPlan({
+        enabled: automixEnabled && !isNowPlayingStageActive && !hifiBlocksAutomix && !externalBlocksAutomix,
+        currentSong,
+        playQueue,
+        loopMode: effectiveLoopMode,
+        isFmMode,
+        settings: transitionSettings,
+    });
     // 分轨调音台：automix 关着、不在 HiFi / 外部播放器上时，在 deck 上按四轨强度改写元素的声音（services/stemMixer）。
     useStemMixer({
         audioRef,
