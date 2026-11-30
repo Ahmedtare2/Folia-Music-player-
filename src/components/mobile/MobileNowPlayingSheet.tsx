@@ -1202,7 +1202,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         />
                     )}
                     {/* Portrait: the album cover runs edge to edge from the very top of the screen and fades into the
-                        controls (Apple Music style). Landscape keeps the cover card. */}
+                        controls (full-bleed style). Landscape keeps the cover card. */}
                     {effectiveCover && !(videoStageState.shouldShowVideo && effectiveAlbumVideoUrl) && (
                         <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 h-[70%] landscape:hidden">
                             <img
