@@ -3,7 +3,7 @@ Folia Android Signed Release APK Build Summary
 Version: 0.8.2
 Build Variant: release (R8 minified, shrinkResources enabled, signed)
 Branch: main
-Commit: 925780d1fc39f383ca8f70d57218302319102901
+Commit: f371bba3b7a3af191cf74c1686ee3813c280c53c
 APK File: Folia-0.8.2-android-release.apk
-Size: 15M (15424149 bytes)
-SHA-256: 4f2a0c7d3ae0a3411be5f5fd2ea4d8c49cd7326f6d43214ca7b243f5884e2bb0
+Size: 15M (15423538 bytes)
+SHA-256: cf9ae36010c5b40bb327231d37ef5795082965127f2a1140f29bbc2abcf3ecfe
