@@ -8,12 +8,18 @@ import {
     FileText,
     FileUp,
     Grid,
+    EllipsisVertical,
     Heart,
     ListMusic,
+    MessageSquareQuote,
     Maximize2,
     Music2,
     Pause,
     Play,
+    Star,
+    Volume1,
+    Volume2,
+    ArrowRightLeft,
     Repeat,
     Repeat1,
     Search,
@@ -49,6 +55,7 @@ import {
     getVisualizerBackgroundModeLabel,
 } from '../visualizer/backgrounds/registry';
 import { useAudioSettingsStore } from '../../stores/useAudioSettingsStore';
+import { useAutomixSettingsStore } from '../../stores/useAutomixSettingsStore';
 import { useVisualizerSettingsStore } from '../../stores/useVisualizerSettingsStore';
 import { useThemeSettingsStore } from '../../stores/useThemeSettingsStore';
 import { useDynamicAlbumArtworkStore } from '../../stores/useDynamicAlbumArtworkStore';
@@ -169,6 +176,8 @@ interface MobileNowPlayingSheetProps {
     currentLineIndex: number;
     isLyricsLoading: boolean;
     isLiked: boolean;
+    /** 'Lossless' when the playing file is lossless (FLAC, WAV, ALAC, AIFF, APE, WavPack); null otherwise. */
+    losslessLabel?: string | null;
     loopMode: 'off' | 'all' | 'one';
     theme: Theme;
     visualizerMode: VisualizerMode;
@@ -492,6 +501,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
     onNextTrack,
     onToggleLoop,
     onToggleLike,
+    losslessLabel = null,
     onShuffleQueue,
     playQueue,
     onPlayQueueSong,
@@ -502,6 +512,10 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
 }) => {
     const { t } = useTranslation();
     const isEqualizerEnabled = useAudioSettingsStore(state => state.audioEqualizerSettings.enabled);
+    const playerVolume = useAudioSettingsStore(state => state.volume);
+    const setPlayerVolume = useAudioSettingsStore(state => state.handleSetVolume);
+    const automixOn = useAutomixSettingsStore(state => state.automixEnabled);
+    const toggleAutomix = useAutomixSettingsStore(state => state.handleToggleAutomix);
     const openDesktopEqualizer = useAudioSettingsStore(state => state.openAudioEqualizer);
     const {
         albumVideoEnabled,
@@ -1802,7 +1816,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                 <div
                     data-testid="mobile-cohesive-controls-dock"
                     className={`w-full shrink-0 landscape:w-[42%] landscape:max-w-[360px] min-w-0 flex flex-col justify-center space-y-2.5 landscape:space-y-1.5 rounded-3xl px-3.5 py-2.5 transition-opacity duration-300 ${
-                        displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5 portrait:mb-[3vh]' : ''
+                        displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5 portrait:mb-[3vh] portrait:min-h-[47dvh] portrait:justify-evenly' : ''
                     } ${
                         displayMode === 'stage' && stageChromeHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'
                     }`}
@@ -1829,14 +1843,34 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                                 className="truncate text-xs font-medium text-zinc-300/90 mt-0.5"
                                 style={{ unicodeBidi: 'plaintext' }}
                             >
-                                {artistName}{albumName ? ` · ${albumName}` : ''}
+                                {artistName}{albumName && displayMode !== 'cover' ? ` · ${albumName}` : ''}
                             </p>
                         </div>
 
+                        {displayMode === 'cover' && (
+                            <div className="hidden portrait:flex shrink-0 items-center gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={onToggleLike}
+                                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.14] text-white active:scale-90 transition-transform"
+                                    aria-label={isLiked ? 'Remove from favorites' : 'Add to favorites'}
+                                >
+                                    <Star size={19} className={isLiked ? 'text-amber-300 fill-amber-300' : 'text-white'} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onChangeSubDrawer(subDrawer === 'lyrics-tools' ? 'none' : 'lyrics-tools')}
+                                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.14] text-white active:scale-90 transition-transform"
+                                    aria-label="More"
+                                >
+                                    <EllipsisVertical size={19} />
+                                </button>
+                            </div>
+                        )}
                         <button
                             type="button"
                             onClick={onToggleLike}
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-zinc-200 active:scale-90 transition-transform"
+                            className={`${displayMode === 'cover' ? 'portrait:hidden ' : ''}flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-zinc-200 active:scale-90 transition-transform`}
                             aria-label={isLiked ? 'Remove from favorites' : 'Add to favorites'}
                         >
                             <Heart
@@ -1970,16 +2004,24 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         </div>
                         <div className="flex items-center justify-between text-[11px] font-mono font-medium text-zinc-200/90">
                             <span ref={currentTimeTextRef}>00:00</span>
+                            {displayMode === 'cover' && losslessLabel && (
+                                <span
+                                    data-testid="mobile-lossless-badge"
+                                    className="hidden portrait:inline-flex items-center rounded-md bg-white/[0.16] px-2 py-0.5 font-sans text-[12px] font-semibold text-white/90"
+                                >
+                                    {losslessLabel}
+                                </span>
+                            )}
                             <span>{formatSeconds(duration)}</span>
                         </div>
                     </div>
 
                     {/* Primary Thumb-Friendly Transport Row */}
-                    <div className="flex items-center justify-between px-1">
+                    <div className={`flex items-center justify-between px-1 ${displayMode === 'cover' ? 'portrait:justify-evenly' : ''}`}>
                         <button
                             type="button"
                             onClick={onToggleLoop}
-                            className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-95 transition-all"
+                            className={`${displayMode === 'cover' ? 'portrait:hidden ' : ''}flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-95 transition-all`}
                             aria-label={`Loop mode: ${loopMode}`}
                         >
                             {loopMode === 'one' ? (
@@ -2024,12 +2066,93 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <button
                             type="button"
                             onClick={onShuffleQueue}
-                            className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-95 transition-all"
+                            className={`${displayMode === 'cover' ? 'portrait:hidden ' : ''}flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-95 transition-all`}
                             aria-label="Shuffle queue"
                         >
                             <Shuffle size={18} />
                         </button>
                     </div>
+
+                    {displayMode === 'cover' && (
+                        <>
+                            {/* Volume (portrait cover page) */}
+                            <div data-testid="mobile-volume-row" className="hidden portrait:flex items-center gap-3 px-1" dir="ltr">
+                                <Volume1 size={18} className="shrink-0 text-white/70" />
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={1}
+                                    step={0.01}
+                                    value={playerVolume}
+                                    onChange={(e) => setPlayerVolume(Number(e.currentTarget.value))}
+                                    aria-label="Volume"
+                                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/25 accent-white"
+                                />
+                                <Volume2 size={18} className="shrink-0 text-white/70" />
+                            </div>
+
+                            {/* Bottom row: lyrics, shuffle, repeat, automix, equalizer, queue */}
+                            <div data-testid="mobile-bottom-actions" className="hidden portrait:flex items-center justify-between px-2 text-white/80">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setStageChromeHidden(false);
+                                        onChangeDisplayMode('lyrics');
+                                    }}
+                                    className="flex h-11 w-11 items-center justify-center rounded-full active:scale-90 transition-transform"
+                                    aria-label="Lyrics"
+                                >
+                                    <MessageSquareQuote size={22} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={onShuffleQueue}
+                                    className="flex h-11 w-11 items-center justify-center rounded-full active:scale-90 transition-transform"
+                                    aria-label="Shuffle queue"
+                                >
+                                    <Shuffle size={21} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={onToggleLoop}
+                                    className="flex h-11 w-11 items-center justify-center rounded-full active:scale-90 transition-transform"
+                                    aria-label={`Loop mode: ${loopMode}`}
+                                >
+                                    {loopMode === 'one' ? (
+                                        <Repeat1 size={21} className="text-white" />
+                                    ) : (
+                                        <Repeat size={21} className={loopMode === 'all' ? 'text-white' : 'opacity-60'} />
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    data-testid="mobile-automix-toggle"
+                                    onClick={() => toggleAutomix(!automixOn)}
+                                    aria-pressed={automixOn}
+                                    className={`flex h-11 w-11 items-center justify-center rounded-full active:scale-90 transition-all ${automixOn ? 'bg-white text-zinc-950' : ''}`}
+                                    aria-label="Automix blend"
+                                >
+                                    <ArrowRightLeft size={21} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onChangeSubDrawer(subDrawer === 'equalizer' ? 'none' : 'equalizer')}
+                                    className={`flex h-11 w-11 items-center justify-center rounded-full active:scale-90 transition-all ${subDrawer === 'equalizer' ? 'bg-white text-zinc-950' : ''}`}
+                                    aria-label="Audio Equalizer"
+                                >
+                                    <Sliders size={21} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onChangeSubDrawer(subDrawer === 'queue' ? 'none' : 'queue')}
+                                    className={`flex h-11 w-11 items-center justify-center rounded-full active:scale-90 transition-all ${subDrawer === 'queue' ? 'bg-white text-zinc-950' : ''}`}
+                                    aria-label="Play queue"
+                                >
+                                    <ListMusic size={22} />
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
 

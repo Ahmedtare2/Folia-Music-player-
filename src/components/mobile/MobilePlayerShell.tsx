@@ -650,6 +650,10 @@ export const MobilePlayerShell: React.FC<MobilePlayerShellProps> = ({
         () => localSongs.find(song => isLocalSongCurrentlyPlaying(song, currentSong)) ?? null,
         [currentSong, localSongs],
     );
+    const playingLosslessLabel = useMemo(() => {
+        const hint = `${matchedPlayingLocalSong?.codec ?? ''} ${matchedPlayingLocalSong?.fileName ?? ''}`.toLowerCase();
+        return /(flac|alac|wav|aiff?|\bape\b|\.ape|wavpack|\.wv)/.test(hint) ? 'Lossless' : null;
+    }, [matchedPlayingLocalSong]);
 
     // Resolve cover artwork using the same reliable local song source that works in the library
     const effectiveCoverUrl = useMemo((): string | null => {
@@ -1964,6 +1968,7 @@ export const MobilePlayerShell: React.FC<MobilePlayerShellProps> = ({
 
             {/* Expanded Full-Screen Now Playing Sheet */}
             <MobileNowPlayingSheet
+                losslessLabel={playingLosslessLabel}
                 isOpen={isPlayerExpanded}
                 displayMode={navState.playerDisplayMode}
                 subDrawer={navState.subDrawer}

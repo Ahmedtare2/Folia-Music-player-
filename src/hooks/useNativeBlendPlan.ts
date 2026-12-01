@@ -21,6 +21,13 @@ export const useAndroidNativeExoPlayerActive = (): boolean => (
     useSyncExternalStore(subscribeAndroidNativeExoPlayerActive, isAndroidNativeExoPlayerActive, () => false)
 );
 
+/**
+ * Automix on the native player blends at least this long (seconds), when the songs are long enough for it.
+ * The planner often picks 3 to 5 s, which sounded like a cut on the phone. Crossfade mode keeps its own setting.
+ */
+const NATIVE_AUTOMIX_MIN_OVERLAP_SEC = 10;
+const NATIVE_AUTOMIX_MAX_OVERLAP_SEC = 14;
+
 /** Plans again this long into a song, once the next song's analysis has had time to arrive. */
 const REPLAN_AFTER_MS = 20000;
 
@@ -65,11 +72,23 @@ export const useNativeBlendPlan = ({ enabled, currentSong, playQueue, loopMode, 
                 clear();
                 return;
             }
+            let overlapSec = result.overlap;
+            let outStartSec = result.outStart;
+            if (settings.mode === 'automix' && result.style !== 'beatCut') {
+                const toDuration = next.durationMs / 1000;
+                const room = Math.min(NATIVE_AUTOMIX_MAX_OVERLAP_SEC, fromDuration * 0.4, toDuration * 0.4);
+                const wanted = Math.min(room, Math.max(overlapSec, NATIVE_AUTOMIX_MIN_OVERLAP_SEC));
+                if (wanted > overlapSec) {
+                    // Start earlier by the extra length, so the blend still ends where the planner had it end.
+                    outStartSec = Math.max(0, outStartSec - (wanted - overlapSec));
+                    overlapSec = wanted;
+                }
+            }
             sentRef.current = true;
             setAndroidNativeBlendPlan({
                 trackId: String(currentSong.id),
-                outStartMs: Math.round(result.outStart * 1000),
-                overlapMs: Math.round(result.overlap * 1000),
+                outStartMs: Math.round(outStartSec * 1000),
+                overlapMs: Math.round(overlapSec * 1000),
                 inStartMs: Math.round(Math.max(0, result.inStart) * 1000),
                 stretch: result.stretch > 0 ? result.stretch : 1,
                 beatCut: result.style === 'beatCut',

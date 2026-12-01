@@ -13,6 +13,7 @@ attribute vec2 aOffset;
 attribute vec2 aTime;
 attribute vec3 aMeta;
 attribute vec3 aTint;
+attribute float aSweep;
 uniform float uTime;
 uniform float uMelt;
 uniform float uPop;
@@ -22,6 +23,7 @@ varying vec3 vMeta;
 varying vec2 vWorld;
 varying vec2 vQuad;
 varying vec3 vTint;
+varying float vSweep;
 
 void main() {
     float dt = uTime - aTime.x;
@@ -38,6 +40,7 @@ void main() {
     vTime = aTime;
     vMeta = aMeta;
     vTint = aTint;
+    vSweep = aSweep;
     vWorld = (modelMatrix * vec4(p, 1.0)).xy;
     // 这一格里的位置（-1..1）：四个角按左下、右下、右上、左上的顺序排
     int corner = gl_VertexID - (gl_VertexID / 4) * 4;
@@ -53,6 +56,8 @@ uniform float uReveal;
 uniform float uMelt;
 uniform float uShakeTime;
 uniform float uWobble;
+uniform float uSweep;
+varying float vSweep;
 varying vec2 vUv;
 varying vec2 vTime;
 varying vec3 vMeta;
@@ -101,6 +106,15 @@ void main() {
     float dt = uTime - vTime.x;
     float on = step(0.0, dt);
     float age = max(dt, 0.0);
+    // Arabic sweep: the word is read from its right edge to its left, so each pixel is sung a little later than the one to its right.
+    // The pixel's own clock runs from the word's start to its end (never shorter than a third of a second, never longer than two).
+    if (uSweep * vSweep > 0.5) {
+        float span = clamp(vTime.y - vTime.x, 0.35, 2.0);
+        float fromRight = clamp((1.0 - vQuad.x) * 0.5, 0.0, 1.0);
+        float pixelDt = dt - fromRight * span;
+        on = smoothstep(0.0, 0.2, pixelDt);
+        age = max(pixelDt, 0.0);
+    }
     // 墨凝出来：先是一团（宽通道），很快收紧成字形（紧通道）
     float set = on * (1.0 - exp(-age * 4.5));
     float bulge = on * exp(-age * 1.5);

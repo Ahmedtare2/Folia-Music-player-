@@ -12,7 +12,9 @@ The biggest update so far. The app is rebased onto upstream Folia **0.8.2**, and
 ### New
 - **New player page (phone).** The album cover now runs edge to edge from the top of the screen and fades into the controls. The lyric line under the cover is gone; tap the cover or the Lyrics tab for lyrics.
 - **Native audio engine (Android).** Plays through Android's ExoPlayer with Folia's equalizer, preamp and limiter built in. Switch Standard or Native in the EQ window and the song carries on from the same spot. Plays MP3, FLAC, AAC/M4A, OGG, Opus and WAV directly, and converts ALAC, AIFF, WMA and APE.
-- **Crossfade and Automix timing on the Native engine (Android).** With Native selected, songs now blend into each other in the background too: the next song starts under the end of the current one, with the overlap length, start points and tempo match planned by Automix. Stems, performance mode, band blend and echo are still Standard-engine only.
+- **Crossfade and Automix timing on the Native engine (Android).** With Native selected, songs now blend into each other in the background too: the next song starts under the end of the current one, with the overlap length, start points and tempo match planned by Automix. Automix blends on the Native engine last 10 to 14 seconds. Stems, performance mode, band blend and echo are still Standard-engine only.
+- **Player page controls** spread across the lower half: title with star and menu, progress bar with a Lossless badge for lossless files, transport, a volume slider, and a bottom row for lyrics, shuffle, repeat, Automix, equalizer and queue.
+- **Metaphor: Arabic word sweep.** New switch in the Metaphor style settings (Ink group). With it on, each Arabic word fills in as it is sung, from its first letter at the right to its last at the left, letters staying joined. Off by default.
 - **Better equalizer.** New preamp slider and limiter, smoother bass filters, a corrected EQ curve. Works on both engines.
 - **Offline video export** on Android and Windows: MP4, 2K60 / 4K30 / 4K60, six aspect ratios, pick any section of the song.
 - **A to Z library rail** with Latin letters, then Arabic alif to ya, then #.

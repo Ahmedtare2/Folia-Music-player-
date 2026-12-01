@@ -28,4 +28,10 @@ describe('native blend wiring', () => {
         }
         expect(service).toContain('commandSetBlendPlan');
     });
+
+    it('holds the next song\'s plan until the blend into it has started', () => {
+        const service = readFileSync('android/app/src/main/java/top/izuna/foliamajor/FoliaPlaybackService.java', 'utf8');
+        expect(service).toContain('queuedPlanTrackId');
+        expect(service).toContain('applyQueuedPlan');
+    });
 });

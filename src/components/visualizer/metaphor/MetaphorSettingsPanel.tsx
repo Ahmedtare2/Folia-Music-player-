@@ -27,6 +27,7 @@ const CAMERA_TOGGLES: ToggleSpec[] = [
 const INK_TOGGLES: ToggleSpec[] = [
     ['flip', 'options.metaphorFlip', 'options.metaphorFlipHint'],
     ['keywordColors', 'options.metaphorKeywordColors', 'options.metaphorKeywordColorsHint'],
+    ['arabicSweep', 'options.metaphorArabicSweep', 'options.metaphorArabicSweepHint'],
 ];
 const INK_SLIDERS: SliderSpec[] = [
     ['flow', 'options.metaphorFlow'],

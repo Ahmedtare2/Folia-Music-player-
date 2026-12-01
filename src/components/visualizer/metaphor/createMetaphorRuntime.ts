@@ -22,6 +22,7 @@ import {
 } from './metaphorCamera';
 import { layoutMetaphorNotes, planMetaphorBackdrop, planMetaphorFigures } from './metaphorFigures';
 import { buildMetaphorAtlas, METAPHOR_GLYPH_WORLD, METAPHOR_GLYPH_CELL, METAPHOR_NOTE_PREFIX, MetaphorGlyphSource } from './metaphorGlyphs';
+import { hasCursiveJoiningScript } from '../../../utils/lyrics/arabicText';
 import { buildMetaphorLayout, buildMetaphorTextTokens, buildMetaphorTokens, type MetaphorLayout, type MetaphorToken } from './metaphorLayout';
 import { resolveMetaphorKeywordColor, resolveMetaphorPalette, type MetaphorPalette } from './metaphorPalette';
 import {
@@ -262,7 +263,7 @@ export class MetaphorRuntime {
         this.glyphMaterial = additive(new THREE.ShaderMaterial({
             vertexShader: METAPHOR_GLYPH_VERTEX,
             fragmentShader: METAPHOR_GLYPH_FRAGMENT,
-            uniforms: { uAtlas: { value: null }, uTime: { value: 0 }, uReveal: { value: 1 }, uMelt: { value: 0 }, uPop: { value: 1 }, uShakeTime: { value: 0 }, uWobble: { value: WOBBLE } },
+            uniforms: { uAtlas: { value: null }, uTime: { value: 0 }, uReveal: { value: 1 }, uMelt: { value: 0 }, uPop: { value: 1 }, uSweep: { value: 0 }, uShakeTime: { value: 0 }, uWobble: { value: WOBBLE } },
         }));
         this.shapeMaterial = additive(new THREE.ShaderMaterial({
             vertexShader: METAPHOR_SHAPE_VERTEX,
@@ -600,6 +601,7 @@ export class MetaphorRuntime {
         const times = new Float32Array(count * 8);
         const metas = new Float32Array(count * 12);
         const tints = new Float32Array(count * 12);
+        const sweeps = new Float32Array(count * 4);
         const palette = this.palette ?? resolveMetaphorPalette(this.theme, this.tuning.flip);
         const tintCache = new Map<string, readonly number[]>();
         const tintOf = (color: string | null | undefined): readonly number[] => {
@@ -627,6 +629,7 @@ export class MetaphorRuntime {
                 times.set([glyph.t0, glyph.t1], vertex * 2);
                 metas.set([glyph.seed, glyph.accent ? 1 : 0, glyph.size], vertex * 3);
                 tints.set(tint, vertex * 3);
+                sweeps[vertex] = !glyph.key.startsWith(METAPHOR_NOTE_PREFIX) && hasCursiveJoiningScript(glyph.key) ? 1 : 0;
             });
             indices.push(index * 4, index * 4 + 1, index * 4 + 2, index * 4, index * 4 + 2, index * 4 + 3);
         });
@@ -637,6 +640,7 @@ export class MetaphorRuntime {
         geometry.setAttribute('aTime', new THREE.BufferAttribute(times, 2));
         geometry.setAttribute('aMeta', new THREE.BufferAttribute(metas, 3));
         geometry.setAttribute('aTint', new THREE.BufferAttribute(tints, 3));
+        geometry.setAttribute('aSweep', new THREE.BufferAttribute(sweeps, 1));
         geometry.setIndex(indices);
         const mesh = new THREE.Mesh(geometry, this.glyphMaterial);
         mesh.frustumCulled = false;
@@ -760,6 +764,7 @@ export class MetaphorRuntime {
         glyph.uReveal.value = resolveMetaphorReveal(cue, safeTime);
         glyph.uMelt.value = resolveMetaphorMelt(cue, safeTime);
         glyph.uPop.value = still ? 0 : 1;
+        glyph.uSweep.value = tuning.arabicSweep && !still ? 1 : 0;
         if (set.mesh) set.mesh.visible = this.showText;
 
         // 线稿一笔一笔冒出来；静态模式直接是画完的样子

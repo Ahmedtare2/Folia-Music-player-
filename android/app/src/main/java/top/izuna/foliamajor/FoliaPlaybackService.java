@@ -146,8 +146,8 @@ public class FoliaPlaybackService extends Service {
 
     // Native crossfade / Automix blend: the page sends a plan for the playing song; the service then asks the
     // page for the next song early, starts it on a second player and fades the two against each other.
-    private static final long BLEND_ARM_LEAD_MS = 2500L;
-    private static final long BLEND_ARM_GIVE_UP_MS = 5000L;
+    private static final long BLEND_ARM_LEAD_MS = 5000L;
+    private static final long BLEND_ARM_GIVE_UP_MS = 25000L;
     private static final long BLEND_TICK_IDLE_MS = 200L;
     private static final long BLEND_TICK_RAMP_MS = 40L;
     private String planTrackId = "";
@@ -157,6 +157,14 @@ public class FoliaPlaybackService extends Service {
     private float planStretch = 1f;
     private boolean planBeatCut = false;
     private boolean blendArmed = false;
+    // The page plans the NEXT song as soon as it advances, which is before the native load of that song
+    // arrives. That plan waits here so it cannot disarm the blend that is about to start.
+    private String queuedPlanTrackId = "";
+    private long queuedPlanOutStartMs = 0L;
+    private long queuedPlanOverlapMs = 0L;
+    private long queuedPlanInStartMs = 0L;
+    private float queuedPlanStretch = 1f;
+    private boolean queuedPlanBeatCut = false;
     private long blendArmedAtUptimeMs = 0L;
     private boolean blendIncomingPending = false;
     private boolean blendRamping = false;
@@ -727,6 +735,13 @@ public class FoliaPlaybackService extends Service {
             currentArtworkBitmapKey = 0;
         }
         this.currentTrackId = trackId != null ? trackId : "";
+        if (!blendLoad && !this.currentTrackId.equals(planTrackId)) {
+            applyQueuedPlan();
+        }
+        if (!planTrackId.isEmpty()) {
+            mainHandler.removeCallbacks(blendTick);
+            mainHandler.postDelayed(blendTick, BLEND_TICK_IDLE_MS);
+        }
         this.currentTitle = (title != null && !title.isEmpty()) ? title : "Folia";
         this.currentArtist = artist != null ? artist : "";
         this.currentAlbum = album != null ? album : "";
@@ -788,6 +803,10 @@ public class FoliaPlaybackService extends Service {
         boolean beatCut
     ) {
         if (trackId == null || trackId.isEmpty() || overlapMs <= 0L) {
+            if (blendArmed || blendIncomingPending || blendRamping) {
+                queuedPlanTrackId = "";
+                return;
+            }
             planTrackId = "";
             if (!blendIncomingPending && !blendRamping) {
                 blendArmed = false;
@@ -796,6 +815,15 @@ public class FoliaPlaybackService extends Service {
             return;
         }
         boolean sameTrack = trackId.equals(planTrackId);
+        if (!sameTrack && (blendArmed || blendIncomingPending || blendRamping)) {
+            queuedPlanTrackId = trackId;
+            queuedPlanOutStartMs = Math.max(0L, outStartMs);
+            queuedPlanOverlapMs = Math.max(50L, overlapMs);
+            queuedPlanInStartMs = Math.max(0L, inStartMs);
+            queuedPlanStretch = stretch > 0.5f && stretch < 2f ? stretch : 1f;
+            queuedPlanBeatCut = beatCut;
+            return;
+        }
         planTrackId = trackId;
         planOutStartMs = Math.max(0L, outStartMs);
         planOverlapMs = Math.max(50L, overlapMs);
@@ -934,9 +962,26 @@ public class FoliaPlaybackService extends Service {
                     .build(), true);
             } catch (Throwable ignored) {}
         }
-        planTrackId = "";
+        applyQueuedPlan();
         captureAndEmitClockAnchor("play", true);
         syncNotificationAndPlatformSession();
+    }
+
+    private void applyQueuedPlan() {
+        if (!queuedPlanTrackId.isEmpty() && queuedPlanTrackId.equals(currentTrackId)) {
+            planTrackId = queuedPlanTrackId;
+            planOutStartMs = queuedPlanOutStartMs;
+            planOverlapMs = queuedPlanOverlapMs;
+            planInStartMs = queuedPlanInStartMs;
+            planStretch = queuedPlanStretch;
+            planBeatCut = queuedPlanBeatCut;
+            blendArmed = false;
+            mainHandler.removeCallbacks(blendTick);
+            mainHandler.postDelayed(blendTick, BLEND_TICK_IDLE_MS);
+        } else {
+            planTrackId = "";
+        }
+        queuedPlanTrackId = "";
     }
 
     private void releaseFadingPlayer() {
@@ -952,7 +997,6 @@ public class FoliaPlaybackService extends Service {
     private void cancelBlend() {
         boolean was = blendIncomingPending || blendRamping || fadingPlayer != null;
         blendArmed = false;
-        planTrackId = "";
         mainHandler.removeCallbacks(blendTick);
         if (was) {
             blendRamping = false;

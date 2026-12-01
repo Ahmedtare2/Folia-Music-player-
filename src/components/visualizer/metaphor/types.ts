@@ -25,6 +25,8 @@ export interface MetaphorTuning {
     flip: boolean;
     /** 关键字着色：主题的关键字（wordColors）各用自己的颜色；关着（默认）就和别的字一样是墨色。 */
     keywordColors: boolean;
+    /** Arabic words: the ink fills in across each word from its first letter to its last (right to left) as it is sung, instead of the whole word at once. */
+    arabicSweep: boolean;
     /** 句与句之间的转场（漫墨、冲镜）；关掉就全是硬切。 */
     transitions: boolean;
 }
@@ -41,7 +43,7 @@ export const METAPHOR_LIMITS: Record<MetaphorNumberKey, { min: number; max: numb
     grain: { min: 0, max: 2 },
 };
 
-export const METAPHOR_BOOLEAN_KEYS: readonly MetaphorBooleanKey[] = ['negative', 'flip', 'keywordColors', 'transitions'];
+export const METAPHOR_BOOLEAN_KEYS: readonly MetaphorBooleanKey[] = ['negative', 'flip', 'keywordColors', 'transitions', 'arabicSweep'];
 
 export const DEFAULT_METAPHOR_TUNING: MetaphorTuning = {
     render: DEFAULT_LYRIC_RENDER_OVERRIDE,
@@ -55,4 +57,5 @@ export const DEFAULT_METAPHOR_TUNING: MetaphorTuning = {
     flip: false,
     keywordColors: false,
     transitions: true,
+    arabicSweep: false,
 };
