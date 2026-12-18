@@ -1,13 +1,10 @@
 import { useEffect } from 'react';
 import type React from 'react';
-import type { StatusMessage } from '../../../../types';
 import { safeRevokeBlobUrl } from '../../../../services/playbackBlobUrls';
-import { runStatusMessageTime, setStatusMessage as setStatusMsg } from '../../../../stores/useStatusMessageStore';
 
 // App-level UI side effects that do not own playback business logic.
 type UsePlaybackUiEffectsOptions = {
 
-    statusMsg: StatusMessage | null;
     loadLocalSongs: () => void | Promise<void>;
     loadFoliaPlaylists: () => Promise<void>;
     localMusicUpdatedEvent: string;
@@ -17,7 +14,6 @@ type UsePlaybackUiEffectsOptions = {
 };
 
 export const usePlaybackUiEffects = ({
-    statusMsg,
     loadLocalSongs,
     loadFoliaPlaylists,
     localMusicUpdatedEvent,
@@ -45,15 +41,6 @@ export const usePlaybackUiEffects = ({
             }
         };
     }, [blobUrlRef, volumePreviewFrameRef]);
-
-    useEffect(() => {
-        if (!statusMsg || statusMsg.persistent) {
-            return;
-        }
-
-        // Stands still while the pointer rests on the toast.
-        return runStatusMessageTime(statusMsg.durationMs ?? 3000, () => setStatusMsg(null));
-    }, [setStatusMsg, statusMsg]);
 
     useEffect(() => {
         return () => onClearPendingUnavailableSkip?.();

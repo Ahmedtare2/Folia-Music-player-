@@ -1,9 +1,6 @@
-Folia v42: the Tune (调谐) style ported from Folia 0.8.4 into our app.
+Folia 0.8.4 rebase, first build.
 
-1. Rename this file to folia-android-source.zip (drop the -v42).
+1. Rename this file to folia-android-source.zip (drop the -084 suffix).
 2. Upload it to the root of Ahmedtare2/Folia-Music-player-, replacing the old folia-android-source.zip.
-3. Commit. The Android workflow starts by itself and creates "Folia 0.8.2, build N" with its own release.
-4. Open the new release on your phone, download the APK, install over the old one.
-
-Nothing else changes: same 20 styles, same native engine, same EQ, same player page.
-What is new is one style, Tune, listed first in the style picker.
+3. Commit. The Android workflow starts by itself.
+4. If the run goes red, download the log zip and send it to me. First build after a rebase usually needs one or two rounds of type errors fixed.

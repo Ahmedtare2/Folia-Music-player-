@@ -32,6 +32,11 @@ export default {
     "clearDone": "Đã xóa dữ liệu của {{name}}; lần chạy tới nó ở trạng thái chưa đăng nhập.",
     "clearPartial": "Dữ liệu của {{name}} chỉ được xóa một phần; phần còn lại có trong nhật ký chạy.",
     "clearFailed": "Dữ liệu của {{name}} chưa được xóa: {{reason}}",
+    "externalMissing": "{{name}} · chưa cài",
+    "externalInstall": "Cài mod được đề xuất",
+    "externalInstalling": "Đang cài…",
+    "externalFindMods": "Tìm mod nguồn nhạc trong chợ mod",
+    "externalInstalledOff": "Mod được đề xuất cho {{name}} đã được cài nhưng chưa bật; có thể bật nó ở trang Quản lý Mod.",
     "switchFailed": "{{name}} chưa được chuyển: {{reason}}",
     "noticeActionFailed": "\"{{name}}\" chưa được đổi: {{reason}}",
     "actionAssignClaim": "Để nó tiếp quản…",
@@ -41,6 +46,7 @@ export default {
     "notice_claim-signature-invalid": "Tệp của \"{{mod}}\" đã thay đổi sau khi ký, nên nó không thể tiếp quản nguồn khác và chỉ chạy dưới tên riêng.",
     "notice_claim-unknown-source": "{{source}} mà \"{{mod}}\" muốn tiếp quản không có trong bảng tin cậy của các nguồn tích hợp; không thể tiếp quản.",
     "notice_claim-outside-row": "Dữ liệu cũ mà \"{{mod}}\" muốn tiếp quản vượt quá những gì {{source}} có; không thể tiếp quản.",
+    "notice_claim-not-official": "{{source}} mà \"{{mod}}\" muốn tiếp quản không còn được tích hợp: chỉ bản lưu trữ có chữ ký chính thức mới được tiếp quản và dùng thông tin đăng nhập cũ, nên \"{{mod}}\" chạy dưới tên riêng của nó.",
     "notice_override-unconfirmed": "Thư mục mod có v{{version}} của \"{{mod}}\" (ký chính thức, mới hơn bản tích hợp); sau khi xác nhận nó sẽ thay bản tích hợp.",
     "notice_override-not-verified": "v{{version}} của \"{{mod}}\" trong thư mục mod không qua kiểm tra chữ ký chính thức; vẫn dùng bản tích hợp.",
     "notice_override-not-newer": "v{{version}} của \"{{mod}}\" trong thư mục mod không mới hơn bản tích hợp; vẫn dùng bản tích hợp.",
@@ -59,6 +65,15 @@ export default {
     "navidromeHint": "Máy chủ nhạc do bạn tự dựng, không phải mod nguồn. Hãy kết nối trong Cài đặt → Kết nối & Tích hợp.",
     "navidromeButton": "Kết nối",
     "openFromLyrics": "Mở trong Nguồn",
+    "groupFallback": "Dự phòng ẩn danh",
+    "fallbackToggle": "Dự phòng lời bài hát và thông tin ẩn danh",
+    "fallbackHint": "Khi một nền tảng chưa được cài hoặc chưa sẵn sàng, lấy lời bài hát, thông tin bài hát và điệp khúc một cách ẩn danh từ giao diện web của nền tảng; dữ liệu gửi đi là tên bài hát, nghệ sĩ, thời lượng và ID bài hát trên nền tảng",
+    "fallbackStatus_source": "Do nguồn cung cấp",
+    "fallbackStatus_fallback": "Đang dùng dự phòng",
+    "fallbackStatus_switched-off": "Bạn đã tắt nền tảng này",
+    "fallbackStatus_paused": "Tạm dừng đến {{time}} (bị giới hạn tần suất hoặc không kết nối được)",
+    "fallbackStatus_not-in-build": "Bản này không kèm",
+    "fallbackStatus_waiting": "Chưa bắt đầu (đang chờ các nguồn khởi động và hoàn tất thiết lập ban đầu)",
     "errors": {
       "source-cannot-match-only": "Nguồn này không thể chỉ dùng để khớp",
       "source-not-found": "Không tìm thấy nguồn",
@@ -66,8 +81,10 @@ export default {
       "no-electron-bridge": "Chỉ ứng dụng máy tính làm được",
       "mod-content-unverifiable": "Không đọc được tệp của mod",
       "claim-signature-invalid": "Chữ ký không khớp với tệp",
+      "claim-not-official": "chỉ bản lưu trữ có chữ ký chính thức mới được tiếp quản",
       "mod-does-not-claim": "Mod này không khai báo tiếp quản nó",
       "source-is-carried": "Bản cài có sẵn nguồn này; mod khác không thể tiếp quản",
+      "mod-system-disabled": "Hệ thống mod đang tắt nên chưa thể xóa lúc này",
       "unknown": "Không rõ lý do"
     }
   },
@@ -584,6 +601,7 @@ export default {
     "settings": "Cài đặt",
     "more": "Thêm",
     "pageTools": "Công cụ trang",
+    "finiteWall": "Tường hữu hạn",
     "scanProgress": "Đang quét {{percent}}%",
     "connect": "Kết nối dịch vụ trực tuyến",
     "noMatch": "Không có mục phù hợp",
@@ -713,7 +731,16 @@ export default {
     "noPlaylists": "Không có danh sách phát để thêm vào",
     "actionFailed": "Không thành công",
     "actionStale": "Mục này đã di chuyển; thử lại",
-    "actionUnsupported": "Bộ sưu tập này không hỗ trợ thao tác này"
+    "actionUnsupported": "Bộ sưu tập này không hỗ trợ thao tác này",
+    "deleteMode": "Gỡ bài hát",
+    "deleteModeTitle": "Đang gỡ bài hát",
+    "deleteModeHint": "Nhấn × để bỏ bài khỏi danh sách phát này; tệp và thư viện vẫn giữ nguyên",
+    "deleteModeCount": "Đã bỏ {{count}} bài · lưu khi thoát chế độ này",
+    "deleteModeUndo": "Hoàn tác",
+    "deleteModeRedo": "Làm lại",
+    "deleteModeDone": "Xong",
+    "deleteModeRemoveItem": "Bỏ “{{title}}” khỏi danh sách phát",
+    "deleteModeSaved": "Đã bỏ {{count}} bài khỏi danh sách phát"
   },
   "libraryBravaisAccount": {
     "notSignedIn": "Chưa đăng nhập",
@@ -730,6 +757,8 @@ export default {
     "autoBestLyricOff": "Đã tắt tự dùng lời tối ưu",
     "keepProviderWordTimingOn": "Đã giữ lời từng từ có sẵn của nền tảng",
     "keepProviderWordTimingOff": "Không còn giữ lời từng từ có sẵn của nền tảng",
+    "lyricFallbackOn": "Đã bật dự phòng lời bài hát ẩn danh",
+    "lyricFallbackOff": "Đã tắt dự phòng lời bài hát ẩn danh",
     "autoAiLyricSegmentationOn": "Đã bật tự tách từ bằng AI",
     "autoAiLyricSegmentationOff": "Đã tắt tự tách từ bằng AI",
     "lyricSourceChanged": "Đã chuyển nguồn lời ưu tiên sang {{source}}",
@@ -784,7 +813,8 @@ export default {
     "backgroundThrottlingOff": "Đã tắt tiết kiệm tài nguyên chạy ngầm",
     "uiZoomChanged": "Thu phóng giao diện: {{percent}}%",
     "uiZoomOff": "Đã tắt thu phóng giao diện (100%)",
-    "visualizerSwitched": "Đã chuyển sang hiệu ứng thị giác {{mode}}",
+    "visualizerSwitchedTitle": "Lời bài hát",
+    "visualizerSwitched": "Đã chuyển sang {{mode}}",
     "classicReset": "Đã đặt lại thông số Classic",
     "cadenzaReset": "Đã đặt lại thông số Cadenza",
     "partitaReset": "Đã đặt lại thông số Partita",
@@ -802,6 +832,7 @@ export default {
     "temperaReset": "Đã đặt lại thông số Tempera",
     "lumiereReset": "Đã đặt lại thông số Lumiere",
     "nebbiaReset": "Đã đặt lại thông số Nebbia",
+    "tuneReset": "Đã đặt lại thông số Tune",
     "metaphorReset": "Đã đặt lại thông số Metaphor",
     "hanabiReset": "Đã đặt lại thông số Hanabi",
     "machiReset": "Đã đặt lại thông số Machi",
@@ -849,6 +880,7 @@ export default {
     "cardStyleCard": "Kiểu thẻ đổi sang thẻ Polaroid",
     "selectImageFile": "Chọn một tệp hình ảnh",
     "unsupportedImageFormat": "Chỉ hỗ trợ ảnh png, jpg, jpeg, gif, webp, svg",
+    "themeTitle": "Chủ đề",
     "appliedDefaultTheme": "Đã áp dụng chủ đề mặc định: {{themeName}}",
     "savedCustomTheme": "Đã lưu và áp dụng chủ đề tùy chỉnh: {{themeName}}",
     "appliedCustomTheme": "Đã áp dụng chủ đề tùy chỉnh: {{themeName}}",
@@ -892,6 +924,7 @@ export default {
     "dataSynced": "Đồng bộ dữ liệu thành công",
     "syncFailed": "Đồng bộ thất bại",
     "loginExpired": "Phiên đăng nhập hết hạn. Đăng nhập lại",
+    "accountLimited": "Tài khoản bị giới hạn",
     "songPreviewOnly": "Chỉ có thể nghe thử. Đăng nhập tài khoản có quyền phát toàn bộ bài hát.",
     "songSubscriptionRequired": "Cần tài khoản {{provider}} trả phí để phát",
     "songRegionRestricted": "Chỉ phát tại Trung Quốc đại lục. Kiểm tra kết nối mạng.",
@@ -951,7 +984,7 @@ export default {
     "copyFailed": "Sao chép thất bại, thử lại",
     "added_to_next_play": "Đã thêm để phát tiếp theo",
     "added_to_play_queue": "Đã thêm vào hàng đợi phát",
-    "matchingLyricsAndCover": "Đang khớp lời và bìa...",
+    "matchingLyrics": "Đang khớp lời bài hát...",
     "localSongNotInLibrary": "Bài hát nội bộ phát trước đó không còn trong thư viện",
     "localFileReauthorize": "Tệp nhạc nội bộ cần cấp quyền lại. Hãy chọn lại từ danh sách nhạc nội bộ.",
     "localFilePlaybackError": "Không thể phát tệp nội bộ (tệp có thể đã bị di chuyển hoặc mất quyền)",
@@ -1147,1358 +1180,364 @@ export default {
       }
     },
     "commands": {
-      "settings-ponder-hints": {
-        "title": "Gợi ý hướng dẫn Khám phá",
-        "description": "Chọn thời điểm hiển thị gợi ý nhấn giữ G"
-      },
-      "ponder-hints-always": {
-        "title": "Gợi ý Khám phá: Luôn hiển thị",
-        "description": "Hiển thị gợi ý giữ G trên mọi nút điều khiển có hướng dẫn"
-      },
-      "ponder-hints-unseen": {
-        "title": "Gợi ý Khám phá: Chỉ nơi chưa xem",
-        "description": "Ngừng gợi ý nút điều khiển khi đã xem hướng dẫn"
-      },
-      "ponder-hints-off": {
-        "title": "Gợi ý Khám phá: Tắt",
-        "description": "Không bao giờ hiển thị gợi ý giữ G"
-      },
-      "ponder-touch-button-toggle": {
-        "title": "Nút Khám phá trên màn cảm ứng",
-        "description": "Hiện hoặc ẩn bóng đèn ở góc trên phải trên thiết bị cảm ứng"
-      },
-      "search-current": {
-        "title": "Tìm bài hát",
-        "description": "Tìm bài hát trong nguồn hiện tại"
-      },
-      "search-local": {
-        "title": "Tìm bài hát nội bộ",
-        "description": "Tìm trong thư viện nội bộ"
-      },
-      "search-navidrome": {
-        "title": "Tìm bài hát Navidrome",
-        "description": "Tìm trong thư viện Navidrome"
-      },
-      "queue": {
-        "title": "Hàng đợi",
-        "description": "Tìm trong hàng đợi; dùng @ cho siêu dữ liệu và -- cho thao tác hàng loạt"
-      },
-      "playback-volume": {
-        "title": "Âm lượng",
-        "description": "Điều chỉnh âm lượng phát"
-      },
-      "playback-fm-mode": {
-        "title": "Chế độ FM cá nhân",
-        "description": "Chuyển chế độ hoặc ngữ cảnh FM cá nhân"
-      },
-      "playback-station-mode": {
-        "title": "Chế độ đài",
-        "description": "Chuyển chế độ hoặc ngữ cảnh của đài đang phát"
-      },
-      "playback-recommendation-preferences": {
-        "title": "Sở thích",
-        "description": "Điều chỉnh sở thích lưu trong tài khoản, ảnh hưởng đến những gì được gợi ý"
-      },
-      "settings-help": {
-        "title": "Mở Trợ giúp",
-        "description": "Mở trợ giúp và phím tắt"
-      },
-      "ponder-current-page": {
-        "title": "Khám phá trang này",
-        "description": "Mở hướng dẫn tương tác cho trang hiện tại"
-      },
-      "provider-playback-setup": {
-        "title": "Thiết lập phát nhạc của nền tảng",
-        "description": "Mở danh sách thiết lập phát nhạc của nền tảng hiện tại"
-      },
-      "settings-options": {
-        "title": "Mở Tùy chọn",
-        "description": "Mở trung tâm tùy chọn"
-      },
-      "settings-now-playing-card-position": {
-        "title": "Đổi vị trí thẻ bài hát",
-        "description": "Kéo thẻ bài hát đang phát đến vị trí mới"
-      },
-      "settings-ai-provider": {
-        "title": "Cài đặt nhà cung cấp AI",
-        "description": "Chọn nhà cung cấp AI và mô hình"
-      },
-      "settings-appearance": {
-        "title": "Cài đặt giao diện",
-        "description": "Mở cài đặt thị giác và giao diện"
-      },
-      "settings-general": {
-        "title": "Cài đặt chung",
-        "description": "Mở tùy chọn chung của ứng dụng"
-      },
-      "settings-playback": {
-        "title": "Cài đặt phát nhạc",
-        "description": "Mở cài đặt hành vi phát nhạc"
-      },
-      "playback-replaygain-off": {
-        "title": "Tắt ReplayGain",
-        "description": "Phát âm thanh không áp dụng ReplayGain"
-      },
-      "playback-replaygain-track": {
-        "title": "ReplayGain: Chế độ bài hát",
-        "description": "Áp dụng cân bằng ReplayGain theo từng bài hát"
-      },
-      "playback-replaygain-album": {
-        "title": "ReplayGain: Chế độ album",
-        "description": "Áp dụng cân bằng ReplayGain theo album"
-      },
-      "playback-replaygain-auto": {
-        "title": "ReplayGain: Cân bằng thông minh",
-        "description": "Đo độ lớn âm thanh của từng bài và giảm những bài quá to xuống cho đồng đều"
-      },
-      "playback-equalizer": {
-        "title": "Hiệu ứng âm thanh",
-        "description": "Mở bộ cân bằng và chuỗi hiệu ứng"
-      },
-      "playback-sound-preset-flat": {
-        "title": "Âm thanh: Flat",
-        "description": "Đặt lại bộ cân bằng và mọi hiệu ứng"
-      },
-      "playback-sound-preset-lofi": {
-        "title": "Âm thanh: Lo-Fi",
-        "description": "Lọc dải tần, giảm bit và rung lắc kèm tiếng đĩa than"
-      },
-      "playback-sound-preset-radio": {
-        "title": "Âm thanh: Radio",
-        "description": "Dải tần hẹp, âm sắc phát thanh gần như mono"
-      },
-      "playback-sound-preset-hall": {
-        "title": "Âm thanh: Hall",
-        "description": "Không gian stereo rộng cùng âm vang"
-      },
-      "playback-sound-preset-vocal": {
-        "title": "Âm thanh: Vocal",
-        "description": "Nâng dải giọng hát và siết gọn dải động"
-      },
-      "playback-sound-preset-bass": {
-        "title": "Âm thanh: Bass Boost",
-        "description": "Dải trầm dày hơn và lực đánh mạnh mẽ"
-      },
-      "playback-sound-preset-custom1": {
-        "title": "Âm thanh: Tùy chỉnh 1",
-        "description": "Áp dụng cấu hình âm thanh tùy chỉnh 1"
-      },
-      "playback-sound-preset-custom2": {
-        "title": "Âm thanh: Tùy chỉnh 2",
-        "description": "Áp dụng cấu hình âm thanh tùy chỉnh 2"
-      },
-      "playback-sound-mod-curve-release": {
-        "title": "Âm thanh: Quay lại cấu hình của tôi",
-        "description": "Bỏ đường cong cân bằng âm thanh do mod áp dụng"
-      },
-      "settings-local-lyrics-priority": {
-        "title": "Độ ưu tiên lời bài hát nội bộ",
-        "description": "Chọn ưu tiên lời nội bộ hay trực tuyến cho bài hát nội bộ"
-      },
-      "settings-local-lyric-format-order": {
-        "title": "Độ ưu tiên định dạng tệp lời nội bộ",
-        "description": "Chọn định dạng ưu tiên khi bài hát có nhiều tệp lời"
-      },
-      "settings-integration": {
-        "title": "Cài đặt tích hợp",
-        "description": "Mở cài đặt Stage, Đang phát và Navidrome"
-      },
-      "stem-mixer-toggle": {
-        "title": "Bộ trộn stem",
-        "description": "Bật hoặc tắt bộ trộn bốn stem trực tiếp"
-      },
-      "stem-mixer-karaoke": {
-        "title": "Bộ trộn stem: karaoke",
-        "description": "Bỏ giọng hát khỏi bài đang phát"
-      },
-      "stem-mixer-vocals": {
-        "title": "Bộ trộn stem: chỉ giọng hát",
-        "description": "Chỉ giữ giọng hát của bài đang phát"
-      },
-      "stem-mixer-reset": {
-        "title": "Bộ trộn stem: nguyên bản",
-        "description": "Đưa cả bốn stem về 1.0×"
-      },
-      "automix-toggle": {
-        "title": "Chuyển tiếp thông minh",
-        "description": "Bật hoặc tắt chuyển tiếp thông minh FOLIA"
-      },
-      "transition-mode-crossfade": {
-        "title": "Chế độ chuyển tiếp: Folia Crossfade",
-        "description": "Dùng hiệu ứng chuyển mờ đơn giản ra/vào"
-      },
-      "transition-mode-automix": {
-        "title": "Chế độ chuyển tiếp: Folia Automix",
-        "description": "Phân tích cả hai bài và tự động phối trộn"
-      },
-      "transition-performance-toggle": {
-        "title": "Chế độ hiệu ứng chuyển tiếp",
-        "description": "Bật/tắt chuyển tiếp táo bạo hơn (cần mô hình tách stem)"
-      },
-      "settings-discord-presence": {
-        "title": "Trạng thái phát Discord",
-        "description": "Mở cài đặt Discord Rich Presence"
-      },
-      "lyric-staff-policy-cycle": {
-        "title": "Xử lý thông tin sản xuất (Credits)",
-        "description": "Chuyển đổi cách xử lý khối thông tin sản xuất (Credits) ở đầu bài"
-      },
-      "lyric-staff-absorb-cycle": {
-        "title": "Chế độ gộp thông tin sản xuất (Credits)",
-        "description": "Chuyển đổi việc gộp các dòng lân cận vào khối thông tin sản xuất (Credits)"
-      },
-      "settings-obs-browser-source": {
-        "title": "Nguồn trình duyệt OBS",
-        "description": "Mở cài đặt nguồn trình duyệt OBS"
-      },
-      "obs-toggle-keep-main-window-animation": {
-        "title": "OBS: giữ hiệu ứng động cửa sổ chính",
-        "description": "Bật/tắt giữ hiệu ứng động ở cửa sổ chính khi kết nối OBS"
-      },
-      "obs-toggle-track-card": {
-        "title": "OBS: hiện thẻ bài đang phát",
-        "description": "Bật/tắt vẽ thẻ bài đang phát trong nguồn trình duyệt OBS"
-      },
-      "desktop-toggle-lyric-api": {
-        "title": "API lời bài hát",
-        "description": "Bật/tắt endpoint lời bài hát nội bộ không cần xác thực"
-      },
-      "settings-obs-copy-css": {
-        "title": "Sao chép CSS OBS",
-        "description": "Sao chép CSS tùy chỉnh nguồn OBS kèm tài nguyên đã tải lên"
-      },
-      "settings-storage": {
-        "title": "Cài đặt lưu trữ",
-        "description": "Mở cài đặt bộ nhớ đệm và lưu trữ"
-      },
-      "settings-r2-sync": {
-        "title": "Cài đặt máy chủ đồng bộ",
-        "description": "Mở cài đặt máy chủ đồng bộ"
-      },
-      "sync-now": {
-        "title": "Đồng bộ ngay",
-        "description": "Đồng bộ chủ đề AI"
-      },
-      "export-lyric-cache": {
-        "title": "Xuất bộ nhớ đệm lời bài hát",
-        "description": "Lưu toàn bộ lời bài hát trên máy vào tệp zip chứa định dạng .fia và LRC nâng cao"
-      },
-      "export-current-lyrics-fia": {
-        "title": "Xuất lời bài hát hiện tại dạng .fia",
-        "description": "Lưu lời bài hát ở định dạng không suy hao của Folia, bao gồm cả phân tách từ"
-      },
-      "export-current-lyrics-lrc": {
-        "title": "Xuất lời bài hát hiện tại dạng LRC",
-        "description": "Lưu lời bài hát dạng LRC nâng cao tương thích với các trình phát khác"
-      },
-      "settings-local-library-watch": {
-        "title": "Cài đặt theo dõi thư mục nội bộ",
-        "description": "Mở cài đặt tự động quét thư mục nội bộ đã nhập"
-      },
-      "local-library-auto-scan-toggle": {
-        "title": "Tự động quét thư mục nội bộ",
-        "description": "Bật hoặc tắt tự động quét lại thư mục nội bộ đã nhập"
-      },
-      "settings-desktop": {
-        "title": "Cài đặt Desktop",
-        "description": "Mở cài đặt ứng dụng desktop"
-      },
-      "settings-sources": {
-        "title": "Cài đặt nguồn",
-        "description": "Mở các nguồn trực tuyến: bật từng nguồn, chỉ dùng để khớp, hoặc tắt"
-      },
-      "settings-remote": {
-        "title": "Cài đặt cửa sổ điều khiển",
-        "description": "Mở cài đặt cửa sổ điều khiển: các công tắc và các dòng lời"
-      },
-      "settings-alpha-video-export": {
-        "title": "Xuất video trong suốt",
-        "description": "Chọn ffmpeg dùng để xuất video trong suốt và xem các định dạng nó ghi được"
-      },
-      "settings-update-channel": {
-        "title": "Kênh cập nhật",
-        "description": "Chọn kênh phát hành ứng dụng desktop"
-      },
-      "desktop-toggle-voice-input-pause": {
-        "title": "Tạm dừng khi nhập giọng nói",
-        "description": "Bật/tắt tự động tạm dừng phát khi nhập bằng giọng nói"
-      },
-      "desktop-toggle-prevent-display-sleep": {
-        "title": "Ngăn màn hình ngủ khi đang phát",
-        "description": "Giữ màn hình luôn sáng khi đang phát nhạc"
-      },
-      "settings-ui-zoom": {
-        "title": "Cài đặt thu phóng giao diện",
-        "description": "Chuyển đến mức thu phóng của toàn bộ cửa sổ chính"
-      },
-      "ui-zoom-toggle": {
-        "title": "Thu phóng giao diện",
-        "description": "Bật/tắt thu phóng toàn bộ cửa sổ chính theo mức đã chọn"
-      },
-      "ui-zoom-in": {
-        "title": "Phóng to giao diện",
-        "description": "Phóng to toàn bộ cửa sổ chính thêm một mức"
-      },
-      "ui-zoom-out": {
-        "title": "Thu nhỏ giao diện",
-        "description": "Thu nhỏ toàn bộ cửa sổ chính bớt một mức"
-      },
-      "desktop-toggle-background-throttling": {
-        "title": "Tiết kiệm tài nguyên chạy ngầm",
-        "description": "Bật/tắt giảm tốc độ kết xuất và giữ hoạt cảnh lời bài hát khi Folia thu nhỏ hoặc ẩn"
-      },
-      "desktop-toggle-community-mods": {
-        "title": "Mod cộng đồng",
-        "description": "Bật/tắt việc cài và chạy các mod ngoài mod nguồn chính thức"
-      },
-      "settings-graphics": {
-        "title": "Cài đặt đồ họa",
-        "description": "Mở chế độ tĩnh, giới hạn khung hình, sửa lỗi phát sáng Linux và giảm chuyển động"
-      },
-      "settings-gpu-preference": {
-        "title": "Cài đặt GPU kết xuất",
-        "description": "Đi tới tùy chọn chọn card đồ họa ứng dụng sử dụng để kết xuất"
-      },
-      "gpu-preference-auto": {
-        "title": "GPU kết xuất: Tự động",
-        "description": "Để Windows tự chọn card đồ họa; áp dụng sau khi khởi động lại"
-      },
-      "gpu-preference-high-performance": {
-        "title": "GPU kết xuất: Hiệu năng cao",
-        "description": "Kết xuất trên GPU rời; áp dụng sau khi khởi động lại"
-      },
-      "gpu-preference-low-power": {
-        "title": "GPU kết xuất: Tiết kiệm điện",
-        "description": "Kết xuất trên GPU tích hợp; áp dụng sau khi khởi động lại"
-      },
-      "settings-mods": {
-        "title": "Cài đặt Mod",
-        "description": "Mở công tắc hệ thống mod và các bản mod đã cài"
-      },
-      "settings-lab": {
-        "title": "Cài đặt thử nghiệm",
-        "description": "Mở cài đặt các tính năng thử nghiệm"
-      },
-      "settings-player-bottom-bar-position": {
-        "title": "Đổi vị trí thanh điều khiển đáy",
-        "description": "Kéo thanh đáy trình phát và nút bảng điều khiển đến độ cao mới (thẻ bài hát đi theo, trừ khi đã có vị trí riêng)"
-      },
-      "settings-player-control-slots": {
-        "title": "Vị trí nút trình phát",
-        "description": "Sắp xếp hai nút cạnh thanh tiến trình và đảo nút"
-      },
-      "video-layer-toggle": {
-        "title": "Lớp video nền sau lời bài hát",
-        "description": "Hiện hoặc ẩn lớp video tắt tiếng phía sau lời bài hát"
-      },
-      "video-layer-pick": {
-        "title": "Lớp video: Chọn video nội bộ",
-        "description": "Chọn video nội bộ phát phía sau lời bài hát"
-      },
-      "visualizer-toggle-random-per-song": {
-        "title": "Hiệu ứng thị giác ngẫu nhiên theo bài",
-        "description": "Bật/tắt hiệu ứng lời bài hát ngẫu nhiên mỗi khi đổi bài"
-      },
-      "visualizer-machi-camera-bar": {
-        "title": "Machi: Khung ngắm",
-        "description": "Hiện hoặc ẩn thanh khung ngắm của Machi trên trang phát để chỉnh góc nhìn, lấy nét, khẩu độ và chuyển động máy quay"
-      },
-      "visualizer-nebbia-behind-cycle": {
-        "title": "Nebbia: Đổi cảnh ngoài cửa sổ",
-        "description": "Đổi cảnh ngoài cửa sổ của Nebbia: phố đêm, Biển mơ đom đóm hoặc hình nền; kính phía trước giữ nguyên"
-      },
-      "visualizer-nebbia-glass-cycle": {
-        "title": "Nebbia: Đổi kính phía trước",
-        "description": "Đổi kính phía trước cửa sổ của Nebbia giữa kính mưa, sương đọng và tuyết"
-      },
-      "visualizer-toggle-glow-blur-quantize": {
-        "title": "Sửa lỗi đơ hiệu ứng lời bài hát trên Linux",
-        "description": "Đổi cách hiển thị phát sáng của hoạt ảnh lời bài hát, khắc phục lỗi treo khi phát lâu trên Linux"
-      },
-      "perf-check-run": {
-        "title": "Chạy kiểm tra hiệu năng",
-        "description": "Đo tốc độ khung hình của hoạt ảnh lời khi phân tích đang chạy, và thử giới hạn khung hình, độ phân giải, khử răng cưa"
-      },
-      "settings-visualizer": {
-        "title": "Cài đặt hiệu ứng thị giác",
-        "description": "Mở khu vực tùy biến hoạt ảnh lời bài hát"
-      },
-      "settings-theme-park": {
-        "title": "Màu sắc",
-        "description": "Mở trình chỉnh sửa chủ đề"
-      },
-      "settings-global-lyric-offset": {
-        "title": "Độ lệch thời gian chung",
-        "description": "Khắc phục độ trễ âm thanh của thiết bị hoặc Bluetooth"
-      },
-      "settings-lyric-filter": {
-        "title": "Bộ lọc lời bài hát",
-        "description": "Mở cài đặt bộ lọc lời bài hát"
-      },
-      "settings-wallpaper-mode": {
-        "title": "Cài đặt chế độ hình nền",
-        "description": "Mở cài đặt chế độ hình nền"
-      },
-      "desktop-toggle-wallpaper-mode": {
-        "title": "Bật/tắt chế độ hình nền",
-        "description": "Chuyển ứng dụng thành hình nền lời bài hát trên desktop"
-      },
-      "desktop-toggle-wallpaper-dock-autohide": {
-        "title": "Tự động ẩn Dock ở chế độ hình nền",
-        "description": "Tự động ẩn Dock khi dùng chế độ hình nền trên Mac (chỉ áp dụng Dock ở đáy)"
-      },
-      "desktop-toggle-close-to-tray": {
-        "title": "Đóng cửa sổ xuống khay hệ thống",
-        "description": "Duy trì ứng dụng ở khay hệ thống khi đóng cửa sổ chính"
-      },
-      "desktop-toggle-remote-control-hide-titlebar": {
-        "title": "Cửa sổ điều khiển: Ẩn thanh nổi trên cùng",
-        "description": "Bật/tắt thanh điều khiển nổi ở cạnh trên của cửa sổ điều khiển"
-      },
-      "desktop-toggle-remote-control-expand-cover": {
-        "title": "Cửa sổ điều khiển: Mở rộng ảnh bìa",
-        "description": "Bật/tắt mở rộng ảnh bìa thành ảnh lớn trong cửa sổ điều khiển khi không hoạt động"
-      },
-      "desktop-toggle-remote-control-text-shade": {
-        "title": "Cửa sổ điều khiển: nền tối cho chữ",
-        "description": "Bật/tắt lớp nền tối mờ dưới chữ ở trạng thái chờ trên nền trong suốt của cửa sổ điều khiển"
-      },
-      "desktop-toggle-remote-control-lyric-pairs": {
-        "title": "Cửa sổ điều khiển: hai cặp lời",
-        "description": "Bật/tắt việc cửa sổ điều khiển hiện thêm câu tiếp theo ở góc dưới bên phải khi chờ"
-      },
-      "desktop-unlock-remote-control": {
-        "title": "Mở khóa cửa sổ điều khiển",
-        "description": "Tắt nhấp xuyên thấu để tương tác và di chuyển cửa sổ điều khiển"
-      },
-      "sleep-timer": {
-        "title": "Hẹn giờ ngủ",
-        "description": "Tạm dừng phát sau khoảng thời gian đã chọn hoặc đóng ứng dụng"
-      },
-      "navigate-home": {
-        "title": "Về trang chủ",
-        "description": "Quay lại màn hình trang chủ"
-      },
-      "navigate-player": {
-        "title": "Đến trình phát",
-        "description": "Quay lại màn hình trình phát"
-      },
-      "lattice-focus-current": {
-        "title": "Lattice: Tiêu điểm bài hát hiện tại",
-        "description": "Căn giữa bài hát đang phát trong hàng đợi Lattice"
-      },
-      "locate-playing-song": {
-        "title": "Định vị bài hát đang phát",
-        "description": "Mở album hoặc danh sách phát chứa bài hát và cuộn đến giữa màn hình"
-      },
-      "bravais-list": {
-        "title": "Mở danh sách bài hát",
-        "description": "Mở rộng thanh thông tin thành danh sách bài hát của tuyển tập này"
-      },
-      "bravais-directory": {
-        "title": "Mở thư mục",
-        "description": "Mở rộng thanh thông tin thành cây thư mục để chọn hàng loạt"
-      },
-      "bravais-seam-full": {
-        "title": "Mở rộng thanh thông tin",
-        "description": "Mở rộng hoàn toàn thanh thông tin trong Không gian Bravais"
-      },
-      "bravais-seam-spine": {
-        "title": "Thu gọn thanh thông tin",
-        "description": "Thu gọn thanh thông tin thành cột hẹp"
-      },
-      "bravais-seam-hide": {
-        "title": "Gập thanh thông tin",
-        "description": "Gập thanh thông tin và chỉ giữ lại một thẻ ở cạnh màn hình"
-      },
-      "bravais-seam-here": {
-        "title": "Mở thanh thông tin tại đây",
-        "description": "Mở lại thanh thông tin trong khung nhìn hiện tại sau khi thanh cũ trượt khỏi màn hình"
-      },
-      "bravais-locate-playing": {
-        "title": "Định vị bài đang phát",
-        "description": "Di chuyển tiêu điểm đến bài hát đang phát trong thư viện"
-      },
-      "bravais-wall-look": {
-        "title": "Độ trong suốt thư viện Bravais",
-        "description": "Chuyển giao diện Bravais giữa đục, mờ và trong suốt"
-      },
-      "bravais-more-windows": {
-        "title": "Thêm khung (Bravais)",
-        "description": "Thêm một khung trong suốt vào mỗi khối Không gian Bravais"
-      },
-      "bravais-fewer-windows": {
-        "title": "Bỏ bớt khung (Bravais)",
-        "description": "Bỏ một khung trong suốt ở mỗi khối Không gian Bravais"
-      },
-      "navigate-lattice": {
-        "title": "Mở Lattice",
-        "description": "Hiển thị hàng đợi phát dưới dạng queue collage"
-      },
-      "browser-fullscreen": {
-        "title": "Toàn màn hình",
-        "description": "Bật/tắt toàn màn hình trình duyệt"
-      },
-      "home-folia": {
-        "title": "Mở danh sách phát Folia",
-        "description": "Mở tab Folia ở trang chủ"
-      },
-      "home-playlist": {
-        "title": "Mở danh sách phát",
-        "description": "Mở tab trang chủ danh sách phát"
-      },
-      "home-local": {
-        "title": "Mở nhạc nội bộ",
-        "description": "Mở tab nhạc nội bộ"
-      },
-      "home-albums": {
-        "title": "Mở album",
-        "description": "Mở tab album"
-      },
-      "home-navidrome": {
-        "title": "Mở Navidrome",
-        "description": "Mở tab Navidrome"
-      },
-      "home-radio": {
-        "title": "Mở radio",
-        "description": "Mở tab radio"
-      },
-      "home-explore": {
-        "title": "Mở Khám phá",
-        "description": "Mở tab Khám phá"
-      },
-      "grid-sort-file-name": {
-        "title": "Sắp xếp theo tên tệp",
-        "description": "Sắp xếp các bản nhạc nội bộ theo tên tệp"
-      },
-      "grid-sort-modified-date": {
-        "title": "Sắp xếp theo ngày sửa đổi",
-        "description": "Sắp xếp các bản nhạc nội bộ theo thời gian sửa đổi tệp gần nhất"
-      },
-      "grid-sort-album-track": {
-        "title": "Sắp xếp theo số track album",
-        "description": "Sắp xếp các bản nhạc nội bộ theo số đĩa và số track"
-      },
-      "grid-sort-direction": {
-        "title": "Đảo ngược thứ tự sắp xếp",
-        "description": "Chuyển danh sách nhạc nội bộ giữa tăng dần và giảm dần"
-      },
-      "grid-toggle-info-panel": {
-        "title": "Bật/tắt bảng bộ sưu tập",
-        "description": "Hiện hoặc ẩn bảng thông tin và thao tác bộ sưu tập"
-      },
-      "grid-toggle-track-list": {
-        "title": "Bật/tắt danh sách bài",
-        "description": "Hiện hoặc ẩn danh sách bài hát cạnh lưới"
-      },
-      "grid-resync-folder": {
-        "title": "Nhập lại thư mục này",
-        "description": "Quét lại thư mục nội bộ này và làm mới các bài hát"
-      },
-      "grid-resync-all-folders": {
-        "title": "Nhập lại tất cả thư mục",
-        "description": "Quét lại mọi thư mục nội bộ và làm mới thư viện"
-      },
-      "grid-organize-song-info": {
-        "title": "Sắp xếp thông tin bài hát",
-        "description": "Dọn dẹp tiêu đề, nghệ sĩ và album của thư mục này"
-      },
-      "grid-reorder-playlist": {
-        "title": "Sắp xếp lại bài hát",
-        "description": "Chỉnh sửa thứ tự bài hát trong danh sách phát Folia này"
-      },
-      "grid-export-playlist": {
-        "title": "Xuất danh sách phát này",
-        "description": "Lưu danh sách phát Folia này thành tệp JSON hoặc M3U8"
-      },
-      "grid-save-to-folia": {
-        "title": "Lưu thành danh sách phát Folia",
-        "description": "Lưu danh sách phát hoặc album của nền tảng này thành danh sách phát Folia, có thể phát qua nguồn khác"
-      },
-      "grid-refresh-from-origin": {
-        "title": "Cập nhật từ danh sách phát gốc",
-        "description": "Đọc lại danh sách phát gốc và thêm bài mới vào danh sách phát Folia này"
-      },
-      "grid-edit-entity": {
-        "title": "Chỉnh sửa album hoặc nghệ sĩ này",
-        "description": "Mở trình chỉnh sửa thực thể thư viện nội bộ cho bộ sưu tập này"
-      },
-      "grid-set-cover": {
-        "title": "Đặt ảnh bìa bộ sưu tập",
-        "description": "Chọn ảnh bìa cố định cho thư mục, album hoặc danh sách phát cục bộ này"
-      },
-      "grid-toggle-edit-mode": {
-        "title": "Bật/tắt chế độ chỉnh sửa",
-        "description": "Vào hoặc thoát chế độ cho phép xóa bài hát khỏi bộ sưu tập này"
-      },
-      "grid-reload-online-collection": {
-        "title": "Tải lại bộ sưu tập này",
-        "description": "Bỏ qua bộ nhớ đệm và tải lại mọi bài hát của bộ sưu tập trực tuyến này"
-      },
-      "grid-toggle-subscribe": {
-        "title": "Đăng ký hoặc hủy đăng ký",
-        "description": "Lưu danh sách phát hoặc album trực tuyến này vào thư viện, hoặc xóa nếu đã có"
-      },
-      "grid-collect-filtered": {
-        "title": "Thêm các bài này vào sổ ghi nhanh",
-        "description": "Đưa bộ sưu tập này (chỉ các bài đã lọc khi đang lọc) vào sổ ghi nhanh mà không đụng đến hàng đợi"
-      },
-      "grid-shuffle-play-filtered": {
-        "title": "Phát ngẫu nhiên các bài này",
-        "description": "Đặt bộ sưu tập này (chỉ các bài đã lọc khi đang lọc) làm hàng đợi theo thứ tự trộn và bắt đầu từ một bài ngẫu nhiên"
-      },
-      "directory-play-selection": {
-        "title": "Phát các thẻ đã chọn",
-        "description": "Phát bài hát của các thẻ được chọn trên bản đồ theo thứ tự thẻ"
-      },
-      "directory-enqueue-selection": {
-        "title": "Thêm các thẻ đã chọn vào hàng đợi",
-        "description": "Thêm bài hát của các thẻ được chọn trên bản đồ vào hàng đợi"
-      },
-      "directory-create-playlist": {
-        "title": "Tạo danh sách phát từ mục đã chọn",
-        "description": "Tạo danh sách phát Folia từ bài hát của các thẻ đã chọn"
-      },
-      "directory-remove-selection": {
-        "title": "Xóa mục đã chọn khỏi thư viện",
-        "description": "Xác nhận xóa các thư mục đã chọn cùng bài hát khỏi thư viện nội bộ"
-      },
-      "directory-select-all": {
-        "title": "Chọn tất cả thẻ đã lọc",
-        "description": "Mở bảng thao tác hàng loạt và chọn tất cả thẻ xuất hiện trong bộ lọc"
-      },
-      "directory-clear-selection": {
-        "title": "Bỏ chọn tất cả",
-        "description": "Bỏ chọn mọi thẻ trên bản đồ"
-      },
-      "directory-manage-hidden": {
-        "title": "Quản lý danh sách phát ẩn",
-        "description": "Hiển thị danh sách phát ẩn trên bản đồ để ẩn hoặc bỏ ẩn, hoặc thoát chế độ xem"
-      },
-      "directory-toggle-hidden": {
-        "title": "Ẩn hoặc bỏ ẩn danh sách phát đang chọn",
-        "description": "Ẩn danh sách phát đang chọn khỏi thư mục trang chính hoặc khôi phục lại"
-      },
-      "directory-rescan-root": {
-        "title": "Quét lại thư mục đã nhập đang chọn",
-        "description": "Quét lại thư mục gốc đã nhập đang chọn"
-      },
-      "directory-remove-root": {
-        "title": "Xóa thư mục đã nhập đang chọn",
-        "description": "Xác nhận xóa thư mục gốc đã nhập đang chọn và bài hát khỏi thư viện nội bộ"
-      },
-      "directory-clear-ignore": {
-        "title": "Khôi phục thư mục bị bỏ qua đang chọn",
-        "description": "Ngừng bỏ qua thư mục đang chọn và quét lại"
-      },
-      "artist-play-top-songs": {
-        "title": "Phát bài hát nổi bật",
-        "description": "Phát các bài hát nổi bật có thể phát của nghệ sĩ từ bài đầu tiên"
-      },
-      "artist-shuffle-top-songs": {
-        "title": "Phát ngẫu nhiên bài hát nổi bật",
-        "description": "Đặt các bài hát nổi bật có thể phát của nghệ sĩ làm hàng đợi theo thứ tự trộn"
-      },
-      "artist-enqueue-top-songs": {
-        "title": "Thêm bài hát nổi bật vào hàng đợi",
-        "description": "Thêm các bài hát nổi bật của nghệ sĩ vào hàng đợi phát"
-      },
-      "artist-reload": {
-        "title": "Tải lại nghệ sĩ",
-        "description": "Tải lại trang nghệ sĩ từ nguồn"
-      },
-      "artist-retry-albums": {
-        "title": "Tiếp tục tải album",
-        "description": "Thử lại trang album bị lỗi và tiếp tục tải phần còn lại"
-      },
-      "artist-edit-entity": {
-        "title": "Sửa thông tin nghệ sĩ",
-        "description": "Mở trình chỉnh sửa thư viện nội bộ cho nghệ sĩ này"
-      },
-      "artist-open-all-songs": {
-        "title": "Mở tất cả bài hát",
-        "description": "Liệt kê mọi bài hát của nghệ sĩ này trên một trang, kể cả đĩa đơn không thuộc album nào"
-      },
-      "settings-interaction": {
-        "title": "Cài đặt tương tác",
-        "description": "Mở cài đặt bàn phím, phím tắt và tương tác lưới"
-      },
-      "settings-global-shortcuts": {
-        "title": "Phím tắt toàn cục",
-        "description": "Đi đến phần gán phím tắt điều khiển phát nhạc toàn hệ thống"
-      },
-      "settings-custom-shortcut": {
-        "title": "Phím tắt tùy chỉnh",
-        "description": "Đi đến phần gán phím tắt bàn phím tùy chỉnh"
-      },
-      "settings-grid-action-button": {
-        "title": "Nút tác vụ lưới",
-        "description": "Đi đến cài đặt trượt của nút tác vụ lưới"
-      },
-      "settings-pinned-commands": {
-        "title": "Vị trí lệnh ghim",
-        "description": "Chọn ba lệnh được ghim trong bảng lệnh"
-      },
-      "settings-home-tabs": {
-        "title": "Hiển thị thẻ Trang chủ",
-        "description": "Chọn thẻ hiển thị trên màn hình chính"
-      },
-      "home-card-position-toggle": {
-        "title": "Ghi nhớ vị trí thẻ trang chủ",
-        "description": "Bật/tắt khôi phục từng mục trang chủ về thẻ gần nhất"
-      },
-      "settings-playback-entry-view": {
-        "title": "Khi phát sẽ mở",
-        "description": "Đi đến cài đặt giao diện mở ra khi nhấn phát"
-      },
-      "playback-entry-view-player": {
-        "title": "Khi phát mở: Hiệu ứng thị giác",
-        "description": "Nhấn phát để mở trình phát và hiệu ứng thị giác"
-      },
-      "playback-entry-view-lattice": {
-        "title": "Khi phát mở: Lattice",
-        "description": "Nhấn phát để mở hàng đợi Lattice"
-      },
-      "playback-entry-view-stay": {
-        "title": "Khi phát: Ở lại đây",
-        "description": "Nhấn phát chỉ bắt đầu bài hát và giữ nguyên vị trí hiện tại"
-      },
-      "settings-library-suite": {
-        "title": "Giao diện thư viện",
-        "description": "Đi đến cài đặt giao diện sử dụng cho thư viện"
-      },
-      "library-suite-picker": {
-        "title": "Chọn giao diện thư viện",
-        "description": "Chuyển đổi giao diện dùng để duyệt thư viện"
-      },
-      "library-wall-look-picker": {
-        "title": "Chọn độ trong suốt thư viện",
-        "description": "Chọn mức độ hiệu ứng thị giác hiển thị xuyên qua thư viện"
-      },
-      "library-wall-windows-picker": {
-        "title": "Số ô cửa sổ mỗi khối",
-        "description": "Chọn số ô trong suốt làm cửa sổ trong mỗi khối Không gian Bravais"
-      },
-      "settings-bravais": {
-        "title": "Cài đặt Không gian Bravais",
-        "description": "Đi đến các cài đặt chỉ áp dụng cho Không gian Bravais"
-      },
-      "library-wall-home-finite-toggle": {
-        "title": "Tường trang chủ hữu hạn",
-        "description": "Xếp tường trang chủ một lần, không lặp lại, kéo đến mép là dừng"
-      },
-      "library-wall-stack-edges-toggle": {
-        "title": "Viền xếp chồng bộ sưu tập",
-        "description": "Hiện hoặc ẩn mép trang trên các ô album, danh sách phát và thư mục"
-      },
-      "library-wall-collection-tilt-toggle": {
-        "title": "Nghiêng trang bộ sưu tập",
-        "description": "Nghiêng hoặc dựng thẳng bức tường trên trang playlist, album và nghệ sĩ"
-      },
-      "library-wall-seam-clear-toggle": {
-        "title": "Thanh thông tin trong suốt",
-        "description": "Cho phép thanh thông tin hiển thị hiệu ứng thị giác phía sau thư viện"
-      },
-      "library-wall-seam-style-picker": {
-        "title": "Chọn kiểu thanh thông tin",
-        "description": "Chọn giao diện cho thanh thông tin dạng khối đặc"
-      },
-      "library-wall-backdrop-lyrics-toggle": {
-        "title": "Lời bài hát sau nền thư viện",
-        "description": "Hiển thị lời bài hát trong hiệu ứng thị giác phía sau thư viện"
-      },
-      "library-wall-backdrop-blur-toggle": {
-        "title": "Làm mờ nền sau thư viện",
-        "description": "Làm mờ hiệu ứng thị giác hiển thị phía sau thư viện"
-      },
-      "library-wall-seam-direction-picker": {
-        "title": "Chọn hướng dải thông tin",
-        "description": "Mở dải thông tin dưới dạng cột dọc, hàng ngang trên tường, hoặc theo hình dáng màn hình"
-      },
-      "settings-theme-presets": {
-        "title": "Chủ đề cài sẵn",
-        "description": "Đi tới các chủ đề cài sẵn và đã lưu"
-      },
-      "settings-lyric-render-quality": {
-        "title": "Độ phân giải và khử răng cưa khung lời bài hát",
-        "description": "Đi tới độ phân giải và khử răng cưa mà mọi kiểu lời bài hát canvas / WebGL mặc định làm theo"
-      },
-      "settings-lyrics-renderer": {
-        "title": "Trình kết xuất lời bài hát",
-        "description": "Đi tới cách hiển thị lời bài hát trên trình phát"
-      },
-      "settings-grid-card-style": {
-        "title": "Kiểu thẻ lưới",
-        "description": "Đi tới cách hiển thị thẻ lưới trên trang chủ"
-      },
-      "settings-queue-behavior": {
-        "title": "Hành vi hàng đợi",
-        "description": "Đi tới cách tạo và lưu giữ hàng đợi phát"
-      },
-      "settings-netease-scrobble": {
-        "title": "Báo cáo nghe nhạc NetEase",
-        "description": "Đi tới cài đặt gửi lịch sử nghe tới NetEase Cloud Music"
-      },
-      "netease-scrobble-toggle": {
-        "title": "Báo cáo nghe nhạc NetEase",
-        "description": "Bật hoặc tắt gửi lịch sử nghe tới NetEase"
-      },
-      "auto-ai-lyric-segmentation-toggle": {
-        "title": "Tự tách từ lời bài hát bằng AI",
-        "description": "Bật hoặc tắt tự động dùng AI tách lời bài mới thành từ"
-      },
-      "keep-provider-word-timing-toggle": {
-        "title": "Giữ lời từng từ có sẵn của nền tảng",
-        "description": "Bật hoặc tắt việc giữ lời từng từ có sẵn của Apple Music và các nền tảng tương tự"
-      },
-      "settings-audio-output": {
-        "title": "Đầu ra âm thanh",
-        "description": "Đi tới cài đặt thiết bị và định dạng đầu ra âm thanh"
-      },
-      "hifi-toggle": {
-        "title": "Công cụ phát mpv",
-        "description": "Chuyển bài hát cục bộ và Navidrome giữa Web Audio và mpv, công cụ gửi âm thanh thẳng đến thiết bị đầu ra"
-      },
-      "hifi-settings": {
-        "title": "Cài đặt công cụ phát",
-        "description": "Mở cài đặt công cụ phát: Web Audio hoặc mpv, cùng thiết bị đầu ra, chế độ độc quyền và DSD của mpv"
-      },
-      "hifi-exclusive-toggle": {
-        "title": "Chế độ độc quyền HiFi",
-        "description": "Bật hoặc tắt việc HiFi chiếm riêng thiết bị đầu ra để bộ trộn âm hệ thống không can thiệp"
-      },
-      "hifi-navidrome-toggle": {
-        "title": "Phát Navidrome qua HiFi",
-        "description": "Bật hoặc tắt việc phát bài hát Navidrome qua HiFi, dùng tệp gốc không chuyển mã"
-      },
-      "hifi-software-volume-toggle": {
-        "title": "Âm lượng phần mềm HiFi",
-        "description": "Bật hoặc tắt việc để thanh âm lượng của Folia điều chỉnh âm lượng mpv; khi bật sẽ không còn bit-perfect"
-      },
-      "hifi-redetect-mpv": {
-        "title": "Dò lại mpv",
-        "description": "Tìm lại mpv cho HiFi, ví dụ sau khi cài đặt hoặc cập nhật mpv"
-      },
-      "hifi-download-mpv": {
-        "title": "Tải xuống hoặc cập nhật mpv",
-        "description": "Tải bản mpv được khuyên dùng cho HiFi, hoặc cập nhật bản mpv mà Folia đã tải; tiến trình hiển thị trong cài đặt công cụ phát"
-      },
-      "hifi-signal-path": {
-        "title": "Đường tín hiệu HiFi",
-        "description": "Xem bài hát hiện tại đi đến DAC của bạn như thế nào và có giữ được bit-perfect hay không"
-      },
-      "settings-transition": {
-        "title": "Chuyển bài thông minh",
-        "description": "Đi tới cài đặt chuyển bài FOLIA"
-      },
-      "settings-navidrome": {
-        "title": "Máy chủ Navidrome",
-        "description": "Đi tới kết nối máy chủ Navidrome"
-      },
-      "settings-stage-mode": {
-        "title": "Chế độ Stage",
-        "description": "Đi tới cài đặt trình phát ngoài Stage"
-      },
-      "settings-media-cache": {
-        "title": "Bộ nhớ đệm đa phương tiện",
-        "description": "Đi tới bộ nhớ đệm âm thanh đã tải về"
-      },
-      "filter-view": {
-        "title": "Lọc chế độ xem này",
-        "description": "Thu hẹp các thẻ trên màn hình theo tên"
-      },
-      "panel-cover": {
-        "title": "Bảng: Ảnh bìa",
-        "description": "Mở thẻ bảng ảnh bìa"
-      },
-      "panel-controls": {
-        "title": "Bảng: Điều khiển",
-        "description": "Mở thẻ bảng điều khiển"
-      },
-      "panel-queue": {
-        "title": "Bảng: Hàng đợi",
-        "description": "Mở thẻ bảng hàng đợi"
-      },
-      "panel-account": {
-        "title": "Bảng: Tài khoản",
-        "description": "Mở thẻ bảng tài khoản"
-      },
-      "panel-local": {
-        "title": "Bảng: Nội bộ",
-        "description": "Mở thẻ bảng nội bộ"
-      },
-      "panel-navi": {
-        "title": "Bảng: Navidrome",
-        "description": "Mở thẻ bảng Navidrome"
-      },
-      "panel-onlineLyrics": {
-        "title": "Bảng: Lời bài hát",
-        "description": "Mở tab bảng lời bài hát trực tuyến"
-      },
-      "lyric-segmentation": {
-        "title": "Chỉnh tách từ lời bài hát",
-        "description": "Sửa cách ngắt từ của lời bài hát bằng AI hoặc thủ công"
-      },
-      "mods": {
-        "title": "Mod",
-        "description": "Quản lý mod và xuất video lời bài hát nền trong suốt"
-      },
-      "mods-market": {
-        "title": "Mở chợ mod",
-        "description": "Duyệt, cài và cập nhật mod"
-      },
-      "mods-check-updates": {
-        "title": "Kiểm tra cập nhật mod",
-        "description": "Đọc lại chợ mod và liệt kê các mod có cập nhật"
-      },
-      "playback-play": {
-        "title": "Phát",
-        "description": "Bắt đầu phát khi đang tạm dừng"
-      },
-      "playback-pause": {
-        "title": "Tạm dừng",
-        "description": "Tạm dừng phát bài hiện tại"
-      },
-      "playback-toggle": {
-        "title": "Phát / Tạm dừng",
-        "description": "Tạm dừng khi đang phát, phát tiếp khi đang tạm dừng"
-      },
-      "playback-next": {
-        "title": "Bài tiếp theo",
-        "description": "Phát bài tiếp theo"
-      },
-      "queue-keep-open": {
-        "title": "Giữ mở bảng hàng đợi",
-        "description": "Bật/tắt giữ mở bảng lệnh sau khi chọn bài trong hàng đợi"
-      },
-      "playback-prev": {
-        "title": "Bài trước",
-        "description": "Phát bài trước"
-      },
-      "playback-loop": {
-        "title": "Chuyển chế độ lặp",
-        "description": "Thay đổi chế độ lặp lại"
-      },
-      "playback-like": {
-        "title": "Yêu thích bài hát",
-        "description": "Thêm hoặc xóa bài hát hiện tại khỏi mục yêu thích"
-      },
-      "playback-add-to-playlist": {
-        "title": "Thêm vào danh sách phát",
-        "description": "Thêm bài hát hiện tại vào danh sách phát"
-      },
-      "scratchpad-toggle": {
-        "title": "Mở hoặc đóng sổ ghi nhanh",
-        "description": "Kéo sổ ghi nhanh ra: những bài để nghe hoặc sắp xếp sau"
-      },
-      "scratchpad-collect-current": {
-        "title": "Ghi bài hiện tại vào sổ ghi nhanh",
-        "description": "Giữ bài này cho lúc khác mà không đụng đến hàng đợi"
-      },
-      "scratchpad-handle-toggle": {
-        "title": "Hiện hoặc ẩn thẻ bên của sổ ghi nhanh",
-        "description": "Thẻ ở mép trái dùng để mở sổ ghi nhanh"
-      },
-      "settings-scratchpad": {
-        "title": "Cài đặt sổ ghi nhanh",
-        "description": "Có hiện thẻ bên cạnh không, và đặt ở độ cao nào"
-      },
-      "song-notes-mark-moment": {
-        "title": "Đánh dấu khoảnh khắc này",
-        "description": "Để lại một dấu trên dòng thời gian của bài đang phát tại vị trí này"
-      },
-      "song-notes-write": {
-        "title": "Viết bình luận",
-        "description": "Mở trang Khoảnh khắc trong sổ ghi nhanh cho bài đang phát"
-      },
-      "playback-mute": {
-        "title": "Tắt tiếng",
-        "description": "Tắt tiếng hoặc bật lại âm thanh"
-      },
-      "playback-volume-up": {
-        "title": "Tăng âm lượng",
-        "description": "Tăng âm lượng thêm 5%"
-      },
-      "playback-volume-down": {
-        "title": "Giảm âm lượng",
-        "description": "Giảm âm lượng đi 5%"
-      },
-      "playback-shuffle": {
-        "title": "Xáo trộn hàng đợi",
-        "description": "Xáo trộn hàng đợi phát hiện tại"
-      },
-      "playback-clear-queue": {
-        "title": "Xóa hàng đợi",
-        "description": "Xóa toàn bộ bài hát khỏi hàng đợi phát"
-      },
-      "playback-undo-queue-replace": {
-        "title": "Hoàn tác thay thế hàng chờ từ mod",
-        "description": "Khôi phục hàng đợi phát từ trước khi mod thay thế"
-      },
-      "theme-generate-current": {
-        "title": "Tạo chủ đề AI",
-        "description": "Tạo chủ đề AI cho bài hát hiện tại"
-      },
-      "theme-quick-editor": {
-        "title": "Sửa nhanh chủ đề",
-        "description": "Chỉnh sửa nhanh chủ đề AI cho bài hát hiện tại"
-      },
-      "theme-source-ai": {
-        "title": "Nguồn chủ đề: Phân tích AI",
-        "description": "Tạo chủ đề bài hát bằng cách cho AI đọc lời bài hát"
-      },
-      "theme-source-cover": {
-        "title": "Nguồn chủ đề: Màu ảnh bìa",
-        "description": "Tạo chủ đề bài hát từ bảng màu ảnh bìa"
-      },
-      "playback-auto-match-best-lyric": {
-        "title": "Khớp lời bài hát tốt nhất",
-        "description": "Tự động khớp lời bài hát tối ưu cho bài hiện tại"
-      },
-      "playback-toggle-pure-music": {
-        "title": "Đánh dấu/bỏ nhạc không lời",
-        "description": "Đánh dấu bài hát nội bộ là không lời để dừng tự khớp lời; chạy lại để bỏ đánh dấu"
-      },
-      "visualizer-picker": {
-        "title": "Chọn hiệu ứng thị giác",
-        "description": "Duyệt chế độ hoạt họa lời và nhấp để chuyển"
-      },
-      "background-picker": {
-        "title": "Chọn nền",
-        "description": "Duyệt bố cục nền và nhấp để chuyển"
-      },
-      "visualizer-still": {
-        "title": "Hiệu ứng thị giác: Still",
-        "description": "Chuyển sang hiệu ứng tĩnh tiết kiệm tài nguyên"
-      },
-      "settings-scene": {
-        "title": "Cài đặt cảnh",
-        "description": "Mở cửa sổ cảnh"
-      },
-      "scene-cinema": {
-        "title": "Cảnh: Rạp chiếu phim",
-        "description": "Biến trang phát nhạc thành rạp chiếu phim, kiểu lời bài hát và nền của bạn hiện trên màn chiếu"
-      },
-      "scene-exit": {
-        "title": "Rời cảnh",
-        "description": "Quay lại kiểu lời bài hát và nền trên trang phát nhạc"
-      },
-      "scene-room-sound": {
-        "title": "Bật hoặc tắt dò tia âm thanh",
-        "description": "Nghe nhạc như trong phòng của cảnh, hoặc như trên trang phát nhạc thường"
-      },
-      "scene-room-headphones": {
-        "title": "Dò tia âm thanh cho tai nghe",
-        "description": "Tạo âm thanh của cảnh để nghe bằng tai nghe"
-      },
-      "scene-room-speakers": {
-        "title": "Dò tia âm thanh cho loa",
-        "description": "Tạo âm thanh của cảnh để nghe bằng loa"
-      },
-      "scene-reload": {
-        "title": "Tải lại cảnh",
-        "description": "Tải lại cảnh trên trang phát nhạc, sau khi thay đổi các tệp của nó"
-      },
-      "visualizer-classic": {
-        "title": "Hiệu ứng thị giác: Classic",
-        "description": "Chuyển sang hiệu ứng lời bài hát Classic"
-      },
-      "visualizer-cadenza": {
-        "title": "Hiệu ứng thị giác: Cadenza",
-        "description": "Chuyển sang hiệu ứng lời bài hát Cadenza"
-      },
-      "visualizer-partita": {
-        "title": "Hiệu ứng thị giác: Partita",
-        "description": "Chuyển sang hiệu ứng Partita"
-      },
-      "visualizer-fume": {
-        "title": "Hiệu ứng thị giác: Fume",
-        "description": "Chuyển sang hiệu ứng Fume"
-      },
-      "visualizer-cappella": {
-        "title": "Hiệu ứng thị giác: Cappella",
-        "description": "Chuyển sang hiệu ứng Cappella"
-      },
-      "visualizer-tilt": {
-        "title": "Hiệu ứng thị giác: Tilt",
-        "description": "Chuyển sang hiệu ứng Tilt"
-      },
-      "visualizer-claddagh": {
-        "title": "Hiệu ứng thị giác: Claddagh",
-        "description": "Chuyển sang hiệu ứng Claddagh"
-      },
-      "visualizer-monet": {
-        "title": "Hiệu ứng thị giác: Monet",
-        "description": "Chuyển sang hiệu ứng Monet"
-      },
-      "visualizer-diorama": {
-        "title": "Hiệu ứng thị giác: Diorama",
-        "description": "Chuyển sang hiệu ứng Diorama"
-      },
-      "visualizer-pendolo": {
-        "title": "Hiệu ứng thị giác: Pendolo",
-        "description": "Chuyển sang hiệu ứng Pendolo"
-      },
-      "visualizer-sonnet": {
-        "title": "Hiệu ứng thị giác: Sonnet",
-        "description": "Chuyển sang PV lời tiếng Nhật Sonnet"
-      },
-      "smart-beat-toggle": {
-        "title": "Bật / tắt chế độ nhịp thông minh",
-        "description": "Bật hoặc tắt các hiệu ứng nhịp (Sonnet và Diorama theo nhịp, Pendolo theo tiếng trống)"
-      },
-      "smart-beat-off": {
-        "title": "Chế độ nhịp thông minh: Tắt",
-        "description": "Tắt các hiệu ứng nhịp; giữ nguyên khung hình như ban đầu"
-      },
-      "smart-beat-cached": {
-        "title": "Chế độ nhịp thông minh: Chỉ bài đã phân tích",
-        "description": "Chỉ phát hiệu ứng nhịp từ các bài đã phân tích; bản thân nhịp thông minh không phân tích bài mới và không tải GPU (không ảnh hưởng automix)"
-      },
-      "smart-beat-on": {
-        "title": "Chế độ nhịp thông minh: Bật",
-        "description": "Bật các hiệu ứng nhịp (Sonnet và Diorama theo nhịp, Pendolo theo tiếng trống), tự động phân tích bài chưa phân tích"
-      },
-      "visualizer-tempera": {
-        "title": "Hiệu ứng thị giác: Tempera",
-        "description": "Chuyển sang PV lời mảng màu Tempera"
-      },
-      "visualizer-lumiere": {
-        "title": "Hiệu ứng thị giác: Lumiere",
-        "description": "Chuyển sang PV lời ánh đèn sân khấu Lumiere"
-      },
-      "visualizer-nebbia": {
-        "title": "Hiệu ứng thị giác: Nebbia",
-        "description": "Chuyển sang Nebbia, viết lời bài hát trên cửa kính xe buýt mờ hơi nước"
-      },
-      "visualizer-metaphor": {
-        "title": "Hiệu ứng thị giác: Metaphor",
-        "description": "Chuyển sang Metaphor, lời bài hát bằng mực tan chảy, halftone và hạt nhiễu, cắt cảnh dứt khoát giữa các máy quay"
-      },
-      "visualizer-hanabi": {
-        "title": "Hiệu ứng thị giác: Hanabi",
-        "description": "Chuyển sang PV lời pháo hoa Hanabi"
-      },
-      "visualizer-machi": {
-        "title": "Hiệu ứng thị giác: Machi",
-        "description": "Chuyển sang mô hình phố thu nhỏ Machi"
-      },
-      "desktop-toggle-remote-control": {
-        "title": "Bật/tắt cửa sổ điều khiển",
-        "description": "Mở hoặc đóng cửa sổ điều khiển"
-      },
-      "desktop-toggle-main-window-always-on-top": {
-        "title": "Bật/tắt cửa sổ chính luôn trên cùng",
-        "description": "Ghim hoặc bỏ ghim cửa sổ chính lên trên các cửa sổ khác"
-      },
-      "background-monet-full-overlay": {
-        "title": "Nền: Phủ toàn màn hình Monet",
-        "description": "Chuyển nền sang bố cục phủ toàn màn hình Monet"
-      },
-      "background-monet-half-gradient": {
-        "title": "Nền: Chuyển sắc nửa màn hình Monet",
-        "description": "Chuyển nền sang bố cục chuyển sắc nửa màn hình Monet"
-      },
-      "background-common": {
-        "title": "Nền: Thông thường",
-        "description": "Chuyển nền sang bố cục chung"
-      },
-      "background-nomand": {
-        "title": "Nền: Nomand",
-        "description": "Chuyển sang nền hiệu ứng ảnh Paper"
-      },
-      "background-latent": {
-        "title": "Nền: Latent",
-        "description": "Chuyển sang nền shader màu bìa phản hồi âm thanh"
-      },
-      "background-latent-dithering": {
-        "title": "Latent: Pixel",
-        "description": "Chỉ hiển thị lớp Dithering"
-      },
-      "background-latent-mesh": {
-        "title": "Latent: Dòng chảy",
-        "description": "Chỉ hiển thị lớp MeshGradient"
-      },
-      "background-latent-both": {
-        "title": "Latent: Kết hợp",
-        "description": "Hiển thị cả hai lớp shader"
-      },
-      "background-url": {
-        "title": "Nền: Trang Web",
-        "description": "Chuyển nền sang chế độ trang web"
-      },
-      "background-sora": {
-        "title": "Nền: Sora",
-        "description": "Chuyển nền sang bầu trời sao Sora"
-      },
-      "settings-toggle-transparent": {
-        "title": "Bật/tắt trong suốt",
-        "description": "Bật/tắt nền trong suốt cho trình phát"
-      },
-      "settings-toggle-daylight": {
-        "title": "Chuyển đổi sáng/tối",
-        "description": "Chuyển đổi chủ đề ngày/đêm"
-      },
-      "settings-toggle-player-back-button": {
-        "title": "Luôn hiện nút quay lại trình phát",
-        "description": "Bật/tắt hiển thị cố định nút quay lại trang phát"
-      },
-      "settings-gridview-cards": {
-        "title": "Giao diện thẻ lưới",
-        "description": "Chỉnh bìa tràn viền và mức thu nhỏ, làm mờ thẻ lưới theo khoảng cách"
-      },
-      "settings-toggle-gridview-full-bleed-cover": {
-        "title": "Bìa lưới tràn viền",
-        "description": "Bật/tắt bìa lấp đầy toàn bộ thẻ lưới"
-      },
-      "settings-toggle-gridview-square-cards": {
-        "title": "Thẻ lưới vuông",
-        "description": "Bật/tắt thẻ tràn viền dạng vuông thay vì poster"
-      },
-      "settings-toggle-lattice-vignette": {
-        "title": "Tối viền (Lattice & Thư viện)",
-        "description": "Bật/tắt viền tối trên hàng đợi Lattice và Không gian Bravais"
-      },
-      "settings-toggle-lattice-wall-form": {
-        "title": "Tường radio Lattice",
-        "description": "Chuyển hàng đợi Lattice giữa tường poster và tường radio; FM cá nhân luôn dùng tường radio"
-      },
-      "settings-toggle-lattice-radio-hide-upcoming": {
-        "title": "Ẩn bài tiếp theo trên tường radio",
-        "description": "Úp các bài chưa phát trên tường radio của hàng đợi thường, che tên bài; FM cá nhân luôn như vậy"
-      },
-      "settings-toggle-lattice-badge-current-only": {
-        "title": "Chỉ đánh số bài đang phát",
-        "description": "Ẩn số ở góc các thẻ bài hát trên hàng đợi Lattice và Không gian Bravais, trừ bài đang phát"
-      },
-      "settings-toggle-lattice-auto-focus": {
-        "title": "Tự động lấy nét Lattice",
-        "description": "Bật/tắt Lattice cuộn theo bài hát đang phát khi đổi bài"
-      },
-      "lattice-poster-tint": {
-        "title": "Màu phủ làm dịu (Lattice & Thư viện)",
-        "description": "Chỉnh lớp phủ làm dịu ảnh bìa ngoài tiêu điểm trên Lattice và Không gian Bravais"
-      },
-      "settings-reduce-motion": {
-        "title": "Giảm chuyển động",
-        "description": "Giảm hoạt ảnh trên từng bề mặt hoặc theo cài đặt hệ thống"
-      },
-      "settings-toggle-reduce-lattice-motion": {
-        "title": "Giảm chuyển động trong Lattice",
-        "description": "Chuyển hiệu ứng mở rộng, lia góc nhìn và xuất hiện ô thành tức thì"
-      },
-      "settings-toggle-follow-system-reduced-motion": {
-        "title": "Theo cài đặt giảm chuyển động hệ thống",
-        "description": "Bật/tắt cho phép cài đặt hoạt ảnh hệ thống giảm chuyển động trong ứng dụng"
-      },
-      "settings-toggle-track-switch-buttons": {
-        "title": "Luôn hiện mũi tên chuyển bài",
-        "description": "Bật/tắt hiển thị cố định mũi tên chuyển bài cạnh tiêu đề trên thanh tiến trình"
-      },
-      "settings-toggle-main-window-titlebar": {
-        "title": "Luôn hiển thị nút điều khiển cửa sổ",
-        "description": "Bật/tắt hiển thị cố định các nút điều khiển cửa sổ chính"
-      },
-      "settings-toggle-titlebar-side": {
-        "title": "Đổi phía nút cửa sổ",
-        "description": "Chuyển các nút cửa sổ giữa bên trái và bên phải"
-      },
-      "settings-toggle-progress-chorus-marker": {
-        "title": "Đánh dấu điệp khúc trên thanh tiến trình",
-        "description": "Bật/tắt vạch mảnh trên thanh tiến trình đánh dấu chỗ bắt đầu điệp khúc, hiện khi nguồn lời bài hát cho biết vị trí điệp khúc"
-      },
-      "settings-toggle-player-header-blur": {
-        "title": "Làm mờ thanh đầu trình phát",
-        "description": "Bật/tắt thanh mờ kính phía sau thanh tiêu đề cửa sổ ở trang trình phát để các nút luôn dễ đọc"
-      },
-      "settings-toggle-fullscreen-titlebar-button": {
-        "title": "Bật/tắt hiển thị nút toàn màn hình",
-        "description": "Hiện hoặc ẩn nút toàn màn hình trong cụm điều khiển cửa sổ"
-      },
-      "settings-toggle-native-mac-traffic-lights": {
-        "title": "Đèn giao thông macOS gốc",
-        "description": "Dùng đèn giao thông hệ thống thay cho các nút thu nhỏ, phóng to và đóng tự vẽ; có hiệu lực sau khi khởi động lại"
-      },
-      "settings-toggle-native-mac-fullscreen-button": {
-        "title": "Nút toàn màn hình macOS gốc",
-        "description": "Bật/tắt nút điều khiển macOS vào chế độ toàn màn hình gốc thay vì phóng to"
-      },
-      "settings-toggle-cursor-auto-hide": {
-        "title": "Ẩn con trỏ chuột cùng thanh điều khiển",
-        "description": "Bật/tắt tự động ẩn con trỏ chuột cùng lúc với thanh điều khiển phát"
-      },
-      "settings-toggle-cursor-idle-hide": {
-        "title": "Ẩn con trỏ chuột khi không hoạt động",
-        "description": "Bật/tắt tự động ẩn con trỏ chuột khi dừng di chuột trong khi thanh điều khiển vẫn hiển thị"
-      },
-      "settings-toggle-auto-play-on-launch": {
-        "title": "Tự động phát khi khởi chạy",
-        "description": "Bật/tắt tự động phát tiếp phiên trước khi mở ứng dụng"
-      },
-      "settings-toggle-transcode-fallback": {
-        "title": "Chuyển mã âm thanh không hỗ trợ",
-        "description": "Bật/tắt Electron phục hồi âm thanh nội bộ và Navidrome mà Chromium không giải mã được"
-      },
-      "settings-toggle-playback-fade": {
-        "title": "Mờ âm khi dừng và tiếp tục",
-        "description": "Bật/tắt hiệu ứng mờ âm ngắn khi tạm dừng và tiếp tục phát"
-      },
-      "settings-toggle-auto-skip-unplayable": {
-        "title": "Tự động bỏ qua bài hát không thể phát",
-        "description": "Bật/tắt đếm ngược bỏ qua khi bài hát bị giới hạn hoặc lỗi không rõ nguyên nhân"
-      },
-      "settings-toggle-shuffle-round-no-repeat": {
-        "title": "Trộn theo vòng",
-        "description": "Bật hoặc tắt: khi trộn, các bài đã nghe trong vòng này xếp ở sau, và vòng đã nghe hết sẽ tự trộn lại khi lặp danh sách"
-      },
-      "settings-toggle-bottom-subtitle-overlay": {
-        "title": "Bật/tắt lớp phụ đề phía dưới",
-        "description": "Hiện hoặc ẩn toàn bộ lớp phụ đề phía dưới"
-      },
-      "settings-cycle-subtitle-content-mode": {
-        "title": "Chuyển chế độ nội dung phụ đề",
-        "description": "Chuyển đổi nội dung phụ đề giữa bản dịch, phiên âm La-tinh và cả hai"
-      },
-      "settings-subtitles": {
-        "title": "Phụ đề",
-        "description": "Số dòng phụ đề dưới cùng và nội dung từng dòng, nền phụ đề, cùng phụ đề phụ"
-      },
-      "settings-toggle-subtitle-background": {
-        "title": "Bật/tắt nền phụ đề",
-        "description": "Hiện hoặc ẩn nền tăng độ rõ chữ phía sau phụ đề"
-      },
-      "settings-language-system": {
-        "title": "Theo ngôn ngữ hệ thống",
-        "description": "Sử dụng ngôn ngữ của trình duyệt hoặc hệ thống"
-      },
-      "settings-language-zh-CN": {
-        "title": "Chuyển sang tiếng Trung",
-        "description": "Sử dụng tiếng Trung giản thể cho giao diện"
-      },
-      "settings-language-zh-TW": {
-        "title": "Chuyển ngôn ngữ sang Tiếng Trung Phồn thể",
-        "description": "Sử dụng Tiếng Trung Phồn thể cho giao diện"
-      },
-      "settings-language-en": {
-        "title": "Chuyển sang tiếng Anh",
-        "description": "Sử dụng tiếng Anh cho giao diện"
-      },
-      "settings-language-in": {
-        "title": "Chuyển sang tiếng Indonesia",
-        "description": "Sử dụng tiếng Indonesia cho giao diện"
-      },
-      "settings-language-vi": {
-        "title": "Chuyển sang tiếng Việt",
-        "description": "Sử dụng tiếng Việt cho giao diện"
-      },
-      "visualizer-filmgate": {
-        "title": "Visualizer: Filmgate",
-        "description": "Switch to the cinematic Filmgate visualizer"
-      },
-      "visualizer-astral": {
-        "title": "Visualizer: Astral",
-        "description": "Switch to the cinematic 3D Astral orrery visualizer"
-      }
+      "settings-ponder-hints": { "title": "Gợi ý hướng dẫn Khám phá", "description": "Chọn thời điểm hiển thị gợi ý nhấn giữ G" },
+      "ponder-hints-always": { "title": "Gợi ý Khám phá: Luôn hiển thị", "description": "Hiển thị gợi ý giữ G trên mọi nút điều khiển có hướng dẫn" },
+      "ponder-hints-unseen": { "title": "Gợi ý Khám phá: Chỉ nơi chưa xem", "description": "Ngừng gợi ý nút điều khiển khi đã xem hướng dẫn" },
+      "ponder-hints-off": { "title": "Gợi ý Khám phá: Tắt", "description": "Không bao giờ hiển thị gợi ý giữ G" },
+      "ponder-touch-button-toggle": { "title": "Nút Khám phá trên màn cảm ứng", "description": "Hiện hoặc ẩn bóng đèn ở góc trên phải trên thiết bị cảm ứng" },
+      "search-current": { "title": "Tìm bài hát", "description": "Tìm bài hát trong nguồn hiện tại" },
+      "search-local": { "title": "Tìm bài hát nội bộ", "description": "Tìm trong thư viện nội bộ" },
+      "search-navidrome": { "title": "Tìm bài hát Navidrome", "description": "Tìm trong thư viện Navidrome" },
+      "queue": { "title": "Hàng đợi", "description": "Tìm trong hàng đợi; dùng @ cho siêu dữ liệu và -- cho thao tác hàng loạt" },
+      "playback-volume": { "title": "Âm lượng", "description": "Điều chỉnh âm lượng phát" },
+      "playback-fm-mode": { "title": "Chế độ FM cá nhân", "description": "Chuyển chế độ hoặc ngữ cảnh FM cá nhân" },
+      "playback-station-mode": { "title": "Chế độ đài", "description": "Chuyển chế độ hoặc ngữ cảnh của đài đang phát" },
+      "playback-recommendation-preferences": { "title": "Sở thích", "description": "Điều chỉnh sở thích lưu trong tài khoản, ảnh hưởng đến những gì được gợi ý" },
+      "settings-help": { "title": "Mở Trợ giúp", "description": "Mở trợ giúp và phím tắt" },
+      "ponder-current-page": { "title": "Khám phá trang này", "description": "Mở hướng dẫn tương tác cho trang hiện tại" },
+      "provider-playback-setup": { "title": "Thiết lập phát nhạc của nền tảng", "description": "Mở danh sách thiết lập phát nhạc của nền tảng hiện tại" },
+      "settings-options": { "title": "Mở Tùy chọn", "description": "Mở trung tâm tùy chọn" },
+      "settings-now-playing-card-position": { "title": "Đổi vị trí thẻ bài hát", "description": "Kéo thẻ bài hát đang phát đến vị trí mới" },
+      "settings-ai-provider": { "title": "Cài đặt nhà cung cấp AI", "description": "Chọn nhà cung cấp AI và mô hình" },
+      "settings-appearance": { "title": "Cài đặt giao diện", "description": "Mở cài đặt thị giác và giao diện" },
+      "settings-general": { "title": "Cài đặt chung", "description": "Mở tùy chọn chung của ứng dụng" },
+      "settings-playback": { "title": "Cài đặt phát nhạc", "description": "Mở cài đặt hành vi phát nhạc" },
+      "playback-replaygain-off": { "title": "Tắt ReplayGain", "description": "Phát âm thanh không áp dụng ReplayGain" },
+      "playback-replaygain-track": { "title": "ReplayGain: Chế độ bài hát", "description": "Áp dụng cân bằng ReplayGain theo từng bài hát" },
+      "playback-replaygain-album": { "title": "ReplayGain: Chế độ album", "description": "Áp dụng cân bằng ReplayGain theo album" },
+      "playback-replaygain-auto": { "title": "ReplayGain: Cân bằng thông minh", "description": "Đo độ lớn âm thanh của từng bài và giảm những bài quá to xuống cho đồng đều" },
+      "playback-equalizer": { "title": "Hiệu ứng âm thanh", "description": "Mở bộ cân bằng và chuỗi hiệu ứng" },
+      "playback-sound-preset-flat": { "title": "Âm thanh: Flat", "description": "Đặt lại bộ cân bằng và mọi hiệu ứng" },
+      "playback-sound-preset-lofi": { "title": "Âm thanh: Lo-Fi", "description": "Lọc dải tần, giảm bit và rung lắc kèm tiếng đĩa than" },
+      "playback-sound-preset-radio": { "title": "Âm thanh: Radio", "description": "Dải tần hẹp, âm sắc phát thanh gần như mono" },
+      "playback-sound-preset-hall": { "title": "Âm thanh: Hall", "description": "Không gian stereo rộng cùng âm vang" },
+      "playback-sound-preset-vocal": { "title": "Âm thanh: Vocal", "description": "Nâng dải giọng hát và siết gọn dải động" },
+      "playback-sound-preset-bass": { "title": "Âm thanh: Bass Boost", "description": "Dải trầm dày hơn và lực đánh mạnh mẽ" },
+      "playback-sound-preset-custom1": { "title": "Âm thanh: Tùy chỉnh 1", "description": "Áp dụng cấu hình âm thanh tùy chỉnh 1" },
+      "playback-sound-preset-custom2": { "title": "Âm thanh: Tùy chỉnh 2", "description": "Áp dụng cấu hình âm thanh tùy chỉnh 2" },
+      "playback-sound-mod-curve-release": { "title": "Âm thanh: Quay lại cấu hình của tôi", "description": "Bỏ đường cong cân bằng âm thanh do mod áp dụng" },
+      "settings-local-lyrics-priority": { "title": "Độ ưu tiên lời bài hát nội bộ", "description": "Chọn ưu tiên lời nội bộ hay trực tuyến cho bài hát nội bộ" },
+      "settings-local-lyric-format-order": { "title": "Độ ưu tiên định dạng tệp lời nội bộ", "description": "Chọn định dạng ưu tiên khi bài hát có nhiều tệp lời" },
+      "settings-integration": { "title": "Cài đặt tích hợp", "description": "Mở cài đặt Stage, Đang phát và Navidrome" },
+      "stem-mixer-toggle": { "title": "Bộ trộn stem", "description": "Bật hoặc tắt bộ trộn bốn stem trực tiếp" },
+      "stem-mixer-karaoke": { "title": "Bộ trộn stem: karaoke", "description": "Bỏ giọng hát khỏi bài đang phát" },
+      "stem-mixer-vocals": { "title": "Bộ trộn stem: chỉ giọng hát", "description": "Chỉ giữ giọng hát của bài đang phát" },
+      "stem-mixer-reset": { "title": "Bộ trộn stem: nguyên bản", "description": "Đưa cả bốn stem về 1.0×" },
+      "automix-toggle": { "title": "Chuyển tiếp thông minh", "description": "Bật hoặc tắt chuyển tiếp thông minh FOLIA" },
+      "transition-mode-crossfade": { "title": "Chế độ chuyển tiếp: Folia Crossfade", "description": "Dùng hiệu ứng chuyển mờ đơn giản ra/vào" },
+      "transition-mode-automix": { "title": "Chế độ chuyển tiếp: Folia Automix", "description": "Phân tích cả hai bài và tự động phối trộn" },
+      "transition-performance-toggle": { "title": "Chế độ hiệu ứng chuyển tiếp", "description": "Bật/tắt chuyển tiếp táo bạo hơn (cần mô hình tách stem)" },
+      "settings-discord-presence": { "title": "Trạng thái phát Discord", "description": "Mở cài đặt Discord Rich Presence" },
+      "lyric-staff-policy-cycle": { "title": "Xử lý thông tin sản xuất (Credits)", "description": "Chuyển đổi cách xử lý khối thông tin sản xuất (Credits) ở đầu bài" },
+      "lyric-staff-absorb-cycle": { "title": "Chế độ gộp thông tin sản xuất (Credits)", "description": "Chuyển đổi việc gộp các dòng lân cận vào khối thông tin sản xuất (Credits)" },
+      "settings-obs-browser-source": { "title": "Nguồn trình duyệt OBS", "description": "Mở cài đặt nguồn trình duyệt OBS" },
+      "obs-toggle-keep-main-window-animation": { "title": "OBS: giữ hiệu ứng động cửa sổ chính", "description": "Bật/tắt giữ hiệu ứng động ở cửa sổ chính khi kết nối OBS" },
+      "obs-toggle-track-card": { "title": "OBS: hiện thẻ bài đang phát", "description": "Bật/tắt vẽ thẻ bài đang phát trong nguồn trình duyệt OBS" },
+      "desktop-toggle-lyric-api": { "title": "API lời bài hát", "description": "Bật/tắt endpoint lời bài hát nội bộ không cần xác thực" },
+      "settings-obs-copy-css": { "title": "Sao chép CSS OBS", "description": "Sao chép CSS tùy chỉnh nguồn OBS kèm tài nguyên đã tải lên" },
+      "settings-storage": { "title": "Cài đặt lưu trữ", "description": "Mở cài đặt bộ nhớ đệm và lưu trữ" },
+      "settings-all-settings": { "title": "Tất cả cài đặt", "description": "Lưu mọi cài đặt có thể chuyển thành một tệp, hoặc nhập một tệp" },
+      "settings-r2-sync": { "title": "Cài đặt máy chủ đồng bộ", "description": "Mở cài đặt máy chủ đồng bộ" },
+      "sync-now": { "title": "Đồng bộ ngay", "description": "Đồng bộ chủ đề AI" },
+      "export-lyric-cache": { "title": "Xuất bộ nhớ đệm lời bài hát", "description": "Lưu toàn bộ lời bài hát trên máy vào tệp zip chứa định dạng .fia và LRC nâng cao" },
+      "export-current-lyrics-fia": { "title": "Xuất lời bài hát hiện tại dạng .fia", "description": "Lưu lời bài hát ở định dạng không suy hao của Folia, bao gồm cả phân tách từ" },
+      "export-current-lyrics-lrc": { "title": "Xuất lời bài hát hiện tại dạng LRC", "description": "Lưu lời bài hát dạng LRC nâng cao tương thích với các trình phát khác" },
+      "settings-local-library-watch": { "title": "Cài đặt theo dõi thư mục nội bộ", "description": "Mở cài đặt tự động quét thư mục nội bộ đã nhập" },
+      "local-library-auto-scan-toggle": { "title": "Tự động quét thư mục nội bộ", "description": "Bật hoặc tắt tự động quét lại thư mục nội bộ đã nhập" },
+      "settings-local-library": { "title": "Cài đặt thư viện nội bộ", "description": "Mở cài đặt thư viện nội bộ: bổ sung trực tuyến, ưu tiên lời nội bộ, theo dõi thư mục và quy tắc bỏ qua" },
+      "settings-local-library-ignore": { "title": "Quy tắc bỏ qua thư mục nội bộ", "description": "Xem và sửa tệp .foliaignore của thư mục đã nhập, và đưa thư mục con bị bỏ qua trở lại" },
+      "local-library-auto-match-lyrics-toggle": { "title": "Bổ sung lời bài hát nội bộ trực tuyến", "description": "Bật hoặc tắt việc tìm lời trực tuyến khi bài nội bộ không có lời" },
+      "local-library-auto-match-title-toggle": { "title": "Bổ sung tên bài nội bộ trực tuyến", "description": "Bật hoặc tắt việc bổ sung tên bài mà tệp thiếu từ kết quả khớp trực tuyến" },
+      "local-library-auto-match-artists-toggle": { "title": "Bổ sung nghệ sĩ nội bộ trực tuyến", "description": "Bật hoặc tắt việc bổ sung nghệ sĩ mà tệp thiếu từ kết quả khớp trực tuyến" },
+      "local-library-auto-match-album-toggle": { "title": "Bổ sung album nội bộ trực tuyến", "description": "Bật hoặc tắt việc bổ sung album mà tệp thiếu từ kết quả khớp trực tuyến" },
+      "local-library-auto-match-cover-toggle": { "title": "Bổ sung ảnh bìa nội bộ trực tuyến", "description": "Bật hoặc tắt dùng ảnh bìa trực tuyến cho bài nội bộ không có ảnh bìa riêng" },
+      "local-library-fill-missing": { "title": "Khớp tất cả siêu dữ liệu nội bộ còn thiếu", "description": "Xếp hàng mọi bài nội bộ thiếu tên, nghệ sĩ, album hoặc ảnh bìa có công tắc đang bật" },
+      "local-library-restore-all": { "title": "Khôi phục mọi bài nội bộ về siêu dữ liệu tệp", "description": "Mở xác nhận để trả lại tên, nghệ sĩ, album và ảnh bìa mà khớp tự động đã thay đổi" },
+      "settings-desktop": { "title": "Cài đặt Desktop", "description": "Mở cài đặt ứng dụng desktop" },
+      "settings-sources": { "title": "Cài đặt nguồn", "description": "Mở các nguồn trực tuyến: bật từng nguồn, chỉ dùng để khớp, hoặc tắt" },
+      "settings-remote": { "title": "Cài đặt cửa sổ điều khiển", "description": "Mở cài đặt cửa sổ điều khiển: các công tắc và các dòng lời" },
+      "settings-alpha-video-export": { "title": "Xuất video trong suốt", "description": "Chọn ffmpeg dùng để xuất video trong suốt và xem các định dạng nó ghi được" },
+      "settings-update-channel": { "title": "Kênh cập nhật", "description": "Chọn kênh phát hành ứng dụng desktop" },
+      "desktop-toggle-voice-input-pause": { "title": "Tạm dừng khi nhập giọng nói", "description": "Bật/tắt tự động tạm dừng phát khi nhập bằng giọng nói" },
+      "desktop-toggle-prevent-display-sleep": { "title": "Ngăn màn hình ngủ khi đang phát", "description": "Giữ màn hình luôn sáng khi đang phát nhạc" },
+      "settings-ui-zoom": { "title": "Cài đặt thu phóng giao diện", "description": "Chuyển đến mức thu phóng của toàn bộ cửa sổ chính" },
+      "ui-zoom-toggle": { "title": "Thu phóng giao diện", "description": "Bật/tắt thu phóng toàn bộ cửa sổ chính theo mức đã chọn" },
+      "ui-zoom-in": { "title": "Phóng to giao diện", "description": "Phóng to toàn bộ cửa sổ chính thêm một mức" },
+      "ui-zoom-out": { "title": "Thu nhỏ giao diện", "description": "Thu nhỏ toàn bộ cửa sổ chính bớt một mức" },
+      "desktop-toggle-background-throttling": { "title": "Tiết kiệm tài nguyên chạy ngầm", "description": "Bật/tắt giảm tốc độ kết xuất và giữ hoạt cảnh lời bài hát khi Folia thu nhỏ hoặc ẩn" },
+      "desktop-toggle-community-mods": { "title": "Mod cộng đồng", "description": "Bật/tắt việc cài và chạy các mod ngoài mod nguồn chính thức" },
+      "settings-graphics": { "title": "Cài đặt đồ họa", "description": "Mở chế độ tĩnh, giới hạn khung hình, sửa lỗi phát sáng Linux và giảm chuyển động" },
+      "settings-gpu-preference": { "title": "Cài đặt GPU kết xuất", "description": "Đi tới tùy chọn chọn card đồ họa ứng dụng sử dụng để kết xuất" },
+      "gpu-preference-auto": { "title": "GPU kết xuất: Tự động", "description": "Để Windows tự chọn card đồ họa; áp dụng sau khi khởi động lại" },
+      "gpu-preference-high-performance": { "title": "GPU kết xuất: Hiệu năng cao", "description": "Kết xuất trên GPU rời; áp dụng sau khi khởi động lại" },
+      "gpu-preference-low-power": { "title": "GPU kết xuất: Tiết kiệm điện", "description": "Kết xuất trên GPU tích hợp; áp dụng sau khi khởi động lại" },
+      "settings-mods": { "title": "Cài đặt Mod", "description": "Mở công tắc hệ thống mod và các bản mod đã cài" },
+      "settings-lab": { "title": "Cài đặt thử nghiệm", "description": "Mở cài đặt các tính năng thử nghiệm" },
+      "settings-player-bottom-bar-position": { "title": "Đổi vị trí thanh điều khiển đáy", "description": "Kéo thanh đáy trình phát và nút bảng điều khiển đến độ cao mới (thẻ bài hát đi theo, trừ khi đã có vị trí riêng)" },
+      "settings-player-control-slots": { "title": "Vị trí nút trình phát", "description": "Sắp xếp hai nút cạnh thanh tiến trình và đảo nút" },
+      "video-layer-toggle": { "title": "Lớp video nền sau lời bài hát", "description": "Hiện hoặc ẩn lớp video tắt tiếng phía sau lời bài hát" },
+      "video-layer-pick": { "title": "Lớp video: Chọn video nội bộ", "description": "Chọn video nội bộ phát phía sau lời bài hát" },
+      "visualizer-toggle-random-per-song": { "title": "Hiệu ứng thị giác ngẫu nhiên theo bài", "description": "Bật/tắt hiệu ứng lời bài hát ngẫu nhiên mỗi khi đổi bài" },
+      "visualizer-machi-camera-bar": { "title": "Machi: Khung ngắm", "description": "Hiện hoặc ẩn thanh khung ngắm của Machi trên trang phát để chỉnh góc nhìn, lấy nét, khẩu độ và chuyển động máy quay" },
+      "visualizer-nebbia-behind-cycle": { "title": "Nebbia: Đổi cảnh ngoài cửa sổ", "description": "Đổi cảnh ngoài cửa sổ của Nebbia: phố đêm, Biển mơ đom đóm hoặc hình nền; kính phía trước giữ nguyên" },
+      "visualizer-nebbia-glass-cycle": { "title": "Nebbia: Đổi kính phía trước", "description": "Đổi kính phía trước cửa sổ của Nebbia giữa kính mưa, sương đọng và tuyết" },
+      "visualizer-toggle-glow-blur-quantize": { "title": "Sửa lỗi đơ hiệu ứng lời bài hát trên Linux", "description": "Đổi cách hiển thị phát sáng của hoạt ảnh lời bài hát, khắc phục lỗi treo khi phát lâu trên Linux" },
+      "perf-check-run": { "title": "Chạy kiểm tra hiệu năng", "description": "Đo tốc độ khung hình của hoạt ảnh lời khi phân tích đang chạy, và thử giới hạn khung hình, độ phân giải, khử răng cưa" },
+      "settings-visualizer": { "title": "Cài đặt hiệu ứng thị giác", "description": "Mở khu vực tùy biến hoạt ảnh lời bài hát" },
+      "settings-visualizer-background": { "title": "Cài đặt nền", "description": "Mở trang nền: loại nền và các thiết lập hiệu ứng của nó" },
+      "settings-theme-park": { "title": "Màu sắc", "description": "Mở trình chỉnh sửa chủ đề" },
+      "settings-global-lyric-offset": { "title": "Độ lệch thời gian chung", "description": "Khắc phục độ trễ âm thanh của thiết bị hoặc Bluetooth" },
+      "settings-lyric-filter": { "title": "Bộ lọc lời bài hát", "description": "Mở cài đặt bộ lọc lời bài hát" },
+      "settings-wallpaper-mode": { "title": "Cài đặt chế độ hình nền", "description": "Mở cài đặt chế độ hình nền" },
+      "desktop-toggle-wallpaper-mode": { "title": "Bật/tắt chế độ hình nền", "description": "Chuyển ứng dụng thành hình nền lời bài hát trên desktop" },
+      "desktop-toggle-wallpaper-dock-autohide": { "title": "Tự động ẩn Dock ở chế độ hình nền", "description": "Tự động ẩn Dock khi dùng chế độ hình nền trên Mac (chỉ áp dụng Dock ở đáy)" },
+      "desktop-toggle-close-to-tray": { "title": "Đóng cửa sổ xuống khay hệ thống", "description": "Duy trì ứng dụng ở khay hệ thống khi đóng cửa sổ chính" },
+      "desktop-toggle-remote-control-hide-titlebar": { "title": "Cửa sổ điều khiển: Ẩn thanh nổi trên cùng", "description": "Bật/tắt thanh điều khiển nổi ở cạnh trên của cửa sổ điều khiển" },
+      "desktop-toggle-remote-control-expand-cover": { "title": "Cửa sổ điều khiển: Mở rộng ảnh bìa", "description": "Bật/tắt mở rộng ảnh bìa thành ảnh lớn trong cửa sổ điều khiển khi không hoạt động" },
+      "desktop-toggle-remote-control-text-shade": { "title": "Cửa sổ điều khiển: nền tối cho chữ", "description": "Bật/tắt lớp nền tối mờ dưới chữ ở trạng thái chờ trên nền trong suốt của cửa sổ điều khiển" },
+      "desktop-toggle-remote-control-lyric-pairs": { "title": "Cửa sổ điều khiển: hai cặp lời", "description": "Bật/tắt việc cửa sổ điều khiển hiện thêm câu tiếp theo ở góc dưới bên phải khi chờ" },
+      "desktop-unlock-remote-control": { "title": "Mở khóa cửa sổ điều khiển", "description": "Tắt nhấp xuyên thấu để tương tác và di chuyển cửa sổ điều khiển" },
+      "sleep-timer": { "title": "Hẹn giờ ngủ", "description": "Tạm dừng phát sau khoảng thời gian đã chọn hoặc đóng ứng dụng" },
+      "navigate-home": { "title": "Về trang chủ", "description": "Quay lại màn hình trang chủ" },
+      "navigate-player": { "title": "Đến trình phát", "description": "Quay lại màn hình trình phát" },
+      "lattice-focus-current": { "title": "Lattice: Tiêu điểm bài hát hiện tại", "description": "Căn giữa bài hát đang phát trong hàng đợi Lattice" },
+      "locate-playing-song": { "title": "Định vị bài hát đang phát", "description": "Mở album hoặc danh sách phát chứa bài hát và cuộn đến giữa màn hình" },
+      "bravais-list": { "title": "Mở danh sách bài hát", "description": "Mở rộng thanh thông tin thành danh sách bài hát của tuyển tập này" },
+      "bravais-directory": { "title": "Mở thư mục", "description": "Mở rộng thanh thông tin thành cây thư mục để chọn hàng loạt" },
+      "bravais-seam-full": { "title": "Mở rộng thanh thông tin", "description": "Mở rộng hoàn toàn thanh thông tin trong Không gian Bravais" },
+      "bravais-seam-spine": { "title": "Thu gọn thanh thông tin", "description": "Thu gọn thanh thông tin thành cột hẹp" },
+      "bravais-seam-hide": { "title": "Gập thanh thông tin", "description": "Gập thanh thông tin và chỉ giữ lại một thẻ ở cạnh màn hình" },
+      "bravais-seam-here": { "title": "Mở thanh thông tin tại đây", "description": "Mở lại thanh thông tin trong khung nhìn hiện tại sau khi thanh cũ trượt khỏi màn hình" },
+      "bravais-locate-playing": { "title": "Định vị bài đang phát", "description": "Di chuyển tiêu điểm đến bài hát đang phát trong thư viện" },
+      "bravais-wall-look": { "title": "Độ trong suốt thư viện Bravais", "description": "Chuyển giao diện Bravais giữa đục, mờ và trong suốt" },
+      "bravais-more-windows": { "title": "Thêm khung (Bravais)", "description": "Thêm một khung trong suốt vào mỗi khối Không gian Bravais" },
+      "bravais-fewer-windows": { "title": "Bỏ bớt khung (Bravais)", "description": "Bỏ một khung trong suốt ở mỗi khối Không gian Bravais" },
+      "navigate-lattice": { "title": "Mở Lattice", "description": "Hiển thị hàng đợi phát dưới dạng queue collage" },
+      "browser-fullscreen": { "title": "Toàn màn hình", "description": "Bật/tắt toàn màn hình trình duyệt" },
+      "home-folia": { "title": "Mở danh sách phát Folia", "description": "Mở tab Folia ở trang chủ" },
+      "home-playlist": { "title": "Mở danh sách phát", "description": "Mở tab trang chủ danh sách phát" },
+      "home-local": { "title": "Mở nhạc nội bộ", "description": "Mở tab nhạc nội bộ" },
+      "home-albums": { "title": "Mở album", "description": "Mở tab album" },
+      "home-navidrome": { "title": "Mở Navidrome", "description": "Mở tab Navidrome" },
+      "home-radio": { "title": "Mở radio", "description": "Mở tab radio" },
+      "home-explore": { "title": "Mở Khám phá", "description": "Mở tab Khám phá" },
+      "grid-sort-file-name": { "title": "Sắp xếp theo tên tệp", "description": "Sắp xếp các bản nhạc nội bộ theo tên tệp" },
+      "grid-sort-modified-date": { "title": "Sắp xếp theo ngày sửa đổi", "description": "Sắp xếp các bản nhạc nội bộ theo thời gian sửa đổi tệp gần nhất" },
+      "grid-sort-album-track": { "title": "Sắp xếp theo số track album", "description": "Sắp xếp các bản nhạc nội bộ theo số đĩa và số track" },
+      "grid-sort-direction": { "title": "Đảo ngược thứ tự sắp xếp", "description": "Chuyển danh sách nhạc nội bộ giữa tăng dần và giảm dần" },
+      "grid-toggle-info-panel": { "title": "Bật/tắt bảng bộ sưu tập", "description": "Hiện hoặc ẩn bảng thông tin và thao tác bộ sưu tập" },
+      "grid-toggle-track-list": { "title": "Bật/tắt danh sách bài", "description": "Hiện hoặc ẩn danh sách bài hát cạnh lưới" },
+      "grid-resync-folder": { "title": "Nhập lại thư mục này", "description": "Quét lại thư mục nội bộ này và làm mới các bài hát" },
+      "grid-resync-all-folders": { "title": "Nhập lại tất cả thư mục", "description": "Quét lại mọi thư mục nội bộ và làm mới thư viện" },
+      "grid-organize-song-info": { "title": "Sắp xếp thông tin bài hát", "description": "Dọn dẹp tiêu đề, nghệ sĩ và album của thư mục này" },
+      "grid-reorder-playlist": { "title": "Sắp xếp lại bài hát", "description": "Chỉnh sửa thứ tự bài hát trong danh sách phát Folia này" },
+      "grid-export-playlist": { "title": "Xuất danh sách phát này", "description": "Lưu danh sách phát Folia này thành tệp JSON hoặc M3U8" },
+      "grid-save-to-folia": { "title": "Lưu thành danh sách phát Folia", "description": "Lưu danh sách phát hoặc album của nền tảng này thành danh sách phát Folia, có thể phát qua nguồn khác" },
+      "grid-refresh-from-origin": { "title": "Cập nhật từ danh sách phát gốc", "description": "Đọc lại danh sách phát gốc và thêm bài mới vào danh sách phát Folia này" },
+      "grid-edit-entity": { "title": "Chỉnh sửa album hoặc nghệ sĩ này", "description": "Mở trình chỉnh sửa thực thể thư viện nội bộ cho bộ sưu tập này" },
+      "grid-set-cover": { "title": "Đặt ảnh bìa bộ sưu tập", "description": "Chọn ảnh bìa cố định cho thư mục, album hoặc danh sách phát cục bộ này" },
+      "grid-toggle-edit-mode": { "title": "Bật/tắt chế độ chỉnh sửa", "description": "Vào hoặc thoát chế độ cho phép xóa bài hát khỏi bộ sưu tập này" },
+      "grid-reload-online-collection": { "title": "Tải lại bộ sưu tập này", "description": "Bỏ qua bộ nhớ đệm và tải lại mọi bài hát của bộ sưu tập trực tuyến này" },
+      "grid-toggle-subscribe": { "title": "Đăng ký hoặc hủy đăng ký", "description": "Lưu danh sách phát hoặc album trực tuyến này vào thư viện, hoặc xóa nếu đã có" },
+      "grid-collect-filtered": { "title": "Thêm các bài này vào sổ ghi nhanh", "description": "Đưa bộ sưu tập này (chỉ các bài đã lọc khi đang lọc) vào sổ ghi nhanh mà không đụng đến hàng đợi" },
+      "grid-shuffle-play-filtered": { "title": "Phát ngẫu nhiên các bài này", "description": "Đặt bộ sưu tập này (chỉ các bài đã lọc khi đang lọc) làm hàng đợi theo thứ tự trộn và bắt đầu từ một bài ngẫu nhiên" },
+      "directory-play-selection": { "title": "Phát các thẻ đã chọn", "description": "Phát bài hát của các thẻ được chọn trên bản đồ theo thứ tự thẻ" },
+      "directory-enqueue-selection": { "title": "Thêm các thẻ đã chọn vào hàng đợi", "description": "Thêm bài hát của các thẻ được chọn trên bản đồ vào hàng đợi" },
+      "directory-create-playlist": { "title": "Tạo danh sách phát từ mục đã chọn", "description": "Tạo danh sách phát Folia từ bài hát của các thẻ đã chọn" },
+      "directory-remove-selection": { "title": "Xóa mục đã chọn khỏi thư viện", "description": "Xác nhận xóa các thư mục đã chọn cùng bài hát khỏi thư viện nội bộ" },
+      "directory-select-all": { "title": "Chọn tất cả thẻ đã lọc", "description": "Mở bảng thao tác hàng loạt và chọn tất cả thẻ xuất hiện trong bộ lọc" },
+      "directory-clear-selection": { "title": "Bỏ chọn tất cả", "description": "Bỏ chọn mọi thẻ trên bản đồ" },
+      "directory-manage-hidden": { "title": "Quản lý danh sách phát ẩn", "description": "Hiển thị danh sách phát ẩn trên bản đồ để ẩn hoặc bỏ ẩn, hoặc thoát chế độ xem" },
+      "directory-toggle-hidden": { "title": "Ẩn hoặc bỏ ẩn danh sách phát đang chọn", "description": "Ẩn danh sách phát đang chọn khỏi thư mục trang chính hoặc khôi phục lại" },
+      "directory-rescan-root": { "title": "Quét lại thư mục đã nhập đang chọn", "description": "Quét lại thư mục gốc đã nhập đang chọn" },
+      "directory-remove-root": { "title": "Xóa thư mục đã nhập đang chọn", "description": "Xác nhận xóa thư mục gốc đã nhập đang chọn và bài hát khỏi thư viện nội bộ" },
+      "directory-clear-ignore": { "title": "Khôi phục thư mục bị bỏ qua đang chọn", "description": "Ngừng bỏ qua thư mục đang chọn và quét lại" },
+      "artist-play-top-songs": { "title": "Phát bài hát nổi bật", "description": "Phát các bài hát nổi bật có thể phát của nghệ sĩ từ bài đầu tiên" },
+      "artist-shuffle-top-songs": { "title": "Phát ngẫu nhiên bài hát nổi bật", "description": "Đặt các bài hát nổi bật có thể phát của nghệ sĩ làm hàng đợi theo thứ tự trộn" },
+      "artist-enqueue-top-songs": { "title": "Thêm bài hát nổi bật vào hàng đợi", "description": "Thêm các bài hát nổi bật của nghệ sĩ vào hàng đợi phát" },
+      "artist-reload": { "title": "Tải lại nghệ sĩ", "description": "Tải lại trang nghệ sĩ từ nguồn" },
+      "artist-retry-albums": { "title": "Tiếp tục tải album", "description": "Thử lại trang album bị lỗi và tiếp tục tải phần còn lại" },
+      "artist-edit-entity": { "title": "Sửa thông tin nghệ sĩ", "description": "Mở trình chỉnh sửa thư viện nội bộ cho nghệ sĩ này" },
+      "artist-open-all-songs": { "title": "Mở tất cả bài hát", "description": "Liệt kê mọi bài hát của nghệ sĩ này trên một trang, kể cả đĩa đơn không thuộc album nào" },
+      "settings-interaction": { "title": "Cài đặt tương tác", "description": "Mở cài đặt bàn phím, phím tắt và tương tác lưới" },
+      "settings-global-shortcuts": { "title": "Phím tắt toàn cục", "description": "Đi đến phần gán phím tắt điều khiển phát nhạc toàn hệ thống" },
+      "settings-custom-shortcut": { "title": "Phím tắt tùy chỉnh", "description": "Đi đến phần gán phím tắt bàn phím tùy chỉnh" },
+      "settings-grid-action-button": { "title": "Nút tác vụ lưới", "description": "Đi đến cài đặt trượt của nút tác vụ lưới" },
+      "settings-pinned-commands": { "title": "Vị trí lệnh ghim", "description": "Chọn ba lệnh được ghim trong bảng lệnh" },
+      "settings-home-tabs": { "title": "Hiển thị thẻ Trang chủ", "description": "Chọn thẻ hiển thị trên màn hình chính" },
+      "home-card-position-toggle": { "title": "Ghi nhớ vị trí thẻ trang chủ", "description": "Bật/tắt khôi phục từng mục trang chủ về thẻ gần nhất" },
+      "settings-playback-entry-view": { "title": "Khi phát sẽ mở", "description": "Đi đến cài đặt giao diện mở ra khi nhấn phát" },
+      "playback-entry-view-player": { "title": "Khi phát mở: Hiệu ứng thị giác", "description": "Nhấn phát để mở trình phát và hiệu ứng thị giác" },
+      "playback-entry-view-lattice": { "title": "Khi phát mở: Lattice", "description": "Nhấn phát để mở hàng đợi Lattice" },
+      "playback-entry-view-stay": { "title": "Khi phát: Ở lại đây", "description": "Nhấn phát chỉ bắt đầu bài hát và giữ nguyên vị trí hiện tại" },
+      "settings-library-suite": { "title": "Giao diện thư viện", "description": "Đi đến cài đặt giao diện sử dụng cho thư viện" },
+      "library-suite-picker": { "title": "Chọn giao diện thư viện", "description": "Chuyển đổi giao diện dùng để duyệt thư viện" },
+      "library-wall-look-picker": { "title": "Chọn độ trong suốt thư viện", "description": "Chọn mức độ hiệu ứng thị giác hiển thị xuyên qua thư viện" },
+      "library-wall-windows-picker": { "title": "Số ô cửa sổ mỗi khối", "description": "Chọn số ô trong suốt làm cửa sổ trong mỗi khối Không gian Bravais" },
+      "settings-bravais": { "title": "Cài đặt Không gian Bravais", "description": "Đi đến các cài đặt chỉ áp dụng cho Không gian Bravais" },
+      "library-wall-home-finite-toggle": { "title": "Tường trang chủ hữu hạn", "description": "Xếp tường trang chủ một lần, không lặp lại, kéo đến mép là dừng" },
+      "library-wall-stack-edges-toggle": { "title": "Viền xếp chồng bộ sưu tập", "description": "Hiện hoặc ẩn mép trang trên các ô album, danh sách phát và thư mục" },
+      "library-wall-collection-tilt-toggle": { "title": "Nghiêng trang bộ sưu tập", "description": "Nghiêng hoặc dựng thẳng bức tường trên trang playlist, album và nghệ sĩ" },
+      "library-wall-seam-clear-toggle": { "title": "Thanh thông tin trong suốt", "description": "Cho phép thanh thông tin hiển thị hiệu ứng thị giác phía sau thư viện" },
+      "library-wall-seam-style-picker": { "title": "Chọn kiểu thanh thông tin", "description": "Chọn giao diện cho thanh thông tin dạng khối đặc" },
+      "library-wall-backdrop-lyrics-toggle": { "title": "Lời bài hát sau nền thư viện", "description": "Hiển thị lời bài hát trong hiệu ứng thị giác phía sau thư viện" },
+      "library-wall-backdrop-blur-toggle": { "title": "Làm mờ nền sau thư viện", "description": "Làm mờ hiệu ứng thị giác hiển thị phía sau thư viện" },
+      "library-wall-seam-direction-picker": { "title": "Chọn hướng dải thông tin", "description": "Mở dải thông tin dưới dạng cột dọc, hàng ngang trên tường, hoặc theo hình dáng màn hình" },
+      "settings-theme-presets": { "title": "Chủ đề cài sẵn", "description": "Đi tới các chủ đề cài sẵn và đã lưu" },
+      "settings-lyric-render-quality": { "title": "Độ phân giải và khử răng cưa khung lời bài hát", "description": "Đi tới độ phân giải và khử răng cưa mà mọi kiểu lời bài hát canvas / WebGL mặc định làm theo" },
+      "settings-lyrics-renderer": { "title": "Trình kết xuất lời bài hát", "description": "Đi tới cách hiển thị lời bài hát trên trình phát" },
+      "settings-grid-card-style": { "title": "Kiểu thẻ lưới", "description": "Đi tới cách hiển thị thẻ lưới trên trang chủ" },
+      "settings-queue-behavior": { "title": "Hành vi hàng đợi", "description": "Đi tới cách tạo và lưu giữ hàng đợi phát" },
+      "settings-netease-scrobble": { "title": "Báo cáo nghe nhạc NetEase", "description": "Đi tới cài đặt gửi lịch sử nghe tới NetEase Cloud Music" },
+      "netease-scrobble-toggle": { "title": "Báo cáo nghe nhạc NetEase", "description": "Bật hoặc tắt gửi lịch sử nghe tới NetEase" },
+      "auto-ai-lyric-segmentation-toggle": { "title": "Tự tách từ lời bài hát bằng AI", "description": "Bật hoặc tắt tự động dùng AI tách lời bài mới thành từ" },
+      "keep-provider-word-timing-toggle": { "title": "Giữ lời từng từ có sẵn của nền tảng", "description": "Bật hoặc tắt việc giữ lời từng từ có sẵn của Apple Music và các nền tảng tương tự" },
+      "lyric-fallback-toggle": { "title": "Dự phòng lời bài hát ẩn danh", "description": "Bật hoặc tắt việc lấy lời bài hát, thông tin bài hát và điệp khúc ẩn danh khi nền tảng chưa được cài hoặc chưa sẵn sàng" },
+      "settings-audio-output": { "title": "Đầu ra âm thanh", "description": "Đi tới cài đặt thiết bị và định dạng đầu ra âm thanh" },
+      "hifi-toggle": { "title": "Công cụ phát mpv", "description": "Chuyển bài hát cục bộ và Navidrome giữa Web Audio và mpv, công cụ gửi âm thanh thẳng đến thiết bị đầu ra" },
+      "hifi-settings": { "title": "Cài đặt công cụ phát", "description": "Mở cài đặt công cụ phát: Web Audio hoặc mpv, cùng thiết bị đầu ra, chế độ độc quyền và DSD của mpv" },
+      "hifi-exclusive-toggle": { "title": "Chế độ độc quyền HiFi", "description": "Bật hoặc tắt việc HiFi chiếm riêng thiết bị đầu ra để bộ trộn âm hệ thống không can thiệp" },
+      "hifi-navidrome-toggle": { "title": "Phát Navidrome qua HiFi", "description": "Bật hoặc tắt việc phát bài hát Navidrome qua HiFi, dùng tệp gốc không chuyển mã" },
+      "hifi-software-volume-toggle": { "title": "Âm lượng phần mềm HiFi", "description": "Bật hoặc tắt việc để thanh âm lượng của Folia điều chỉnh âm lượng mpv; khi bật sẽ không còn bit-perfect" },
+      "hifi-redetect-mpv": { "title": "Dò lại mpv", "description": "Tìm lại mpv cho HiFi, ví dụ sau khi cài đặt hoặc cập nhật mpv" },
+      "hifi-download-mpv": { "title": "Tải xuống hoặc cập nhật mpv", "description": "Tải bản mpv được khuyên dùng cho HiFi, hoặc cập nhật bản mpv mà Folia đã tải; tiến trình hiển thị trong cài đặt công cụ phát" },
+      "hifi-signal-path": { "title": "Đường tín hiệu HiFi", "description": "Xem bài hát hiện tại đi đến DAC của bạn như thế nào và có giữ được bit-perfect hay không" },
+      "settings-transition": { "title": "Chuyển bài thông minh", "description": "Đi tới cài đặt chuyển bài FOLIA" },
+      "settings-navidrome": { "title": "Máy chủ Navidrome", "description": "Đi tới kết nối máy chủ Navidrome" },
+      "settings-stage-mode": { "title": "Chế độ Stage", "description": "Đi tới cài đặt trình phát ngoài Stage" },
+      "settings-media-cache": { "title": "Bộ nhớ đệm đa phương tiện", "description": "Đi tới bộ nhớ đệm âm thanh đã tải về" },
+      "filter-view": { "title": "Lọc chế độ xem này", "description": "Thu hẹp các thẻ trên màn hình theo tên" },
+      "panel-cover": { "title": "Bảng: Ảnh bìa", "description": "Mở thẻ bảng ảnh bìa" },
+      "panel-controls": { "title": "Bảng: Điều khiển", "description": "Mở thẻ bảng điều khiển" },
+      "panel-queue": { "title": "Bảng: Hàng đợi", "description": "Mở thẻ bảng hàng đợi" },
+      "panel-account": { "title": "Bảng: Tài khoản", "description": "Mở thẻ bảng tài khoản" },
+      "panel-local": { "title": "Bảng: Nội bộ", "description": "Mở thẻ bảng nội bộ" },
+      "panel-navi": { "title": "Bảng: Navidrome", "description": "Mở thẻ bảng Navidrome" },
+      "panel-onlineLyrics": { "title": "Bảng: Lời bài hát", "description": "Mở tab bảng lời bài hát trực tuyến" },
+      "lyric-segmentation": { "title": "Chỉnh tách từ lời bài hát", "description": "Sửa cách ngắt từ của lời bài hát bằng AI hoặc thủ công" },
+      "mods": { "title": "Mod", "description": "Quản lý mod và xuất video lời bài hát nền trong suốt" },
+      "mods-market": { "title": "Mở chợ mod", "description": "Duyệt, cài và cập nhật mod" },
+      "mods-check-updates": { "title": "Kiểm tra cập nhật mod", "description": "Đọc lại chợ mod và liệt kê các mod có cập nhật" },
+      "playback-play": { "title": "Phát", "description": "Bắt đầu phát khi đang tạm dừng" },
+      "playback-pause": { "title": "Tạm dừng", "description": "Tạm dừng phát bài hiện tại" },
+      "playback-toggle": { "title": "Phát / Tạm dừng", "description": "Tạm dừng khi đang phát, phát tiếp khi đang tạm dừng" },
+      "playback-next": { "title": "Bài tiếp theo", "description": "Phát bài tiếp theo" },
+      "queue-keep-open": { "title": "Giữ mở bảng hàng đợi", "description": "Bật/tắt giữ mở bảng lệnh sau khi chọn bài trong hàng đợi" },
+      "playback-prev": { "title": "Bài trước", "description": "Phát bài trước" },
+      "playback-loop": { "title": "Chuyển chế độ lặp", "description": "Thay đổi chế độ lặp lại" },
+      "playback-like": { "title": "Yêu thích bài hát", "description": "Thêm hoặc xóa bài hát hiện tại khỏi mục yêu thích" },
+      "playback-add-to-playlist": { "title": "Thêm vào danh sách phát", "description": "Thêm bài hát hiện tại vào danh sách phát" },
+      "scratchpad-toggle": { "title": "Mở hoặc đóng sổ ghi nhanh", "description": "Kéo sổ ghi nhanh ra: những bài để nghe hoặc sắp xếp sau" },
+      "scratchpad-collect-current": { "title": "Ghi bài hiện tại vào sổ ghi nhanh", "description": "Giữ bài này cho lúc khác mà không đụng đến hàng đợi" },
+      "scratchpad-handle-toggle": { "title": "Hiện hoặc ẩn thẻ bên của sổ ghi nhanh", "description": "Thẻ ở mép trái dùng để mở sổ ghi nhanh" },
+      "settings-scratchpad": { "title": "Cài đặt sổ ghi nhanh", "description": "Có hiện thẻ bên cạnh không, và đặt ở độ cao nào" },
+      "song-notes-mark-moment": { "title": "Đánh dấu khoảnh khắc này", "description": "Để lại một dấu trên dòng thời gian của bài đang phát tại vị trí này" },
+      "song-notes-write": { "title": "Viết bình luận", "description": "Mở trang Khoảnh khắc trong sổ ghi nhanh cho bài đang phát" },
+      "playback-mute": { "title": "Tắt tiếng", "description": "Tắt tiếng hoặc bật lại âm thanh" },
+      "playback-volume-up": { "title": "Tăng âm lượng", "description": "Tăng âm lượng thêm 5%" },
+      "playback-volume-down": { "title": "Giảm âm lượng", "description": "Giảm âm lượng đi 5%" },
+      "playback-shuffle": { "title": "Xáo trộn hàng đợi", "description": "Xáo trộn hàng đợi phát hiện tại" },
+      "playback-clear-queue": { "title": "Xóa hàng đợi", "description": "Xóa toàn bộ bài hát khỏi hàng đợi phát" },
+      "playback-undo-queue-replace": { "title": "Hoàn tác thay thế hàng chờ từ mod", "description": "Khôi phục hàng đợi phát từ trước khi mod thay thế" },
+      "theme-generate-current": { "title": "Tạo chủ đề AI", "description": "Tạo chủ đề AI cho bài hát hiện tại" },
+      "theme-quick-editor": { "title": "Sửa nhanh chủ đề", "description": "Chỉnh sửa nhanh chủ đề AI cho bài hát hiện tại" },
+      "theme-source-ai": { "title": "Nguồn chủ đề: Phân tích AI", "description": "Tạo chủ đề bài hát bằng cách cho AI đọc lời bài hát" },
+      "theme-source-cover": { "title": "Nguồn chủ đề: Màu ảnh bìa", "description": "Tạo chủ đề bài hát từ bảng màu ảnh bìa" },
+      "playback-auto-match-best-lyric": { "title": "Tự động khớp lời bài hát tốt nhất", "description": "Tự động khớp lời bài hát tối ưu cho bài hiện tại" },
+      "playback-toggle-pure-music": { "title": "Đánh dấu/bỏ nhạc không lời", "description": "Đánh dấu bài hát nội bộ là không lời để dừng tự khớp lời; chạy lại để bỏ đánh dấu" },
+      "playback-edit-local-song-info": { "title": "Khớp siêu dữ liệu cho bài hát hiện tại", "description": "Mở cửa sổ khớp siêu dữ liệu của bài hát nội bộ hiện tại để đổi tiêu đề, nghệ sĩ, album hoặc ảnh bìa" },
+      "playback-restore-file-metadata": { "title": "Khôi phục bài hát hiện tại về siêu dữ liệu tệp", "description": "Đưa tiêu đề, nghệ sĩ, album và ảnh bìa về giá trị trong tệp nếu đã bị tự khớp thay đổi; chỉnh sửa thủ công được giữ nguyên" },
+      "playback-match-lyrics": { "title": "Khớp lời cho bài hát hiện tại", "description": "Mở cửa sổ khớp lời của bài hát hiện tại để tìm trên từng nguồn lời và lưu bản đã chọn" },
+      "visualizer-picker": { "title": "Chọn hiệu ứng thị giác", "description": "Duyệt chế độ hoạt họa lời và nhấp để chuyển" },
+      "background-picker": { "title": "Chọn nền", "description": "Duyệt bố cục nền và nhấp để chuyển" },
+      "visualizer-still": { "title": "Hiệu ứng thị giác: Still", "description": "Chuyển sang hiệu ứng tĩnh tiết kiệm tài nguyên" },
+      "visualizer-tune": { "title": "Hiệu ứng thị giác: Tune", "description": "Chuyển sang Tune: lời bài hát pixel trôi trên khung cảnh ASCII, có một nhân vật nhỏ nghe cùng bạn" },
+      "settings-scene": { "title": "Cài đặt cảnh", "description": "Mở cửa sổ cảnh" },
+      "scene-cinema": { "title": "Cảnh: Rạp chiếu phim", "description": "Biến trang phát nhạc thành rạp chiếu phim, kiểu lời bài hát và nền của bạn hiện trên màn chiếu" },
+      "scene-exit": { "title": "Rời cảnh", "description": "Quay lại kiểu lời bài hát và nền trên trang phát nhạc" },
+      "scene-room-sound": { "title": "Bật hoặc tắt dò tia âm thanh", "description": "Nghe nhạc như trong phòng của cảnh, hoặc như trên trang phát nhạc thường" },
+      "scene-room-headphones": { "title": "Dò tia âm thanh cho tai nghe", "description": "Tạo âm thanh của cảnh để nghe bằng tai nghe" },
+      "scene-room-speakers": { "title": "Dò tia âm thanh cho loa", "description": "Tạo âm thanh của cảnh để nghe bằng loa" },
+      "scene-reload": { "title": "Tải lại cảnh", "description": "Tải lại cảnh trên trang phát nhạc, sau khi thay đổi các tệp của nó" },
+      "visualizer-classic": { "title": "Hiệu ứng thị giác: Classic", "description": "Chuyển sang hiệu ứng lời bài hát Classic" },
+      "visualizer-cadenza": { "title": "Hiệu ứng thị giác: Cadenza", "description": "Chuyển sang hiệu ứng lời bài hát Cadenza" },
+      "visualizer-partita": { "title": "Hiệu ứng thị giác: Partita", "description": "Chuyển sang hiệu ứng Partita" },
+      "visualizer-fume": { "title": "Hiệu ứng thị giác: Fume", "description": "Chuyển sang hiệu ứng Fume" },
+      "visualizer-cappella": { "title": "Hiệu ứng thị giác: Cappella", "description": "Chuyển sang hiệu ứng Cappella" },
+      "visualizer-tilt": { "title": "Hiệu ứng thị giác: Tilt", "description": "Chuyển sang hiệu ứng Tilt" },
+      "visualizer-claddagh": { "title": "Hiệu ứng thị giác: Claddagh", "description": "Chuyển sang hiệu ứng Claddagh" },
+      "visualizer-monet": { "title": "Hiệu ứng thị giác: Monet", "description": "Chuyển sang hiệu ứng Monet" },
+      "visualizer-diorama": { "title": "Hiệu ứng thị giác: Diorama", "description": "Chuyển sang hiệu ứng Diorama" },
+      "visualizer-pendolo": { "title": "Hiệu ứng thị giác: Pendolo", "description": "Chuyển sang hiệu ứng Pendolo" },
+      "visualizer-sonnet": { "title": "Hiệu ứng thị giác: Sonnet", "description": "Chuyển sang PV lời tiếng Nhật Sonnet" },
+      "smart-beat-toggle": { "title": "Bật / tắt chế độ nhịp thông minh", "description": "Bật hoặc tắt các hiệu ứng nhịp (Sonnet và Diorama theo nhịp, Pendolo theo tiếng trống)" },
+      "smart-beat-off": { "title": "Chế độ nhịp thông minh: Tắt", "description": "Tắt các hiệu ứng nhịp; giữ nguyên khung hình như ban đầu" },
+      "smart-beat-cached": { "title": "Chế độ nhịp thông minh: Chỉ bài đã phân tích", "description": "Chỉ phát hiệu ứng nhịp từ các bài đã phân tích; bản thân nhịp thông minh không phân tích bài mới và không tải GPU (không ảnh hưởng automix)" },
+      "smart-beat-on": { "title": "Chế độ nhịp thông minh: Bật", "description": "Bật các hiệu ứng nhịp (Sonnet và Diorama theo nhịp, Pendolo theo tiếng trống), tự động phân tích bài chưa phân tích" },
+      "visualizer-tempera": { "title": "Hiệu ứng thị giác: Tempera", "description": "Chuyển sang PV lời mảng màu Tempera" },
+      "visualizer-lumiere": { "title": "Hiệu ứng thị giác: Lumiere", "description": "Chuyển sang PV lời ánh đèn sân khấu Lumiere" },
+      "visualizer-nebbia": { "title": "Hiệu ứng thị giác: Nebbia", "description": "Chuyển sang Nebbia, viết lời bài hát trên cửa kính xe buýt mờ hơi nước" },
+      "visualizer-metaphor": { "title": "Hiệu ứng thị giác: Metaphor", "description": "Chuyển sang Metaphor, lời bài hát bằng mực tan chảy, halftone và hạt nhiễu, cắt cảnh dứt khoát giữa các máy quay" },
+      "visualizer-hanabi": { "title": "Hiệu ứng thị giác: Hanabi", "description": "Chuyển sang PV lời pháo hoa Hanabi" },
+      "visualizer-machi": { "title": "Hiệu ứng thị giác: Machi", "description": "Chuyển sang mô hình phố thu nhỏ Machi" },
+      "desktop-toggle-remote-control": { "title": "Bật/tắt cửa sổ điều khiển", "description": "Mở hoặc đóng cửa sổ điều khiển" },
+      "desktop-toggle-main-window-always-on-top": { "title": "Bật/tắt cửa sổ chính luôn trên cùng", "description": "Ghim hoặc bỏ ghim cửa sổ chính lên trên các cửa sổ khác" },
+      "background-monet-full-overlay": { "title": "Nền: Phủ toàn màn hình Monet", "description": "Chuyển nền sang bố cục phủ toàn màn hình Monet" },
+      "background-monet-half-gradient": { "title": "Nền: Chuyển sắc nửa màn hình Monet", "description": "Chuyển nền sang bố cục chuyển sắc nửa màn hình Monet" },
+      "background-common": { "title": "Nền: Thông thường", "description": "Chuyển nền sang bố cục chung" },
+      "background-nomand": { "title": "Nền: Nomand", "description": "Chuyển sang nền hiệu ứng ảnh Paper" },
+      "background-nomand-dithering": { "title": "Nomand: Dithering", "description": "Vẽ ảnh Nomand thành điểm dithering theo màu chủ đề" },
+      "background-nomand-fluted-glass": { "title": "Nomand: Kính sọc", "description": "Nhìn ảnh Nomand qua lớp kính sọc" },
+      "background-nomand-paper-texture": { "title": "Nomand: Vân giấy", "description": "In ảnh Nomand lên giấy có vân" },
+      "background-nomand-halftone-dots": { "title": "Nomand: Chấm Halftone", "description": "In ảnh Nomand thành chấm halftone" },
+      "background-nomand-lens-distortion": { "title": "Nomand: Biến dạng ống kính", "description": "Bẻ cong ảnh Nomand qua ống kính có tán sắc màu" },
+      "background-nomand-ascii": { "title": "Nomand: ASCII", "description": "Vẽ ảnh Nomand thành các ký tự ASCII đung đưa" },
+      "background-latent": { "title": "Nền: Latent", "description": "Chuyển sang nền shader màu bìa phản hồi âm thanh" },
+      "background-latent-dithering": { "title": "Latent: Pixel", "description": "Chỉ hiển thị lớp Dithering" },
+      "background-latent-mesh": { "title": "Latent: Dòng chảy", "description": "Chỉ hiển thị lớp MeshGradient" },
+      "background-latent-both": { "title": "Latent: Kết hợp", "description": "Hiển thị cả hai lớp shader" },
+      "background-url": { "title": "Nền: Trang Web", "description": "Chuyển nền sang chế độ trang web" },
+      "background-sora": { "title": "Nền: Sora", "description": "Chuyển nền sang bầu trời sao Sora" },
+      "settings-toggle-transparent": { "title": "Bật/tắt trong suốt", "description": "Bật/tắt nền trong suốt cho trình phát" },
+      "settings-toggle-daylight": { "title": "Chuyển đổi sáng/tối", "description": "Chuyển đổi chủ đề ngày/đêm" },
+      "settings-toggle-player-back-button": { "title": "Luôn hiện nút quay lại trình phát", "description": "Bật/tắt hiển thị cố định nút quay lại trang phát" },
+      "settings-gridview-cards": { "title": "Giao diện thẻ lưới", "description": "Chỉnh bìa tràn viền và mức thu nhỏ, làm mờ thẻ lưới theo khoảng cách" },
+      "settings-toggle-gridview-full-bleed-cover": { "title": "Bìa lưới tràn viền", "description": "Bật/tắt bìa lấp đầy toàn bộ thẻ lưới" },
+      "settings-toggle-gridview-square-cards": { "title": "Thẻ lưới vuông", "description": "Bật/tắt thẻ tràn viền dạng vuông thay vì poster" },
+      "settings-toggle-lattice-vignette": { "title": "Tối viền (Lattice & Thư viện)", "description": "Bật/tắt viền tối trên hàng đợi Lattice và Không gian Bravais" },
+      "settings-toggle-lattice-wall-form": { "title": "Tường radio Lattice", "description": "Chuyển hàng đợi Lattice giữa tường poster và tường radio; FM cá nhân luôn dùng tường radio" },
+      "settings-toggle-lattice-radio-hide-upcoming": { "title": "Ẩn bài tiếp theo trên tường radio", "description": "Úp các bài chưa phát trên tường radio của hàng đợi thường, che tên bài; FM cá nhân luôn như vậy" },
+      "settings-toggle-lattice-badge-current-only": { "title": "Chỉ đánh số bài đang phát", "description": "Ẩn số ở góc các thẻ bài hát trên hàng đợi Lattice và Không gian Bravais, trừ bài đang phát" },
+      "settings-toggle-lattice-auto-focus": { "title": "Tự động lấy nét Lattice", "description": "Bật/tắt Lattice cuộn theo bài hát đang phát khi đổi bài" },
+      "lattice-poster-tint": { "title": "Màu phủ làm dịu (Lattice & Thư viện)", "description": "Chỉnh lớp phủ làm dịu ảnh bìa ngoài tiêu điểm trên Lattice và Không gian Bravais" },
+      "settings-reduce-motion": { "title": "Giảm chuyển động", "description": "Giảm hoạt ảnh trên từng bề mặt hoặc theo cài đặt hệ thống" },
+      "settings-toggle-reduce-lattice-motion": { "title": "Giảm chuyển động trong Lattice", "description": "Chuyển hiệu ứng mở rộng, lia góc nhìn và xuất hiện ô thành tức thì" },
+      "settings-toggle-follow-system-reduced-motion": { "title": "Theo cài đặt giảm chuyển động hệ thống", "description": "Bật/tắt cho phép cài đặt hoạt ảnh hệ thống giảm chuyển động trong ứng dụng" },
+      "settings-toggle-track-switch-buttons": { "title": "Luôn hiện mũi tên chuyển bài", "description": "Bật/tắt hiển thị cố định mũi tên chuyển bài cạnh tiêu đề trên thanh tiến trình" },
+      "settings-toggle-main-window-titlebar": { "title": "Luôn hiển thị nút điều khiển cửa sổ", "description": "Bật/tắt hiển thị cố định các nút điều khiển cửa sổ chính" },
+      "settings-toggle-titlebar-side": {"title": "Đổi phía nút cửa sổ", "description": "Chuyển các nút cửa sổ giữa bên trái và bên phải"},
+      "settings-toggle-progress-chorus-marker": { "title": "Đánh dấu điệp khúc trên thanh tiến trình", "description": "Bật/tắt vạch mảnh trên thanh tiến trình đánh dấu chỗ bắt đầu điệp khúc, hiện khi nguồn lời bài hát cho biết vị trí điệp khúc" },
+      "settings-toggle-player-header-blur": { "title": "Làm mờ thanh đầu trình phát", "description": "Bật/tắt thanh mờ kính phía sau thanh tiêu đề cửa sổ ở trang trình phát để các nút luôn dễ đọc" },
+      "settings-toggle-fullscreen-titlebar-button": { "title": "Bật/tắt hiển thị nút toàn màn hình", "description": "Hiện hoặc ẩn nút toàn màn hình trong cụm điều khiển cửa sổ" },
+      "settings-toggle-native-mac-traffic-lights": { "title": "Đèn giao thông macOS gốc", "description": "Dùng đèn giao thông hệ thống thay cho các nút thu nhỏ, phóng to và đóng tự vẽ; có hiệu lực sau khi khởi động lại" },
+      "settings-toggle-native-mac-fullscreen-button": { "title": "Nút toàn màn hình macOS gốc", "description": "Bật/tắt nút điều khiển macOS vào chế độ toàn màn hình gốc thay vì phóng to" },
+      "settings-toggle-cursor-auto-hide": { "title": "Ẩn con trỏ chuột cùng thanh điều khiển", "description": "Bật/tắt tự động ẩn con trỏ chuột cùng lúc với thanh điều khiển phát" },
+      "settings-toggle-cursor-idle-hide": { "title": "Ẩn con trỏ chuột khi không hoạt động", "description": "Bật/tắt tự động ẩn con trỏ chuột khi dừng di chuột trong khi thanh điều khiển vẫn hiển thị" },
+      "settings-toggle-auto-play-on-launch": { "title": "Tự động phát khi khởi chạy", "description": "Bật/tắt tự động phát tiếp phiên trước khi mở ứng dụng" },
+      "settings-toggle-transcode-fallback": { "title": "Chuyển mã âm thanh không hỗ trợ", "description": "Bật/tắt Electron phục hồi âm thanh nội bộ và Navidrome mà Chromium không giải mã được" },
+      "settings-toggle-playback-fade": { "title": "Mờ âm khi dừng và tiếp tục", "description": "Bật/tắt hiệu ứng mờ âm ngắn khi tạm dừng và tiếp tục phát" },
+      "settings-toggle-auto-skip-unplayable": { "title": "Tự động bỏ qua bài hát không thể phát", "description": "Bật/tắt đếm ngược bỏ qua khi bài hát bị giới hạn hoặc lỗi không rõ nguyên nhân" },
+      "settings-toggle-shuffle-round-no-repeat": { "title": "Trộn theo vòng", "description": "Bật hoặc tắt: khi trộn, các bài đã nghe trong vòng này xếp ở sau, và vòng đã nghe hết sẽ tự trộn lại khi lặp danh sách" },
+      "settings-toggle-bottom-subtitle-overlay": { "title": "Bật/tắt lớp phụ đề phía dưới", "description": "Hiện hoặc ẩn toàn bộ lớp phụ đề phía dưới" },
+      "settings-cycle-subtitle-content-mode": { "title": "Chuyển chế độ nội dung phụ đề", "description": "Chuyển đổi nội dung phụ đề giữa bản dịch, phiên âm La-tinh và cả hai" },
+      "settings-subtitles": { "title": "Phụ đề", "description": "Số dòng phụ đề dưới cùng và nội dung từng dòng, nền phụ đề, cùng phụ đề phụ" },
+      "settings-toggle-subtitle-background": { "title": "Bật/tắt nền phụ đề", "description": "Hiện hoặc ẩn nền tăng độ rõ chữ phía sau phụ đề" },
+      "settings-language-system": { "title": "Theo ngôn ngữ hệ thống", "description": "Sử dụng ngôn ngữ của trình duyệt hoặc hệ thống" },
+      "settings-language-zh-CN": { "title": "Chuyển sang tiếng Trung", "description": "Sử dụng tiếng Trung giản thể cho giao diện" },
+      "settings-language-zh-TW": { "title": "Chuyển ngôn ngữ sang Tiếng Trung Phồn thể", "description": "Sử dụng Tiếng Trung Phồn thể cho giao diện" },
+      "settings-language-en": { "title": "Chuyển sang tiếng Anh", "description": "Sử dụng tiếng Anh cho giao diện" },
+      "settings-language-in": { "title": "Chuyển sang tiếng Indonesia", "description": "Sử dụng tiếng Indonesia cho giao diện" },
+      "settings-language-vi": { "title": "Chuyển sang tiếng Việt", "description": "Sử dụng tiếng Việt cho giao diện" }
     }
   },
   "ui": {
@@ -2557,6 +1596,7 @@ export default {
     "visualizerTemporary": "Bàn làm việc tạm thời",
     "visualizerMode": "Chế độ",
     "visualizerStill": "Still",
+    "visualizerTune": "Tune",
     "visualizerClassic": "Classic",
     "visualizerCadenze": "Cadenza",
     "visualizerPartita": "Partita",
@@ -2639,7 +1679,14 @@ export default {
         "waiting": "Đang chờ phát",
         "separating": "Đang tách",
         "ready": "Đang dùng các track đã tách",
-        "failed": "Không tách được bài này; đang phát nguyên bản",
+        "failed": {
+          "notCached": "Không đọc được âm thanh bài này: chưa lưu đệm và không có URL để đọc. Đang phát bản gốc; tua để thử lại",
+          "unreadable": "Không đọc được URL hoặc tệp âm thanh của bài này. Đang phát bản gốc; tua để thử lại",
+          "preview": "Chỉ có đoạn nghe thử, không phải cả bài: không tách. Đang phát bản gốc",
+          "decode": "Không giải mã được âm thanh bài này. Đang phát bản gốc",
+          "gpu": "GPU gặp lỗi khi tách bài này. Đang phát bản gốc; tua để thử lại",
+          "player": "Mô-đun phát của bàn trộn gặp lỗi. Đang phát bản gốc"
+        },
         "notFollowing": "Nguồn đang phát không khớp với nguồn đã tách; đang phát nguyên bản",
         "tooLong": "Dài hơn 20 phút; không tách"
       },
@@ -2717,7 +1764,10 @@ export default {
     "controls": "Điều khiển",
     "visualizer": "Hoạt ảnh lời bài hát",
     "playlist": "Danh sách phát",
-    "account": "Tài khoản"
+    "account": "Tài khoản",
+    "localSongEditTitle": "Sửa thông tin bài hát (tên bài)",
+    "localSongEditArtists": "Sửa thông tin bài hát (nghệ sĩ)",
+    "localSongEditAlbum": "Sửa thông tin bài hát (album)"
   },
   "lyricExport": {
     "exported": "Đã xuất lời bài hát",
@@ -2876,6 +1926,8 @@ export default {
       "feedbackHint": "Hãy báo lỗi của mod cho tác giả, đừng gửi vào kho mã của Folia.",
       "noFeedback": "Mod này không ghi nơi báo lỗi.",
       "markExternal": "Liên kết ngoài",
+      "releaseNote": "Từ GitHub Release của tác giả ({{tag}}, {{size}}). Tệp này không được Folium xem xét hay ký; bạn sẽ được hỏi lại trước khi chạy, và lỗi hãy báo cho tác giả.",
+      "releaseManual": "Tải thủ công từ GitHub rồi kéo tệp zip vào danh sách mod",
       "markForced": "Tải cưỡng bức",
       "markExpired": "Hết phạm vi",
       "betaNote": "Mod thử nghiệm chỉ mới qua kiểm tra an toàn; tính năng có thể chưa đầy đủ hoặc không hoạt động.",
@@ -3081,10 +2133,13 @@ export default {
       "no-expired-range": "Không có mod hết phạm vi phiên bản nào để cho phép",
       "range-override-failed": "Không cho phép được: {{value}}",
       "uninstall-not-user-mod": "Chỉ gỡ được ở đây các mod trong thư mục mod của người dùng",
-      "uninstall-trash-failed": "Không chuyển được thư mục mod vào thùng rác. Mod đã dừng; bạn có thể xóa nó trong thư mục mod",
+      "uninstall-trash-failed": "Không xóa được thư mục mod khỏi thư mục mods. Mod vẫn còn được cài đặt; bạn có thể tự xóa thư mục của nó",
       "uninstall-failed": "Gỡ cài đặt thất bại: {{value}}",
       "market-mod-not-found": "Chợ mod không có mod này",
       "market-checksum-mismatch": "Gói tải về không khớp mã kiểm tra nên đã bị bỏ",
+      "market-release-unreachable": "Không tải được bản phát hành của tác giả qua GitHub hay các proxy công cộng ({{value}})",
+      "market-release-reserved": "Đây là id của nguồn tích hợp; không thể cài từ bản phát hành bên ngoài",
+      "market-release-replaces-signed": "Bản đã cài được Folium ký và không bị thay bằng bản phát hành bên ngoài; hãy gỡ nó trước để dùng bản của tác giả",
       "market-digest-mismatch": "Nội dung gói khác với thông tin trên chợ; đã từ chối",
       "market-id-mismatch": "Gói chứa mod khác với thông tin trên chợ; đã từ chối",
       "market-version-mismatch": "Phiên bản trong gói khác với thông tin trên chợ; đã từ chối",
@@ -3665,8 +2720,10 @@ export default {
     "listenCount_other": "Đã nghe {{count}} lần"
   },
   "lyricProvider": {
+    "netease": "NetEase Cloud Music",
     "amll": "AMLLDB",
-    "lrclib": "LRCLIB"
+    "qq": "QQ Music",
+    "kugou": "Kugou Music",
   },
   "globalLyricOffset": {
     "title": "Độ lệch thời gian toàn cục",
@@ -3797,10 +2854,11 @@ export default {
     "verdictSummaryAbsorbed": "{{lines}} dòng credit + {{absorbed}} dòng gộp, {{window}}s dạo đầu, cần {{required}}s để hiện hết"
   },
   "replayGain": {
-    "off": "Tắt ReplayGain",
-    "track": "ReplayGain: Bài hát",
-    "album": "ReplayGain: Album",
-    "auto": "ReplayGain: Cân bằng thông minh"
+    "off": "Tắt",
+    "track": "Bài hát",
+    "album": "Album",
+    "auto": "Cân bằng thông minh",
+    "subtitle": "ReplayGain",
   },
   "settings": {
     "lyricMatchPriority": "Ưu tiên khớp lời",
@@ -3870,6 +2928,7 @@ export default {
     "settingsPageHome": "Trang chủ & Danh sách phát",
     "settingsPagePlayback": "Điều khiển phát lại",
     "settingsPageLyrics": "Lời bài hát",
+    "settingsPageLocalLibrary": "Thư viện nội bộ",
     "settingsPageGeneral": "Cài đặt chung",
     "settingsPageInteraction": "Phím tắt & Thao tác nhanh",
     "settingsPageIntegration": "Kết nối & Tích hợp",
@@ -4123,6 +3182,90 @@ export default {
     "localLibraryWatchLastScan": "Lần quét tự động gần nhất",
     "localLibraryWatchNeverScanned": "Chưa từng quét tự động.",
     "localLibraryWatchRecheck": "Kiểm tra lại thư mục",
+    "localLibraryOnlineFill": "Bổ sung trực tuyến",
+    "localLibraryOnlineFillFoot": "Chỉ bổ sung những gì tệp còn thiếu: thẻ trong tệp và chỉnh sửa của bạn không bao giờ bị kết quả trực tuyến ghi đè. Khi tắt hết, bài hát nội bộ không bao giờ lên mạng để lấy lời hay siêu dữ liệu.",
+    "localLibraryAutoMatchLyrics": "Lời bài hát",
+    "localLibraryAutoMatchLyricsDesc": "Tìm trực tuyến khi bài đang phát không có lời riêng",
+    "localLibraryAutoMatchTitle": "Tên bài",
+    "localLibraryAutoMatchArtists": "Nghệ sĩ",
+    "localLibraryAutoMatchAlbum": "Album",
+    "localLibraryAutoMatchCover": "Ảnh bìa",
+    "localLibraryAutoMatchMetadataDesc": "Bổ sung ở nền sau khi nhập nếu thẻ không có và chỉ tên tệp cho biết",
+    "localLibraryAutoMatchAlbumDesc": "Bổ sung ở nền sau khi nhập nếu thẻ không có album",
+    "localLibraryAutoMatchCoverDesc": "Ảnh bìa trực tuyến cho bài không có ảnh bìa nhúng lẫn ảnh bìa thư mục",
+    "localLibraryAutoMatchOffNote": "Khi tắt, phần khớp tự động đã bổ sung cho mục này trở về giá trị trong tệp; chỉnh sửa của bạn được giữ.",
+    "localLibraryAllOff": "Tắt hết: bài hát nội bộ không bao giờ lên mạng để lấy lời hay siêu dữ liệu.",
+    "localLibraryFillRunning": "Đang bổ sung ở nền: {{running}} đang chạy, {{queued}} đang chờ",
+    "localLibraryFillDone": "Lần bổ sung gần nhất xong lúc {{time}}",
+    "localLibraryFillStopped": "Đã dừng lúc {{time}}",
+    "localLibraryFillUnreachable": "Không kết nối được nguồn: đã dừng lúc {{time}}",
+    "localLibraryFillCoversOnly": "Đã tìm xong, vẫn đang tải ảnh bìa",
+    "localLibraryFillPaused": "Nhiều lần tìm liên tiếp thất bại: tạm dừng đến {{time}}",
+    "localLibraryFillRate": "khoảng {{rate}} bài mỗi phút",
+    "localLibraryFillRateCalculating": "đang tính tốc độ",
+    "localLibraryFillCovers": "Ảnh bìa: {{running}} đang tải, {{waiting}} đang chờ",
+    "localLibraryFillCoversFailed": "{{count}} ảnh bìa tải thất bại",
+    "localLibraryFillNever": "Chưa bổ sung ở nền kể từ khi mở ứng dụng",
+    "localLibraryFillCancel": "Dừng",
+    "localLibraryFillMissing": "Khớp tất cả mục thiếu",
+    "localLibraryFillMissingDesc": "Xếp hàng mọi bài thiếu tên, nghệ sĩ, album hoặc ảnh bìa có công tắc đang bật, kể cả bài trước đó không tìm thấy; bài đã dừng tự động tìm lời sẽ được tìm lại khi phát",
+    "localLibraryFillMissingAction": "Bắt đầu",
+    "localLibraryFillMissingSwitchesOff": "Tên, nghệ sĩ, album và ảnh bìa đều tắt: không có gì để bổ sung",
+    "localLibraryFillMissingNoSource": "Hiện không có nguồn nào khớp được bài hát nội bộ",
+    "localLibraryFillQueued": "Đã xếp {{count}} bài vào hàng bổ sung",
+    "localLibraryFillNothingMissing": "Không có bài nào thiếu mục cần bổ sung",
+    "localLibraryFillMissingFailed": "Không thể xếp hàng các bài",
+    "localLibraryRestoreAll": "Khôi phục tất cả về siêu dữ liệu tệp",
+    "localLibraryRestoreAllDesc": "Trả lại tên, nghệ sĩ, album và ảnh bìa do khớp tự động đặt; chỉnh sửa của bạn được giữ",
+    "localLibraryRestoreAllAction": "Khôi phục",
+    "localLibraryRestoreAllRunning": "Đang khôi phục…",
+    "localLibraryRestoreAllConfirm": "Mọi tên bài, nghệ sĩ và album do khớp tự động đặt sẽ trở về thẻ trong tệp, ảnh bìa trực tuyến được tự động thay sẽ trở về ảnh bìa nội bộ. Chỉnh sửa của bạn không bị động đến; kết quả khớp trực tuyến do khớp tự động lưu cũng bị xóa, còn kết quả bạn tự chọn vẫn được giữ. Không bổ sung lại ngay: chỉ khi bạn bấm \"Khớp tất cả mục thiếu\" hoặc tệp thay đổi thì phần thiếu trong tệp mới được bổ sung lại. Không thể hoàn tác.",
+    "localLibraryRestoreAllDone": "Đã khôi phục {{count}} bài",
+    "localLibraryRestoreAllNothing": "Không có bài nào bị khớp tự động thay đổi",
+    "localLibraryRestoreAllFailed": "Khôi phục thất bại",
+    "localLibraryLyrics": "Lời bài hát",
+    "localLibraryIgnoreRules": "Quy tắc bỏ qua",
+    "localLibraryIgnoreSyntax": "Quy tắc viết giống .gitignore; xem",
+    "localLibraryIgnoreSyntaxLink": "hướng dẫn thư viện nội bộ",
+    "localLibraryIgnoreFiles": "Tệp .foliaignore",
+    "localLibraryIgnoreFilesDesc": "Các tệp quy tắc lần quét gần nhất đã đọc, theo thư mục đã nhập. Lưu một tệp sẽ quét lại thư mục đó.",
+    "localLibraryIgnoreLoading": "Đang đọc…",
+    "localLibraryIgnoreNoFolders": "Chưa nhập thư mục nội bộ nào",
+    "localLibraryIgnoreNoFiles": "Lần quét gần nhất không đọc .foliaignore nào",
+    "localLibraryIgnoreNotRecorded": "Chưa liệt kê: quét lại thư mục này để liệt kê các tệp quy tắc đã có",
+    "localLibraryIgnoreEdit": "Sửa",
+    "localLibraryIgnoreClose": "Đóng",
+    "localLibraryIgnoreSave": "Lưu và quét lại",
+    "localLibraryIgnoreSaving": "Đang lưu…",
+    "localLibraryIgnoreChecking": "Đang tính các bài sẽ bị đưa ra…",
+    "localLibraryIgnorePlaceholder": "Mỗi dòng một quy tắc, ví dụ Cache/ hoặc *.tmp.mp3",
+    "localLibraryIgnoreSaved": "Đã lưu {{path}} và quét lại",
+    "localLibraryIgnoreSavedNoRescan": "Đã lưu {{path}}, nhưng việc quét lại chưa xong",
+    "localLibraryIgnoreWriteDenied": "Không được phép ghi vào thư mục này; chưa lưu gì",
+    "localLibraryIgnoreReadDenied": "Không được phép đọc thư mục này",
+    "localLibraryIgnoreUnavailable": "Không truy cập được thư mục này; hãy quét lại nó trong thư viện trước",
+    "localLibraryIgnoreReadFailed": "Không đọc được tệp",
+    "localLibraryIgnoreWriteFailed": "Không ghi được tệp",
+    "localLibraryIgnoreRemovalTitle": "Bài hát sẽ rời khỏi thư viện",
+    "localLibraryIgnoreRemovalConfirm_one": "Lưu và quét lại với các quy tắc này sẽ đưa {{count}} bài ra khỏi thư viện; {{inPlaylists}} bài trong số đó nằm trong danh sách phát và sẽ bị xóa khỏi đó. Tệp trên ổ đĩa không bị động đến.",
+    "localLibraryIgnoreRemovalConfirm_other": "Lưu và quét lại với các quy tắc này sẽ đưa {{count}} bài ra khỏi thư viện; {{inPlaylists}} bài trong số đó nằm trong danh sách phát và sẽ bị xóa khỏi đó. Tệp trên ổ đĩa không bị động đến.",
+    "localLibraryIgnoreRemovalConfirmNoPlaylists_one": "Lưu và quét lại với các quy tắc này sẽ đưa {{count}} bài ra khỏi thư viện. Không bài nào nằm trong danh sách phát. Tệp trên ổ đĩa không bị động đến.",
+    "localLibraryIgnoreRemovalConfirmNoPlaylists_other": "Lưu và quét lại với các quy tắc này sẽ đưa {{count}} bài ra khỏi thư viện. Không bài nào nằm trong danh sách phát. Tệp trên ổ đĩa không bị động đến.",
+    "localLibraryIgnoreRemovalAction": "Vẫn lưu",
+    "localLibraryIgnoreDiscardTitle": "Bỏ thay đổi?",
+    "localLibraryIgnoreDiscardConfirm": "Tệp .foliaignore đang mở có thay đổi chưa lưu. Những thay đổi đó sẽ mất.",
+    "localLibraryIgnoreDiscardAction": "Bỏ",
+    "localLibraryIgnoreNew": "Tạo mới trong {{folder}}",
+    "localLibraryIgnoreNewPlaceholder": "Thư mục con như Album/CD1; để trống là thư mục gốc",
+    "localLibraryIgnoreNewCreate": "Tạo .foliaignore",
+    "localLibraryIgnoreNewMissingFolder": "Lần quét gần nhất không có thư mục {{folder}}",
+    "localLibraryIgnoredFolders": "Thư mục bị bỏ qua trong ứng dụng",
+    "localLibraryIgnoredFoldersDesc": "Thư mục con đã xóa khỏi thư viện: bị bỏ qua khi quét, tệp trên đĩa không bị động đến",
+    "localLibraryIgnoredFoldersNone": "Không có",
+    "localLibraryUnignore": "Bỏ bỏ qua và quét lại",
+    "localLibraryUnignoring": "Đang quét lại…",
+    "localLibraryUnignoreDone": "Đã bỏ bỏ qua {{folder}}",
+    "localLibraryUnignoreFailed": "Không thể bỏ bỏ qua thư mục",
     "r2Sync": "Máy chủ đồng bộ",
     "r2SyncEnableDesc": "Đồng bộ cài đặt giao diện và chủ đề AI qua Cloudflare D1 Worker riêng hoặc máy chủ tự lưu trữ.",
     "r2SyncDeployDocs": "Hướng dẫn triển khai",
@@ -4236,6 +3379,10 @@ export default {
     "crossSourceSkipRuntimeUnavailable": "không dùng được ở đây",
     "crossSourceSkipNeedsAccount": "cần đăng nhập",
     "crossSourceSkipMatchingOnly": "chỉ dùng để khớp",
+    "crossSourceSkipFallbackOff": "hiện không dùng được và nguồn dự phòng ẩn danh đang tắt",
+    "crossSourceSkipFallbackPaused": "hiện không dùng được và nguồn dự phòng ẩn danh đang tạm dừng",
+    "lyricSourceAnonymous": "Ẩn danh",
+    "lyricSourceAnonymousTip": "Nguồn này hiện do dự phòng ẩn danh cung cấp: không đăng nhập, lấy từ giao diện web của nền tảng, nên kết quả có thể khác khi tìm lúc đã đăng nhập.",
     "keepProviderWordTiming": "Giữ lời từng từ có sẵn của nền tảng",
     "keepProviderWordTimingDesc": "Khi bài trên Apple Music có sẵn lời từng từ, chỉ thay lời đó nếu nguồn chọn ở Ưu tiên khớp lời bài hát cũng có lời từng từ; không tìm ở nguồn khác. Tắt để chọn trong mọi nguồn theo thứ tự ưu tiên như các bài khác.",
     "localLyricsPriority": "Ưu tiên lời bài hát nội bộ",
@@ -4382,6 +3529,8 @@ export default {
     "latticeWallForm_radio": "Tường radio",
     "latticeRadioHideUpcoming": "Ẩn bài tiếp theo",
     "latticeRadioHideUpcomingDesc": "Trên tường radio, các bài chưa phát được úp lại cho đến lượt. FM cá nhân luôn như vậy.",
+    "latticeAutoFocusOnSongChange": "Tự động lấy nét khi đổi bài",
+    "latticeAutoFocusOnSongChangeDesc": "Khi đổi bài, đưa poster đang phát về giữa tường poster. Khi tắt, tường giữ nguyên vị trí bạn đang xem; tường radio không bị ảnh hưởng.",
     "latticePosterTint": "Màu phủ làm nổi poster",
     "latticePosterTintDesc": "Phủ màu poster không hoạt động để poster đang phát, được chọn hoặc rê chuột nổi bật hơn.",
     "latticePosterTintCustomColor": "Bắt buộc dùng màu tùy chỉnh",
@@ -4525,7 +3674,7 @@ export default {
     "followSystemTheme": "Theo chủ đề hệ thống",
     "followSystemThemeDesc": "Tự động chuyển đổi giao diện sáng/tối theo hệ thống. Chuyển đổi thủ công sẽ tắt tùy chọn này.",
     "lyricsRenderer": "Hiệu ứng lời bài hát",
-    "lyricsRendererDesc": "Chọn chế độ hiệu ứng lời bài hát dùng trên trang phát nhạc.",
+    "lyricsRendererDesc": "Chọn chế độ hiệu ứng lời; nền, phông chữ và phụ đề cũng chỉnh ở đây.",
     "modVisualizerSettingsDesc": "Cài đặt cho chế độ hiện tại. Áp dụng trực tiếp và tự động lưu.",
     "modVisualizerSettingsReset": "Đặt lại mặc định",
     "modVisualizerSettingsOn": "Bật",
@@ -4540,7 +3689,7 @@ export default {
     "modSecretSaveFailed": "Không thể lưu; vui lòng xem nhật ký nhà phát triển.",
     "foliumTuningDesc": "Được thêm bởi mod. Áp dụng trực tiếp và tự động lưu.",
     "foliumMissingSelection": "Lựa chọn đã lưu thuộc mod \"{{modId}}\" hiện không chạy. Hiển thị mặc định cho đến khi mod được bật lại.",
-    "lyricsAnimationAdjust": "Chỉnh hiệu ứng lời",
+    "lyricsAnimationAdjust": "Kiểu lời & nền",
     "lyricsStyleSettings": "Kiểu lời bài hát",
     "lyricStyles": "Kiểu dáng",
     "lyricStyleNoOptions": "Kiểu này không có tùy chọn cấu hình",
@@ -5238,6 +4387,29 @@ export default {
     "lyricAntialiasOff": "Tắt",
     "lyricRenderSection": "Kết xuất",
     "metaphorFontSizeAutoNotice": "Metaphor tự định cỡ chữ lời bài hát theo máy quay của từng cảnh; cài đặt cỡ chữ chung chỉ ảnh hưởng đến phụ đề phía dưới ở chế độ này.",
+    "tuneCharacter": "Nhân vật và trang trí",
+    "tuneName_original": "Gốc",
+    "tuneName_chatgpt": "ChatGPT",
+    "tuneName_claude": "Claude",
+    "tuneName_deepseek": "DeepSeek",
+    "tuneName_gemini": "Gemini",
+    "tuneName_folia": "Folia",
+    "tuneName_kimi": "Kimi",
+    "tuneName_glm": "GLM",
+    "tuneFontCredit": "Lời bài hát dạng điểm ảnh dùng một tập con dựa trên phông Fusion Pixel Font (gộp từ Ark Pixel, Galmuri và BoutiqueBitmap9x9) theo giấy phép SIL Open Font License 1.1.",
+    "tuneFontCreditLink": "Trang phông chữ",
+    "tuneScene": "Cảnh",
+    "tuneSceneNext": "Đổi cảnh",
+    "tuneSceneHint": "Tự động chọn cảnh theo từng bài; chọn một cảnh để giữ nó cho mọi bài.",
+    "tuneKeywordColors": "Tô màu từ khóa",
+    "tuneKeywordColorsHint": "Mỗi từ khóa của giao diện dùng màu riêng trên băng lời bài hát; khi tắt, chúng có màu mực như các từ khác.",
+    "tuneScene_auto": "Tự động",
+    "tuneScene_flight": "Bay",
+    "tuneScene_hills": "Đồi",
+    "tuneScene_room": "Trong phòng",
+    "tuneScene_snow": "Tuyết",
+    "beatEffect_tuneActorBeat": "Nhảy theo nhịp",
+    "beatEffect_tuneActorBeatDesc": "Theo nhịp do beat_this nhận ra: nhân vật gật đầu hoặc dậm chân mỗi nhịp, nhảy lên ở phách mạnh của đoạn sôi động và gảy đàn đúng nhịp. Khi tắt, nhịp được đoán từ tiếng bass.",
     "metaphorCameraSection": "Máy quay",
     "metaphorCutPace": "Nhịp cắt cảnh",
     "metaphorCutPaceHint": "Một câu hát được cắt thành bao nhiêu cảnh: càng cao càng cắt nhiều. Điểm cắt rơi đúng lúc một từ bắt đầu được hát.",
@@ -5363,6 +4535,9 @@ export default {
     "nomandBackgroundEffectPaperTexture": "Vân giấy",
     "nomandBackgroundEffectHalftoneDots": "Chấm Halftone",
     "nomandBackgroundEffectLensDistortion": "Biến dạng ống kính",
+    "nomandBackgroundEffectAscii": "ASCII",
+    "nomandBackgroundAsciiScale": "Kích thước ký tự",
+    "nomandBackgroundAsciiMotion": "Độ đung đưa",
     "nomandBackgroundDitheringType": "Kiểu Dither",
     "nomandBackgroundSize": "Cỡ lưới",
     "nomandBackgroundColorSteps": "Bậc màu",
@@ -5454,6 +4629,48 @@ export default {
     "monetGroupLayoutPosition": "Bố cục & Vị trí",
     "monetGroupFiltersPostProcessing": "Bộ lọc & Hậu kỳ",
     "monetGroupColorTintWash": "Phủ màu & Hòa trộn",
+    "allSettingsGroupMods": "Mod",
+    "allSettingsGroupGraphics": "Hiệu năng",
+    "allSettingsGroupDesktop": "Máy tính",
+    "allSettingsGroupStorage": "Lưu trữ",
+    "allSettingsGroupIntegration": "Tích hợp",
+    "allSettingsGroupGeneral": "Chung",
+    "allSettingsGroupInteraction": "Phím tắt",
+    "allSettingsGroupPlayback": "Phát nhạc",
+    "allSettingsGroupLyrics": "Lời bài hát",
+    "allSettingsGroupHome": "Trang chủ & Danh sách phát",
+    "allSettingsGroupPlayer": "Trình phát",
+    "allSettingsGroupAppearance": "Giao diện",
+    "allSettingsImportReloadHint": "Trang sẽ tải lại một lần sau khi ghi, để mọi cài đặt có hiệu lực.",
+    "allSettingsImportMods": "Tệp liệt kê {{n}} mod. Nhập cài đặt không cài đặt gì cả.",
+    "allSettingsImportSkipped": "{{n}} mục bị bỏ qua: bản dựng này không nhận ra chúng",
+    "allSettingsImportShowKeys": "Hiện các cài đặt trong nhóm này",
+    "allSettingsImportGroupCount": "{{n}} cài đặt",
+    "allSettingsImportPickNone": "Bỏ chọn tất cả",
+    "allSettingsImportPickAll": "Chọn tất cả",
+    "allSettingsImportSummary": "{{groups}} nhóm - {{n}} cài đặt sẽ thay đổi",
+    "allSettingsImportNothing": "Các cài đặt trong tệp này giống với những gì đang lưu ở đây.",
+    "allSettingsImportApply": "Áp dụng {{n}} cài đặt",
+    "allSettingsImportConfirmDesc": "Chỉ những nhóm bạn chọn mới được ghi. Thông tin đăng nhập, mô hình và điểm cuối không bao giờ có trong tệp này, nhưng các địa chỉ như máy chủ trình phát và liên kết lớp video thì có.",
+    "allSettingsImportConfirmTitle": "Áp dụng các cài đặt này?",
+    "allSettingsImportNothingPicked": "Không chọn gì, không có gì thay đổi",
+    "allSettingsImportApplied": "Đã ghi {{n}} cài đặt, đang tải lại...",
+    "allSettingsImportFailed": "Nhập thất bại",
+    "allSettingsImportUnreadable": "Đây không phải tệp cài đặt Folia",
+    "allSettingsDesktopStays": "Công tắc khay, hình nền, cửa sổ và mod ở lại máy đã đặt chúng: tiến trình chính giữ chúng và ghi lại khi khởi động.",
+    "allSettingsExportFailed": "Không lưu được tệp cài đặt",
+    "allSettingsExported": "Đã lưu tệp cài đặt",
+    "allSettingsFileTooLarge": "Tệp này lớn hơn 4 MB, quá lớn để là tệp cài đặt",
+    "allSettingsChooseFile": "Chọn tệp",
+    "allSettingsPreview": "Xem trước thay đổi",
+    "allSettingsImportPlaceholder": "Dán JSON của tệp cài đặt vào đây...",
+    "allSettingsCopyJson": "Sao chép JSON",
+    "allSettingsDownload": "Tải tệp",
+    "allSettingsImportTitle": "Nhập tất cả cài đặt",
+    "allSettingsImportReset": "đặt lại mặc định",
+    "allSettingsGroupVisualConfig": "Giao diện & chủ đề (mã cấu hình)",
+    "allSettingsExportTitle": "Xuất tất cả cài đặt",
+    "allSettingsTitle": "Tất cả cài đặt",
     "importExportTitle": "Sao lưu & Nhập",
     "importPlaceholder": "Dán mã cấu hình, JSON hoặc liên kết OBS vào đây...",
     "importBtn": "Nhập cấu hình",
@@ -5829,6 +5046,60 @@ export default {
       "qqPrivatePlaylists": {
         "title": "Danh sách phát QQ Music riêng tư",
         "description": "Sau khi đăng nhập, danh sách phát riêng tư của bạn nay có thể tải bài hát với phân trang thực tế. Máy chủ tự lưu trữ cần chạy qq-music-api 3.1.2 trở lên; phiên bản cũ hơn sẽ tự động quay về cơ chế dự phòng, và danh sách phát không đọc được sẽ báo rõ là danh sách không công khai thay vì hiển thị trống."
+      }
+    },
+    "v0_8_4": {
+      "intro": "Chào mừng bạn đến với 0.8.4, Fresco Update SP1. Bản này sửa lỗi ứng dụng tự thoát khoảng mười giây sau khi mở trên một số mạng (khi không kết nối được GitHub và việc kiểm tra cập nhật chuyển sang các máy chủ gương). Nếu bạn bỏ qua 0.8.3, đây là nội dung của bản cập nhật lớn: NetEase giờ do một mod nguồn cộng đồng cung cấp, và lời bài hát vẫn lấy được ẩn danh từ những nền tảng bạn chưa cài; thư viện nội bộ theo thẻ trong tệp và chỉ bổ sung phần còn thiếu từ mạng; có kiểu lời bài hát mới là Tune; và dải thông tin trang chủ Bravais mở thành hai cột khi cửa sổ đủ rộng.",
+      "communitySources": {
+        "title": "NetEase thành mod cộng đồng",
+        "description": "NetEase không còn tích hợp sẵn: giờ do một mod nguồn cộng đồng cung cấp, cài bằng một lần bấm trong kho mod, và kho mod giờ cũng cài và cập nhật được mod nguồn phát hành trên GitHub. Bản cài mới bật sẵn mod cộng đồng. Nguồn Qishui tích hợp đã bị gỡ; người dùng cũ có thể giữ bản lưu trữ có chữ ký chính thức."
+      },
+      "lyricFallback": {
+        "title": "Dự phòng lời bài hát ẩn danh",
+        "description": "Khi một nền tảng chưa được cài hoặc chưa sẵn sàng, Folia lấy ẩn danh lời bài hát, thông tin bài và đoạn điệp khúc từ API web của QQ Music, KuGou và NetEase, có gắn nhãn “Ẩn danh”. Bật tắt trong Cài đặt → Nguồn. Việc khớp giờ cũng nhận ra tên khác của nghệ sĩ và tên dịch trong ngoặc."
+      },
+      "localLibrary": {
+        "title": "Thư viện nội bộ",
+        "description": "Bài hát nội bộ theo thẻ trong tệp, dữ liệu trực tuyến chỉ bổ sung phần còn thiếu. Trang mới Cài đặt → Thư viện nội bộ có công tắc bổ sung trực tuyến, quy tắc bỏ qua và theo dõi thư mục. Sửa thông tin bài ngay trên trang phát và khôi phục từ tệp bằng một lần bấm; thẻ Nội bộ được nhóm lại và khớp được lời bài hát lẫn siêu dữ liệu."
+      },
+      "tune": {
+        "title": "Kiểu lời bài hát: Tune",
+        "description": "Lời bài hát dạng pixel trôi trong một khung cảnh vẽ bằng ký tự, có một nhân vật nhỏ nghe cùng bạn: cử động theo nhạc và lời, làm vài động tác kiểu thú cưng màn hình khi rảnh, và lấy ra đạo cụ khi hát đến từ khóa. Đổi khung cảnh bằng một lần bấm ở thẻ Điều khiển; từ khóa trong lời mang màu của chủ đề."
+      },
+      "bravaisHome": {
+        "title": "Trang chủ Bravais",
+        "description": "Khi cửa sổ đủ rộng, dải thông tin giữa trang chủ mở rộng thành hai cột, gáy sách và trang mục lục, và công cụ của trang có thêm công tắc tường hữu hạn. Danh sách phát Folia có chế độ gỡ bài: nhấn X trong danh sách hoặc trên tường để bỏ bài ra."
+      },
+      "moreDetails": {
+        "title": "Thêm cải tiến khác",
+        "description": "Sửa lỗi ứng dụng tự thoát ngay sau khi mở trên một số mạng: khi máy chủ trả về mã trạng thái bất thường cho việc kiểm tra cập nhật, chợ mod hoặc nguồn nhạc, giờ chỉ yêu cầu đó thất bại chứ không làm ứng dụng thoát. Thông báo giờ hiện ở bên phải, thông báo giống nhau thay thế cái trước thay vì chồng lên. Xuất và nhập toàn bộ cài đặt. Nền dạo chơi có hiệu ứng vẽ bằng ký tự mới. Xuất video từ nguồn tần số lấy mẫu cao trên Windows không còn lỗi."
+      }
+    },
+    "v0_8_3": {
+      "intro": "Chào mừng bạn đến với 0.8.3, Fresco Update—một bản cập nhật lớn. NetEase giờ do một mod nguồn cộng đồng cung cấp, và lời bài hát vẫn lấy được ẩn danh từ những nền tảng bạn chưa cài; thư viện nội bộ theo thẻ trong tệp và chỉ bổ sung phần còn thiếu từ mạng; có kiểu lời bài hát mới là Tune; và dải thông tin trang chủ Bravais mở thành hai cột khi cửa sổ đủ rộng.",
+      "communitySources": {
+        "title": "NetEase thành mod cộng đồng",
+        "description": "NetEase không còn tích hợp sẵn: giờ do một mod nguồn cộng đồng cung cấp, cài bằng một lần bấm trong kho mod, và kho mod giờ cũng cài và cập nhật được mod nguồn phát hành trên GitHub. Bản cài mới bật sẵn mod cộng đồng. Nguồn Qishui tích hợp đã bị gỡ; người dùng cũ có thể giữ bản lưu trữ có chữ ký chính thức."
+      },
+      "lyricFallback": {
+        "title": "Dự phòng lời bài hát ẩn danh",
+        "description": "Khi một nền tảng chưa được cài hoặc chưa sẵn sàng, Folia lấy ẩn danh lời bài hát, thông tin bài và đoạn điệp khúc từ API web của QQ Music, KuGou và NetEase, có gắn nhãn “Ẩn danh”. Bật tắt trong Cài đặt → Nguồn. Việc khớp giờ cũng nhận ra tên khác của nghệ sĩ và tên dịch trong ngoặc."
+      },
+      "localLibrary": {
+        "title": "Thư viện nội bộ",
+        "description": "Bài hát nội bộ theo thẻ trong tệp, dữ liệu trực tuyến chỉ bổ sung phần còn thiếu. Trang mới Cài đặt → Thư viện nội bộ có công tắc bổ sung trực tuyến, quy tắc bỏ qua và theo dõi thư mục. Sửa thông tin bài ngay trên trang phát và khôi phục từ tệp bằng một lần bấm; thẻ Nội bộ được nhóm lại và khớp được lời bài hát lẫn siêu dữ liệu."
+      },
+      "tune": {
+        "title": "Kiểu lời bài hát: Tune",
+        "description": "Lời bài hát dạng pixel trôi trong một khung cảnh vẽ bằng ký tự, có một nhân vật nhỏ nghe cùng bạn: cử động theo nhạc và lời, làm vài động tác kiểu thú cưng màn hình khi rảnh, và lấy ra đạo cụ khi hát đến từ khóa. Đổi khung cảnh bằng một lần bấm ở thẻ Điều khiển; từ khóa trong lời mang màu của chủ đề."
+      },
+      "bravaisHome": {
+        "title": "Trang chủ Bravais",
+        "description": "Khi cửa sổ đủ rộng, dải thông tin giữa trang chủ mở rộng thành hai cột, gáy sách và trang mục lục, và công cụ của trang có thêm công tắc tường hữu hạn. Danh sách phát Folia có chế độ gỡ bài: nhấn X trong danh sách hoặc trên tường để bỏ bài ra."
+      },
+      "moreDetails": {
+        "title": "Thêm cải tiến khác",
+        "description": "Thông báo giờ hiện ở bên phải, thông báo giống nhau thay thế cái trước thay vì chồng lên. Xuất và nhập toàn bộ cài đặt. Nền dạo chơi có hiệu ứng vẽ bằng ký tự mới. Xuất video từ nguồn tần số lấy mẫu cao trên Windows không còn lỗi."
       }
     },
     "v0_8_2": {
@@ -6477,7 +5748,37 @@ export default {
     "size": "Kích thước",
     "path": "Đường dẫn",
     "lyrics": "Lời bài hát",
-    "matchOnline": "Khớp trực tuyến",
+    "matchLyricsAction": "Khớp lời bài hát",
+    "matchMetadataAction": "Khớp siêu dữ liệu",
+    "titleLabel": "Tiêu đề",
+    "fieldSourcesLabel": "Nguồn của tiêu đề, nghệ sĩ, album và ảnh bìa",
+    "infoGroupLabel": "Thông tin",
+    "fieldSourcesHeading": "Nguồn",
+    "fieldSourceTagsHint": "Thẻ tệp: đọc từ thẻ ghi trong tệp âm thanh",
+    "fieldSourceFileHint": "Tệp: ảnh nhúng trong tệp âm thanh, hoặc ảnh bìa trong cùng thư mục",
+    "fieldSourceFilenameHint": "Tên tệp: tệp không có thẻ này; đọc từ tên tệp",
+    "fieldSourceOnlineHint": "Điền trực tuyến: do tự động khớp điền từ kết quả trực tuyến; “Khôi phục siêu dữ liệu tệp” sẽ gỡ nó",
+    "fieldSourceManualHint": "Thủ công: chọn trong cửa sổ khớp hoặc tự sửa; tự động khớp và khôi phục đều không thay đổi",
+    "fieldSourceEmptyHint": "Không có: tệp không có và chưa được điền",
+    "fieldSourceTags": "Thẻ tệp",
+    "fieldSourceFile": "Tệp",
+    "fieldSourceFilename": "Tên tệp",
+    "fieldSourceOnline": "Điền trực tuyến",
+    "fieldSourceManual": "Thủ công",
+    "fieldSourceEmpty": "Không có",
+    "lyricOriginFile": "Tệp lời",
+    "lyricOriginUpload": "Bạn tự nhập",
+    "lyricOriginEmbedded": "Nhúng trong tệp",
+    "lyricOriginOnline": "Tự động khớp",
+    "lyricOriginManual": "Bạn tự khớp",
+    "lyricOriginMod": "Từ mod",
+    "lyricOriginSearchStopped": "Không tìm thấy · đã dừng tự động tìm",
+    "lyricOriginSearchStoppedHint": "Hai lần liên tiếp không tìm thấy lời cho bài này, nên sẽ không tự tìm trực tuyến khi phát nữa. Tìm hoặc chọn lời trong “Khớp lời bài hát”, hoặc chạy “Tự động khớp lời bài hát tốt nhất”, để tiếp tục; đổi tên bài, nghệ sĩ, tệp hoặc thêm nguồn mới cũng sẽ tiếp tục, bật “Tự chọn lời bài hát tốt nhất” cũng vậy.",
+    "restoreToFileMetadata": "Khôi phục siêu dữ liệu tệp",
+    "restoreToFileMetadataHint": "Đưa tiêu đề, nghệ sĩ, album và ảnh bìa về giá trị trong tệp nếu đã bị tự khớp thay đổi; chỉnh sửa thủ công được giữ nguyên",
+    "restoreToFileMetadataNothing": "Tự khớp chưa thay đổi gì của bài hát này",
+    "restoreToFileMetadataDone": "Đã khôi phục về siêu dữ liệu tệp",
+    "restoreToFileMetadataFailed": "Không thể khôi phục siêu dữ liệu tệp",
     "original": "Gốc",
     "translation": "Bản dịch",
     "statusLocal": "Nội bộ",
@@ -6488,7 +5789,7 @@ export default {
     "statusPureMusic": "Không lời",
     "lyricFileIssueShiftedTitle": "Bản dịch trong tệp lời bị lệch một dòng",
     "lyricFileIssueShiftedBody": "Tệp LRC này gán mốc thời gian của từng bản dịch vào dòng kế tiếp, khiến dòng hiện tại hiển thị bản dịch trước đó và câu gốc bị đẩy xuống dòng phụ. Lỗi do cách dàn trang của chính tệp này.",
-    "lyricFileIssueShiftedFix": "Để khắc phục, hãy dùng Khớp trực tuyến để đổi lời khác, hoặc chỉnh sửa mốc thời gian bản dịch trùng với câu gốc rồi quét lại thư mục.",
+    "lyricFileIssueShiftedFix": "Để khắc phục, hãy dùng Khớp lời bài hát để đổi lời khác, hoặc chỉnh sửa mốc thời gian bản dịch trùng với câu gốc rồi quét lại thư mục.",
     "importedLyricsFile": "Tệp đã nhập",
     "selectTranslationLrc": "Chọn LRC bản dịch",
     "replayGainOff": "Tắt",
@@ -6847,7 +6148,6 @@ export default {
     "favoritesDesc": "Bài hát gắn sao",
     "addToQueue": "Thêm vào hàng đợi",
     "createPlaylist": "Tạo danh sách phát",
-    "fetchingLyrics": "Đang khớp lời bài hát...",
     "lyricsFromNetease": "Lời bài hát từ NetEase",
     "saveSettings": "Lưu cài đặt",
     "clearSettings": "Xóa cài đặt",
@@ -7233,7 +6533,9 @@ export default {
     "matchingNote_other": "{{names}} vẫn chạy nền dù không đánh dấu, chỉ để tìm lời bài hát và thông tin cho bài hát cục bộ.",
     "settingsHint": "Có thể đổi sau tại Tùy chọn → Nguồn.",
     "navidromeNote": "Navidrome là máy chủ nhạc do bạn tự dựng. Nó không có trong danh sách này; hãy kết nối trong Cài đặt.",
-    "navidromeButton": "Kết nối trong Cài đặt"
+    "navidromeButton": "Kết nối trong Cài đặt",
+    "externalTag": "Mod bên thứ ba",
+    "moreSources": "Xem thêm mod nguồn nhạc"
   },
   "localFolderAccess": {
     "title": "Chọn lại thư mục cục bộ",
@@ -7253,6 +6555,69 @@ export default {
     "done": "Xong",
     "mismatch": "Không tìm thấy bài hát của \"{{folder}}\" trong thư mục đã chọn. Hãy chọn thư mục gốc.",
     "clickAgain": "Bấm thêm một lần để chọn thư mục của \"{{folder}}\"."
+  },
+  "externalSources": {
+    "sourceNames": { "netease": "NetEase Cloud Music" },
+    "title": "Folia không còn tích hợp {{name}}",
+    "description": "Từ phiên bản này Folia không còn đi kèm {{name}}. Tiếp theo:",
+    "onboardingDescription": "{{name}} được chọn ở trang khởi đầu chưa được cài. Tiếp theo:",
+    "removeTitle": "Gỡ {{name}}",
+    "removeBody": "Không dùng {{name}} nữa và xóa phiên đăng nhập cùng dữ liệu nó để lại trên máy này. Các bài của nó trong danh sách phát, hàng đợi và sổ ghi nhanh vẫn được giữ.",
+    "removeAction": "Xóa và gỡ",
+    "removing": "Đang xóa…",
+    "removeFailed": "Chưa xóa được: {{reason}}",
+    "removedToast": "Đã xóa phiên đăng nhập và dữ liệu {{name}} để lại trên máy này",
+    "removedPartlyToast": "Dữ liệu của {{name}} mới chỉ xóa được một phần; phần còn lại được ghi trong nhật ký chạy.",
+    "installTitle": "Tải mod được đề xuất",
+    "thirdPartyTag": "Mod bên thứ ba",
+    "installAction": "Tải và bật",
+    "installing": "Đang cài…",
+    "installFailed": "Chưa cài được: {{reason}}",
+    "notListed": "Danh mục của chợ mod chưa có mod này. Hãy thử lại sau, hoặc mở chợ mod để xem các mod nguồn nhạc khác.",
+    "marketTitle": "Tìm thêm trong chợ mod",
+    "marketBody": "Xem các mod nguồn nhạc khác.",
+    "marketAction": "Mở chợ mod",
+    "close": "Đã hiểu",
+    "laterHint": "Sau này cũng có thể cài trong Cài đặt → Nguồn.",
+    "askAgainHint": "Nếu đóng bây giờ, bạn sẽ được nhắc lại ở lần mở sau.",
+    "closeWhileInstallingHint": "Có thể đóng cửa sổ này: việc cài đặt vẫn tiếp tục ở chế độ nền, và bạn sẽ được báo kết quả.",
+    "downloading": "Đang tải mod được đề xuất cho {{name}}…",
+    "installedToast": "Mod được đề xuất cho {{name}} đã được cài và bật",
+    "installFailedToast": "Không cài được mod được đề xuất cho {{name}}: {{reason}}"
+  },
+  "qishuiRetired": {
+    "title": "Qishui Music tích hợp đã bị gỡ bỏ",
+    "description": "Thư viện bên thứ ba mà nguồn Qishui Music dựa vào đã bị tác giả xóa và chúng tôi không thể duy trì nguồn này nữa, nên phiên bản này gỡ bỏ nguồn Qishui Music tích hợp. Các bài Qishui trong danh sách phát, hàng đợi và sổ ghi nhanh vẫn được giữ lại. Tiếp theo:",
+    "keepTitle": "Giữ Qishui cũ (không còn được duy trì)",
+    "keepBody": "Cài bản lưu trữ Qishui có chữ ký chính thức từ kho mod; bản này dùng tiếp thông tin đăng nhập Qishui đã lưu trên máy. Bản lưu trữ đã sửa lỗi gần đây khiến không bài nào phát được. Đây là lần cập nhật cuối cùng: nếu Qishui lại thay đổi dịch vụ và bản này hỏng, sẽ không được sửa nữa.",
+    "keepAction": "Cài và bật",
+    "keepInstalling": "Đang cài từ kho mod…",
+    "keepFailed": "Chưa cài được bản lưu trữ: {{reason}}. Thông tin đăng nhập Qishui trên máy này được giữ lại; lần khởi động Folia sau bạn sẽ được hỏi lại.",
+    "smtcTitle": "Cài mod SMTC Bridge",
+    "smtcBody": "Mod cộng đồng, chỉ dành cho Windows. Tiếp tục phát trong ứng dụng Qishui Music chính thức; Folia đọc bài đang phát từ phiên phương tiện của hệ thống và hiển thị lời bài hát trong Chế độ Sân khấu.",
+    "smtcAction": "Xem trong kho mod",
+    "awesomeTitle": "Tìm mod nguồn trong Awesome-Folia",
+    "awesomeBody": "Mục Awesome-Folia trong kho mod liệt kê các mod nguồn do tác giả bên thứ ba duy trì. Hãy tự khám phá.",
+    "awesomeAction": "Mở Awesome-Folia",
+    "signedOutHint": "Nếu không giữ bản cũ, thông tin đăng nhập Qishui trên máy này sẽ bị xóa.",
+    "close": "Đã hiểu"
+  },
+  "localLibrarySettings": {
+    "folderReadDenied": "Không có quyền đọc \"{{folder}}\"",
+    "folderMatch": {
+      "filled": "Đã bổ sung",
+      "nothingToFill": "Không cần bổ sung: tệp đã đủ",
+      "nothingNew": "Đã tìm thấy nhưng không có gì để bổ sung",
+      "notFound": "Không tìm thấy",
+      "failed": "Thất bại",
+      "coverFailed": "tải ảnh bìa thất bại",
+      "skipped": "Đã bỏ qua, lần này không bổ sung gì",
+      "passedOver": "Đã bỏ qua: nhạc không lời, đã khớp thủ công hoặc đặt không tự động khớp",
+      "notReady": "Chưa đọc xong thẻ của tệp; hãy thử lại sau",
+      "switchesOff": "Các công tắc bổ sung trực tuyến cho tên, nghệ sĩ, album và ảnh bìa đều tắt nên không khớp gì.",
+      "noSource": "Hiện không có nguồn nào khớp được bài hát nội bộ nên không khớp gì.",
+      "openSettings": "Mở cài đặt thư viện nội bộ"
+    }
   },
   "librarySuiteOnboarding": {
     "title": "Giao diện thư viện mong muốn?",
@@ -7429,7 +6794,7 @@ export default {
       "seen": "Đã xem"
     },
     "summaries": {
-      "bravais_seam": "Thanh thông tin Bravais: ba nấc độ rộng, thẻ trang chủ & công cụ, lọc và tìm kiếm.",
+      "bravais_seam": "Thanh thông tin Bravais: ba nấc độ rộng, gáy sách & trang mục lục ở trang chủ, lọc và tìm kiếm.",
       "queue_shuffle": "Folia không có chế độ xáo trộn mà xáo trộn hàng đợi. Bốn cách để thao tác.",
       "audio_equalizer": "Mười dải tần và chuỗi hiệu ứng — kéo thanh trượt sẽ ghi đè ô tùy chỉnh.",
       "vis_playground": "Ba vùng nhấp chuột ẩn trên màn hình xem trước.",
@@ -7566,12 +6931,16 @@ export default {
         "linkedTile": "Cùng bài hát trên không gian album",
         "homePage": "Trang chủ",
         "homeSeam": "Thanh trang chủ",
+        "homeSpine": "Gáy sách",
+        "homeContents": "Trang mục lục",
         "tabs": "Tab chính",
         "tabLocal": "Nội bộ",
         "sections": "Phân mục",
         "shortcuts": "Lối tắt",
+        "pageTools": "Công cụ trang",
         "account": "Mục tài khoản",
-        "tools": "Lưới công cụ",
+        "obi": "Dải đăng nhập",
+        "tools": "Công cụ ứng dụng",
         "searchTool": "Tìm trên nền tảng trực tuyến",
         "homeMore": "⋯",
         "menuPopup": "Menu ⋯",
@@ -7887,7 +7256,7 @@ export default {
       },
       "lyricsAnimation": {
         "panel": "Cài đặt · Hiệu ứng lời bài hát",
-        "entry": "Kiểu hiệu ứng lời bài hát"
+        "entry": "Kiểu lời & nền",
       },
       "themeSettings": {
         "panel": "Cài đặt · Chủ đề cài sẵn",
@@ -8083,8 +7452,8 @@ export default {
     "scenes": {
       "bravaisSeamLevels": "Ba kích cỡ: đầy đủ, cột hẹp, thu gọn",
       "bravaisSeamCollection": "Thanh thông tin trên trang bộ sưu tập và nghệ sĩ",
-      "bravaisSeamHomeNavigation": "Trang chủ: tab, phân mục và lối tắt",
-      "bravaisSeamHomeDock": "Lối vào tài khoản và lưới công cụ",
+      "bravaisSeamHomeNavigation": "Trang chủ: gáy sách và trang mục lục",
+      "bravaisSeamHomeDock": "Lối vào tài khoản và công cụ ứng dụng",
       "bravaisSeamFilter": "Lọc trang này không phải là tìm kiếm",
       "bravaisSeamTools": "Công cụ giao diện ở góc",
       "queueShuffleNoMode": "Không có chế độ xáo trộn, chỉ xáo trộn hàng đợi",
@@ -8249,14 +7618,17 @@ export default {
         "collectionAbout": "Dưới tiêu đề lớn là mô tả của cấp này: giới thiệu danh sách hoặc ghi chú album. Trên trang nghệ sĩ có ảnh, tên và tiểu sử, trình bày như tập giới thiệu. Đoạn văn dài sẽ bị cắt bớt; nhấp để mở rộng.",
         "collectionActions": "Phát tất cả, thêm vào hàng đợi, và biểu tượng sao ở cuối hàng để yêu thích (chỉ với bộ sưu tập hỗ trợ yêu thích). Trên trang nghệ sĩ, hai mục này tác động lên bài hát nổi bật.",
         "collectionList": "“Danh sách” mở rộng thanh thành danh sách bài hát, và thanh điều hướng thêm cấp “Danh sách”. Rê chuột vào một hàng để làm sáng mọi bản sao của bài hát đó trên không gian album; nhấp để chuyển tới, nhấp đúp để phát. Quay lại sẽ đóng danh sách trước.",
-        "homeTabs": "Tại trang chủ, thanh thông tin là một dải hẹp: “Thư viện” cùng nút thu gọn ở trên cùng, bên dưới là các thẻ cấp một viết dọc: Folia, nguồn trực tuyến hiện tại, Nội bộ, Navidrome. Thẻ trực tuyến mang tên của nguồn hiện tại; đổi nguồn ở phần tài khoản.",
+        "homeBook": "Khi cửa sổ đủ rộng (từ 1100px trở lên), thanh thông tin trang chủ mở ra như một cuốn sách: gáy sách bên trái chứa các thẻ, tài khoản và công cụ ứng dụng; trang mục lục bên phải chứa phân mục, lối tắt và công cụ của trang này. Ở cửa sổ hẹp hơn, nó trở về dải hẹp 120px với hầu hết các mục như cũ, phần lớn chỉ còn biểu tượng.",
+        "homeTabs": "Trên cùng của gáy sách là “Thư viện” và nút thu gọn, bên dưới là các thẻ cấp một viết dọc với tên đầy đủ: Folia, nguồn trực tuyến hiện tại, Nội bộ, Navidrome; thẻ đang chọn là một khối nền đặc. Thẻ trực tuyến mang tên của nguồn hiện tại; đổi nguồn ở phần tài khoản.",
         "homeFlip": "Chuyển thẻ sẽ lật toàn bộ thanh thông tin và đổi toàn bộ không gian sang thẻ đó. Trên bàn phím, dùng F6 / Shift + F6 để chuyển qua lại giữa các thẻ.",
-        "homeSections": "Mỗi nhóm có thêm một cột thẻ cấp hai bên dưới: danh sách phát, radio, khám phá và album của nguồn trực tuyến; thư mục, album, nghệ sĩ, danh sách phát… của Nội bộ và Navidrome. Chỉ mục được chọn mới hiện tên; các mục còn lại là biểu tượng, rê chuột để xem tên đầy đủ.",
-        "homeShortcuts": "Các chữ dọc nhỏ bên dưới là lối tắt: Bài hát yêu thích, FM cá nhân, Tất cả bài hát… Nhấp vào tương tự như nhấp thẻ trong không gian album; FM cá nhân sẽ phát ngay lập tức. Khi hết chỗ, chúng được chuyển vào “⋯”.",
-        "dockAccount": "Ngay phía trên lưới công cụ là lối vào tài khoản: ảnh đại diện và tên khi đã đăng nhập, hoặc “Kết nối dịch vụ phát nhạc” khi chưa đăng nhập.",
-        "dockTools": "Bốn ô dưới cùng: tìm kiếm nền tảng trực tuyến, cài đặt, hàng đợi poster (vào Lattice) và “⋯”.",
-        "dockMenu": "Mọi thứ khác nằm trong “⋯”: ưu tiên mục của thẻ hiện tại (lọc trang này, thư mục, quản lý ẩn, nhập…), sau vạch phân cách là các điều hướng như “Quay lại trình phát”.",
-        "dockStage": "Khi bật chế độ sân khấu, một hàng “Sân khấu” rộng tối đa xuất hiện trên đỉnh lưới công cụ; nhấp vào để mở trình phát sân khấu.",
+        "homeSections": "Trang mục lục mở đầu bằng tên thẻ, rồi liệt kê các phân mục mỗi dòng một mục như mục lục sách: danh sách phát, radio, khám phá và album của nguồn trực tuyến; thư mục, album, nghệ sĩ… của Nội bộ và Navidrome. Mỗi dòng gồm số thứ tự, tên đầy đủ và biểu tượng; dòng đang chọn có màu nhấn.",
+        "homeShortcuts": "Dưới “Đi tới” là các lối tắt: Bài hát yêu thích, FM cá nhân, Tất cả bài hát…, mỗi dòng một biểu tượng và tên. Nhấp vào tương tự như nhấp thẻ trong không gian album; FM cá nhân sẽ phát ngay lập tức.",
+        "homePageTools": "Cuối trang mục lục là “Công cụ trang”: “Lọc trang này” và “Tường hữu hạn” đứng đầu nếu trang có, sau đó là thao tác riêng của thẻ — thư mục, nhập thư mục, làm mới cho Nội bộ; tạo danh sách phát, nhập danh sách phát… cho Folia. Tối đa bốn mục có dòng riêng; phần còn lại nằm trong “⋯”.",
+        "dockAccount": "Khi đã đăng nhập, lối vào tài khoản là ảnh đại diện ở phần dưới gáy sách, ngăn cách với các công cụ bằng một vạch ngắn. Nhấp vào để mở cửa sổ đăng nhập; đổi nền tảng, đăng nhập và đăng xuất đều ở đó.",
+        "dockTools": "Bên dưới ảnh đại diện là một cột công cụ ứng dụng: tìm kiếm nền tảng trực tuyến, cài đặt, hàng đợi poster (vào Lattice) và “⋯”.",
+        "dockMenu": "“⋯” bật lên từ gáy sách, phủ lên trang mục lục: các mục không vừa trong công cụ trang đứng trước (ví dụ “Quản lý mục ẩn”), sau vạch phân cách là các điều hướng như “Về trình phát”.",
+        "dockStage": "Khi bật chế độ sân khấu, biểu tượng “Sân khấu” xuất hiện trên đỉnh cột công cụ; nhấp vào để mở trình phát sân khấu.",
+        "dockObi": "Khi chưa đăng nhập, ảnh đại diện được thay bằng một dải vắt ngang gáy sách và trang mục lục: “Kết nối dịch vụ trực tuyến”, bên dưới là nền tảng hiện tại và “chưa đăng nhập”. Dải này mở cùng cửa sổ đăng nhập, xuất hiện ở thẻ nguồn trực tuyến và thẻ Folia, và trở lại thành ảnh đại diện sau khi bạn đăng nhập.",
         "filterType": "Để tìm nội dung trong thư viện, chỉ cần gõ trực tiếp: ô lọc sẽ hiện trong thanh thông tin, không gian thu hẹp lại chỉ còn các kết quả khớp xếp quanh thanh.",
         "filterKeys": "Bộ lọc không dùng mạng; chỉ thu hẹp nội dung trong không gian hiển thị. Phím Esc xóa chữ trước, nhấn lần nữa để thoát gõ; ↓ hoặc Enter chuyển tiêu điểm sang ô đầu tiên.",
         "filterSearch": "Biểu tượng kính lúp để tìm kiếm trực tuyến (trên trang chủ có thể nhấn /): toàn bộ thanh thông tin chuyển thành khung tìm kiếm, nhấn gửi để tới trang kết quả.",
@@ -8524,7 +7896,7 @@ export default {
         "sourceTab": "Ô này không phải lúc nào cũng xuất hiện. Ô chỉ được chèn sau thẻ ảnh bìa khi bài hát hiện tại đến từ tệp nội bộ, Navidrome hoặc nguồn trực tuyến, và biểu tượng hiển thị theo nguồn đó; khi phát bài hát không có nguồn riêng, hàng sẽ trở lại bốn ô.",
         "sourceInfo": "Trên cùng là thông tin bài hát theo nguồn: tệp nội bộ hiển thị tên tệp, kích thước, bitrate và trạng thái lời bài hát, Navidrome hiển thị ID bài hát trên máy chủ, còn nguồn trực tuyến không có khối này.",
         "sourceGain": "“Cân bằng âm lượng” là ReplayGain: tắt, bài hát hoặc album. Giá trị ở bên phải tiêu đề là giá trị sẵn có của bài hát — T cho bài hát, A cho album — và hiển thị không khả dụng nếu tệp không có.",
-        "sourceLyrics": "Hai biểu tượng nhỏ bên phải hàng lời bài hát: một để nhập hoặc xuất tệp lời (lrc / vtt / ttml / qrc / yrc / krc / txt / fia), một để khớp trực tuyến. Thanh bên dưới cho biết phiên bản đang dùng; sau khi nhập, một ô thứ hai sẽ xuất hiện để chuyển đổi lại.",
+        "sourceLyrics": "Đầu bên phải hàng Lời bài hát liệt kê các bản lời bài hát này có; nhấp một đoạn để chuyển, và nguồn của bản đang dùng được ghi dưới chữ “Lời bài hát”. Nếu chỉ có một bản, đầu bên phải ghi thẳng nguồn của nó, ví dụ tệp lời, nhúng trong tệp hoặc tự động khớp.",
         "sourceOffset": "“Lệch mốc thời gian” ở dưới cùng điều chỉnh theo bước 250ms hoặc nhập số; giá trị dương làm lời bài hát xuất hiện trễ hơn. Cài đặt này chỉ áp dụng tạm thời cho lần phát này — muốn áp dụng lâu dài, hãy dùng độ lệch toàn cục trong cài đặt, hai giá trị này sẽ cộng dồn với nhau.",
         "sourceLyricsFile": "Biểu tượng bên trái ở hàng lời bài hát là nhập / xuất: cả hai nằm chung trong một cửa sổ, bạn có thể chọn sau khi mở.",
         "sourceExportFormats": "Phần trên cửa sổ để nhập: lrc, vtt, ttml, qrc, yrc, krc, txt và tệp .fia xuất từ Folia. Bài hát từ Navidrome không thể nhập, nên cửa sổ chỉ hiển thị xuất. Hai ô bên dưới để lưu bài hát này: .fia giữ lại mốc thời gian từng từ, bản dịch, bè và phân đoạn đã lưu để nhập lại nguyên vẹn; .lrc là LRC nâng cao các trình phát khác đọc được, nhưng các chi tiết riêng của Folia sẽ bị bỏ qua.",
@@ -8665,7 +8037,7 @@ export default {
         "playingFrom": "Khi hàng đợi được bắt đầu từ danh sách phát hoặc album, một nút có tên nguồn sẽ xuất hiện tại đây: nhấp vào để quay lại trang đó và tìm bài hát. Nút này sẽ biến mất khi hàng đợi chuyển sang các bài hát khác."
       },
       "lyricsAnimation": {
-        "where": "Hiệu ứng chuyển động lời không đổi ở trang phát nhạc, mà nằm trong Cài đặt · Giao diện mục \"Hiệu ứng lời\", và hàng trên cùng này là lối vào.",
+        "where": "Hiệu ứng chuyển động lời không đổi ở trang phát nhạc, mà nằm trong Cài đặt · Giao diện mục \"Kiểu lời & nền\", và hàng trên cùng này là lối vào.",
         "playground": "Mục này mở không gian tinh chỉnh hiệu ứng toàn màn hình. Khung lớn bên trái xem trước trực tiếp giao diện hiển thị; cột hẹp bên phải là phần cài đặt.",
         "playgroundSections": "Kiểu hiệu ứng được chọn ở hàng mẫu dưới phần xem trước. Cột bên phải có năm trang: Lời bài hát, Hình nền, Chung, Phụ đề, Cài đặt chung; trang Lời bài hát chứa các thiết lập của kiểu bạn đã chọn."
       },
@@ -8699,7 +8071,7 @@ export default {
         "switch": "Có thể đăng nhập nhiều nền tảng cùng lúc. Khi nền tảng được chọn không phải là nền tảng đang dùng, nút chuyển đổi sẽ xuất hiện để đặt nó làm nền tảng hiện tại; biểu tượng góc dưới bên phải sẽ đổi theo. Đổi nền tảng không làm thay đổi danh sách phát, nên bài của nhiều nền tảng có thể nằm chung trong đó."
       },
       "lyricMatch": {
-        "where": "Mục \"Khớp trực tuyến\" trong tab nguồn của bảng điều khiển sẽ mở cửa sổ này. Dưới tiêu đề sẽ cho biết bài hát đang được tìm lời.",
+        "where": "Mục \"Khớp lời bài hát\" trong tab nguồn của bảng điều khiển sẽ mở cửa sổ này. Dưới tiêu đề sẽ cho biết bài hát đang được tìm lời.",
         "sources": "Hàng này là các nguồn lời bài hát. Nhấp vào nguồn khác để tìm kiếm lại bài hát trên nguồn đó.",
         "search": "Cửa sổ đã tự động tìm kiếm một lần. Nếu kết quả không đúng, hãy chỉnh sửa từ khóa tại đây và tìm lại.",
         "results": "Mỗi hàng là một bài hát tìm thấy: tên bài hát, nghệ sĩ và album. Tỷ lệ phần trăm cạnh tên bài hát thể hiện độ khớp với bài hát hiện tại.",
@@ -8714,7 +8086,7 @@ export default {
         "notQueue": "Thêm vào sổ ghi nhanh không đụng đến hàng đợi phát; bài đang phát vẫn tiếp tục. Một dấu nhỏ, mờ luôn nằm ở phần trên mép trái; đưa chuột tới đó, nó mở ra thành nhãn giấy cho thấy số bài bên trong. Có thể đổi kiểu dấu trong Cài đặt.",
         "otherWays": "Với bài đang phát, nhấn : để vào chế độ thực thi rồi nhấn S. Ở trang bộ sưu tập, “Thêm tất cả vào sổ ghi nhanh” lấy các bài của trang đó một lần, chỉ những bài đã lọc khi đang lọc: ở Grid nằm trong bảng thông tin, ở Bravais nằm trong “⋯ Thêm” của dải thông tin.",
         "open": "Nhấn tay nắm, hoặc nhấn {{mod}} + J, để mở sổ ghi nhanh; trong chế độ thực thi là J. Nhấn lần nữa để đóng.",
-        "handleDrag": "Giữ tay nắm (hoặc giữ và kéo lên / xuống) để di chuyển; thả ở độ cao phù hợp thì lưu vào cài đặt \"vị trí thẻ\", lần sau vẫn ở đó.",
+        "handleDrag": "Giữ tay nắm (hoặc giữ và kéo lên / xuống) để di chuyển; thả ở độ cao phù hợp thì lưu vào cài đặt “Độ cao thẻ bên cạnh”, lần sau vẫn ở đó.",
         "groups": "Bài hát được nhóm theo nguồn: mỗi nền tảng trực tuyến một nhóm, tệp cục bộ một nhóm, Navidrome một nhóm. Bài được lấy từ đâu (danh sách nào, lần tìm kiếm nào) ghi sau tên nghệ sĩ.",
         "groupActions": "Bên phải đầu nhóm: “Thêm nhóm này vào hàng đợi” và “Thêm nhóm này vào danh sách phát…”. Một danh sách phát chỉ nhận bài từ một nguồn; vì đã nhóm theo nguồn, cả nhóm vừa vặn một danh sách.",
         "rowActions": "Rê chuột lên một dòng để thấy: phát trong hàng đợi, thêm vào hàng đợi, thêm vào danh sách phát, và bỏ ra khỏi sổ. Bài vẫn ở lại sau khi đã vào hàng đợi hay danh sách phát; không cần nữa thì tự bỏ ra.",
