@@ -131,7 +131,12 @@ vi.mock('@/services/coverCache', () => ({
 // The real hand-over of blob URLs, with a line for each call.
 vi.mock('@/services/playbackBlobUrls', async importOriginal => {
     const real = await importOriginal<typeof import('@/services/playbackBlobUrls')>();
-    return { ...real, retireBlobUrl: (url: string | null) => { env.detail(`retire ${url}`); real.retireBlobUrl(url); } };
+    return {
+        retireBlobUrl: (url: string | null) => { env.detail(`retire ${url}`); real.retireBlobUrl(url); },
+        // The Android build shares one object URL across a song's covers: these say which URLs it may revoke.
+        isRevocableBlobUrl: (url: string | null) => real.isRevocableBlobUrl(url),
+        safeRevokeBlobUrl: (url: string | null) => real.safeRevokeBlobUrl(url),
+    };
 });
 vi.mock('@/services/navidromeService', () => ({
     getNavidromeConfig: () => env.navidromeConfig,

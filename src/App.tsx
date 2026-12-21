@@ -1845,6 +1845,10 @@ export default function App() {
         setThemeGenerationSource: handleThemeGenerationSourceChange,
         voiceInputPauseSupported: isElectronWindow && runsOnWindows(),
         canUseTransitionPerformance,
+        // The lyric match window: any song but a stage one. The local-library check the controller uses needs the
+        // library record, which this surface does not hold, so it answers on the song alone.
+        canOpenLyricMatch: Boolean(currentSongFullRef.current),
+        openLyricMatch: () => { openLyricMatch(); return true; },
     }, lyricSegmentationActions);
     const commandPalette = useCommandPalette({
         isBlocked: isSettingsModalOpen

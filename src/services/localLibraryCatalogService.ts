@@ -28,6 +28,14 @@ import {
 
 export { assignImportedSongs, ensureLocalLibraryInitialized, resetLocalLibraryInitializationCache } from './localLibraryImportCatalog';
 export {
+  applyAutoMatchedOnlineMetadata,
+  patchLocalSongLyricMatch,
+  reconcileLocalSongFieldPlans,
+  recordLocalSongMetadataMatchState,
+  restoreAutoMatchedFieldPlans,
+} from './localLibraryFieldPlanWrites';
+export type { LocalSongLyricPatch } from './localLibraryFieldPlanWrites';
+export {
   mergeEntities,
   moveEntityMembersToExistingEntity,
   setEntityDisplayName,
@@ -54,6 +62,8 @@ export const applyMatchedMetadata = async (
     assignmentOrigin?: Extract<LocalLibraryAssignmentOrigin, 'auto-match' | 'manual-match'>;
     /** 自动匹配写回用：库里这首已被用户标记为纯音乐（匹配途中刚标上的也算）时整次不写，原样返回。 */
     skipIfMarkedPureMusic?: boolean;
+    /** The user's cover choice stands: a matched cover is not written over it. */
+    keepShownCover?: boolean;
   } = {},
 ): Promise<LocalSong | undefined> => {
   const result = await appDatabase.transaction(

@@ -35,6 +35,9 @@ interface NomandBackgroundLayerProps {
     tuning?: NomandBackgroundTuning;
     theme: Theme;
     isDaylight?: boolean;
+    /** Accepted for the background contract the entries share; this layer draws the same either way. */
+    paused?: boolean;
+    staticMode?: boolean;
 }
 
 const NOMAND_MAX_SHADER_PIXELS = AMBIENT_BACKGROUND_MAX_DIMENSION_PX * AMBIENT_BACKGROUND_MAX_DIMENSION_PX;

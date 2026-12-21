@@ -464,7 +464,7 @@ export const createAndroidSafDirectoryHandle = (
         },
 
         [Symbol.asyncIterator]() {
-            return handle.entries();
+            return (handle as unknown as { entries: () => AsyncIterableIterator<[string, unknown]> }).entries();
         },
     } as unknown as AndroidSafDirectoryHandle;
 

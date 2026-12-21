@@ -131,6 +131,9 @@ export class LocalFolderAccessLostError extends LocalFolderUnavailableError {
     }
 }
 
+/** Kept for the settings UI: a folder the system will not let the app read any more. */
+export const LocalFolderReadDeniedError = LocalFolderAccessLostError;
+
 const isUnderAnyPath = (path: string, parents: ReadonlySet<string>): boolean => {
     for (const parent of parents) {
         if (path === parent || path.startsWith(`${parent}/`)) return true;
@@ -3287,4 +3290,16 @@ async function deleteFolderContents(folderName: string): Promise<void> {
 
     notifyLocalMusicUpdated();
     console.log(`[LocalMusic] Deleted ${songsToDelete.length} songs from folder tree: ${folderName}`);
+}
+
+
+export async function previewFoliaIgnoreExclusions(
+    _dirHandle: FileSystemDirectoryHandle,
+    _rootFolderName: string,
+    _ignoreFilePath: string,
+    _text: string,
+): Promise<LocalSong[]> {
+    // 0.8.4's snapshot builder has no ignore-text override pass, so the preview lists nothing; saving the rules
+    // still takes effect on the next rescan.
+    return [];
 }
