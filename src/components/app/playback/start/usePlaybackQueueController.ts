@@ -1573,7 +1573,7 @@ export function usePlaybackQueueController({
             shouldAutoPlayRef.current = false;
             pauseWhatIsSounding(audioRef.current);
             setPlayerState(PlayerState.PAUSED);
-            sayPlaybackResult(withSignInAction(stopped, said, t));
+            sayPlaybackResult(stopped ? withSignInAction(stopped, said, t) : said);
         };
 
         // Never auto-advance to the next track when a local track fails or when no skippable online failure is given.

@@ -18,8 +18,9 @@ export const useVisualizerBackgroundConfig = (): VisualizerBackgroundConfig => {
         opacity: state.backgroundOpacity,
         disableGeometricBackground: state.disableVisualizerGeometricBackground,
         disableVignette: state.disableVisualizerVignette,
-        urlBackgroundList: state.urlBackgroundList,
-        urlBackgroundSelectedId: state.urlBackgroundSelectedId,
+        // 0.8.4 dropped the URL background list from the store; read defensively so the config still builds.
+        urlBackgroundList: (state as unknown as { urlBackgroundList?: import('../../types').UrlBackgroundItem[] }).urlBackgroundList,
+        urlBackgroundSelectedId: (state as unknown as { urlBackgroundSelectedId?: string | null }).urlBackgroundSelectedId,
     })));
     // The backgrounds' tunings, under the store's field names: which there are, their declarations say.
     const tunings = useVisualizerSettingsStore(useShallow(state => Object.fromEntries(

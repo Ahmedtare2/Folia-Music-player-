@@ -152,7 +152,8 @@ export function hasCustomObsFont(): boolean {
 // (not the whole store type) so both the store snapshot and a reactive selector can feed it.
 export interface UploadedObsAssetInputs {
   monetBackgroundTuning: MonetBackgroundTuning;
-  nomandBackgroundTuning: NomandBackgroundTuning;
+  /** Optional: the 0.8.4 settings store no longer carries the nomand background tuning. */
+  nomandBackgroundTuning?: NomandBackgroundTuning;
   monetTuning: MonetTuning;
   monetBackgroundImage: MonetBackgroundImage | null;
   monetPortraitImage: MonetPortraitImage | null;
@@ -168,7 +169,7 @@ export interface UploadedObsAssetInputs {
 // The uploaded background is shared by the Monet and Nomand modes, hence both source checks.
 export function computeHasUploadedObsAsset(inputs: UploadedObsAssetInputs): boolean {
   const usesUploadedBackground = inputs.monetBackgroundTuning.backgroundSource === 'uploaded-global'
-    || inputs.nomandBackgroundTuning.imageSource === 'uploaded-global';
+    || inputs.nomandBackgroundTuning?.imageSource === 'uploaded-global';
   const usesCustomPortrait = inputs.monetTuning.portraitSource === 'custom';
   const usesCustomEmojis = inputs.cappellaTuning.emojiPackSource === 'custom'
     && inputs.cappellaCustomEmojiImages.length > 0;

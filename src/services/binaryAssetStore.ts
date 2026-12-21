@@ -146,10 +146,11 @@ export const getCoverAssetUsage = async (): Promise<number> => {
   const directory = await getOpfsCoverDirectory(false);
   if (!directory) return 0;
   let total = 0;
-  for await (const entry of directory.values()) {
+  // lib.dom types the async iterator on the directory handle only under DOM.Iterable; the runtime has it.
+  for await (const entry of (directory as unknown as { values: () => AsyncIterableIterator<FileSystemHandle> }).values()) {
     if (entry.kind !== 'file') continue;
     try {
-      total += (await entry.getFile()).size;
+      total += (await (entry as FileSystemFileHandle).getFile()).size;
     } catch {
       // A concurrently removed cache entry is equivalent to a cache miss.
     }

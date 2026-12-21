@@ -170,7 +170,7 @@ export const applyLocalSongMatchSelection = async (
   if (input.metadata === 'online' && input.candidate) {
     await applyMatchedMetadata(input.songId, candidateMetadata, { songPatch, keepShownCover });
   } else if (input.metadata === 'imported') {
-    await restoreImportedMetadata(input.songId, songPatch, { forgetOnlineMatch: input.forgetOnlineMatch });
+    await restoreImportedMetadata(input.songId, songPatch);
   } else {
     await applyMatchedMetadata(input.songId, candidateMetadata, { lyricsOnly: true, songPatch, keepShownCover });
   }

@@ -39,7 +39,7 @@ export const localSongLyricMatchInfo = (
     song: LocalSong,
     shown?: Pick<LocalSongShownMetadata, 'artists' | 'album'>,
 ): LyricMatchSongInfo => {
-    const target = buildLocalSongMetadataSearchTarget(song, shown);
+    const target = buildLocalSongMetadataSearchTarget(song);
     return { ...target, album: target.album ?? '' };
 };
 

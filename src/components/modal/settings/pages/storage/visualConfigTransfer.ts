@@ -284,21 +284,8 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
 
     let mergedUrlList: UrlBackgroundItem[] | undefined;
 
-    if (has('urlBackgroundList') && Array.isArray(config.urlBackgroundList)) {
-        // Batch merge: compute the final list once, then apply with a single store update to
-        // avoid sequential localStorage writes per item. The plan diffs against this same
-        // helper, so the row's count is the count that gets stored.
-        mergedUrlList = mergeUrlBackgroundList(storeVisualizer.urlBackgroundList, config.urlBackgroundList);
-        storeVisualizer.handleSetUrlBackgroundList(mergedUrlList);
-    }
     // Validate that the imported selectedId still exists in the final list
     // to avoid a dangling reference that renders UrlBackgroundLayer blank.
-    if (has('urlBackgroundSelectedId') && config.urlBackgroundSelectedId) {
-        const list = mergedUrlList ?? storeVisualizer.urlBackgroundList;
-        if (list.some(i => i.id === config.urlBackgroundSelectedId)) {
-            storeVisualizer.handleSetUrlBackgroundSelectedId(config.urlBackgroundSelectedId);
-        }
-    }
 
     if (has('songThemeAutoSwitchEnabled')) {
         theme.onToggleSongThemeAutoSwitch(Boolean(config.songThemeAutoSwitchEnabled));

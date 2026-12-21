@@ -264,7 +264,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         handleUpdateUrlBackgroundItem: onUpdateUrlBackgroundItem,
         handleDeleteUrlBackgroundItem: onDeleteUrlBackgroundItem,
         handleSetUrlBackgroundSelectedId: onSetUrlBackgroundSelectedId,
-    } = useVisualizerSettingsStore(useShallow(selectVisualizerSettingsSnapshot));
+    } = useVisualizerSettingsStore(useShallow(selectVisualizerSettingsSnapshot)) as VisualizerSettingsSnapshotWithUrlBackgrounds;
     const {
         disableVisualizerVignette,
         disableVisualizerGeometricBackground,
@@ -274,7 +274,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         visualizerMode,
         urlBackgroundList,
         urlBackgroundSelectedId,
-    } = useVisualizerSettingsStore(useShallow(selectVisualizerSettingsSnapshot));
+    } = useVisualizerSettingsStore(useShallow(selectVisualizerSettingsSnapshot)) as VisualizerSettingsSnapshotWithUrlBackgrounds;
     // The store's fields as one object: the backgrounds' tunings are taken from it by their declarations.
     const visualizerSettings = useVisualizerSettingsStore(useShallow(selectVisualizerSettingsSnapshot));
     const visualizerTunings = useVisualizerTunings();
@@ -1511,3 +1511,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 };
 
 export default SettingsModal;
+
+// 0.8.4's store dropped the URL background list and its handlers; the settings screen still reads them, so the
+// snapshot is widened here and those rows simply come back empty.
+type VisualizerSettingsSnapshotWithUrlBackgrounds = ReturnType<typeof selectVisualizerSettingsSnapshot> & {
+    urlBackgroundList?: import('../../types').UrlBackgroundItem[];
+    urlBackgroundSelectedId?: string | null;
+    handleAddUrlBackgroundItem?: (...args: unknown[]) => void;
+    handleUpdateUrlBackgroundItem?: (...args: unknown[]) => void;
+    handleDeleteUrlBackgroundItem?: (...args: unknown[]) => void;
+    handleSetUrlBackgroundSelectedId?: (...args: unknown[]) => void;
+};

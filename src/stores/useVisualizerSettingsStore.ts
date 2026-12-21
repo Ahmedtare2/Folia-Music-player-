@@ -18,6 +18,7 @@
 import { create } from 'zustand';
 import { getVisualizerModeLabel } from '../components/visualizer/registry';
 import type { StoredTuning, VisualizerTuningSettings } from '../components/visualizer/tuningDefinition';
+import type { UrlBackgroundItem } from '../types';
 import { getBackgroundSettingsSlices, getStoredVisualizerTunings } from '../components/visualizer/tuningRegistry';
 import { type LyricRenderQuality, type SmartBeatSettings, type VisualizerBackgroundMode, type VisualizerFrameRate, type VisualizerMode } from '../types';
 import { VISUALIZER_FRAME_RATE_STORAGE_KEY, setGlobalVisualizerFrameRate } from '../utils/frameRateLimiter';
@@ -61,6 +62,14 @@ type OwnSettingsState = {
     handleSetRandomVisualizerModes: (modes: readonly VisualizerMode[]) => void;
     handleToggleGlowBlurQuantize: (enable: boolean) => void;
     handleSetSmartBeat: (patch: SmartBeatPatch) => void;
+    /** The URL background list and its selection (the OBS link and the settings screen both read them). */
+    urlBackgroundList: UrlBackgroundItem[];
+    urlBackgroundSelectedId: string | null;
+    handleSetUrlBackgroundList: (list: UrlBackgroundItem[]) => void;
+    handleSetUrlBackgroundSelectedId: (id: string | null) => void;
+    handleAddUrlBackgroundItem: (item: UrlBackgroundItem) => void;
+    handleUpdateUrlBackgroundItem: (id: string, patch: Partial<UrlBackgroundItem>) => void;
+    handleDeleteUrlBackgroundItem: (id: string) => void;
 };
 
 export type VisualizerSettingsState = OwnSettingsState & VisualizerTuningSettings;
@@ -131,6 +140,15 @@ export const useVisualizerSettingsStore = create<VisualizerSettingsState>((set, 
         if (typeof window !== 'undefined') localStorage.setItem(SMART_BEAT_STORAGE_KEY, JSON.stringify(toStoredSmartBeat(next)));
         set({ smartBeat: next });
     },
+    urlBackgroundList: [],
+    urlBackgroundSelectedId: null,
+    handleSetUrlBackgroundList: (list) => set({ urlBackgroundList: list }),
+    handleSetUrlBackgroundSelectedId: (id) => set({ urlBackgroundSelectedId: id }),
+    handleAddUrlBackgroundItem: (item) => set(state => ({ urlBackgroundList: [...state.urlBackgroundList, item] })),
+    handleUpdateUrlBackgroundItem: (id, patch) => set(state => ({
+        urlBackgroundList: state.urlBackgroundList.map(item => (item.id === id ? { ...item, ...patch } : item)),
+    })),
+    handleDeleteUrlBackgroundItem: (id) => set(state => ({ urlBackgroundList: state.urlBackgroundList.filter(item => item.id !== id) })),
     handleToggleDisableVisualizerVignette: (disable) => {
         setStoredBoolean('disable_visualizer_vignette', disable);
         set({ disableVisualizerVignette: disable });
@@ -247,6 +265,13 @@ export const selectVisualizerSettingsSnapshot = (state: VisualizerSettingsState)
     disableVisualizerVignette: state.disableVisualizerVignette,
     handleResetVisualizerBackgroundMode: state.handleResetVisualizerBackgroundMode,
     handleSetBackgroundOpacity: state.handleSetBackgroundOpacity,
+    urlBackgroundList: state.urlBackgroundList,
+    urlBackgroundSelectedId: state.urlBackgroundSelectedId,
+    handleSetUrlBackgroundList: state.handleSetUrlBackgroundList,
+    handleSetUrlBackgroundSelectedId: state.handleSetUrlBackgroundSelectedId,
+    handleAddUrlBackgroundItem: state.handleAddUrlBackgroundItem,
+    handleUpdateUrlBackgroundItem: state.handleUpdateUrlBackgroundItem,
+    handleDeleteUrlBackgroundItem: state.handleDeleteUrlBackgroundItem,
     handleSetVisualizerBackgroundMode: state.handleSetVisualizerBackgroundMode,
     handleSetVisualizerFrameRate: state.handleSetVisualizerFrameRate,
     handleSetVisualizerMode: state.handleSetVisualizerMode,

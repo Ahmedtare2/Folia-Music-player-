@@ -101,7 +101,6 @@ export const shouldRunLocalSongAutomaticMatch = (song: LocalSong): boolean => {
     const candidate = buildLocalSongLyricMatchContext(song).metadataCandidate;
     return Boolean(candidate && takesPartNow(candidate.source));
 };
-};
 
 // Legacy automatic lyric records have no provider-scoped lyric ID and are refreshed once against the selected metadata,
 // once its platform takes part (so the one refresh is not spent while it is left out for a while). A song the user

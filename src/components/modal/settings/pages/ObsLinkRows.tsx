@@ -36,7 +36,6 @@ export const ObsLinkRows: React.FC<ObsLinkRowsProps> = ({ sub }) => {
     const hasUploadedAsset = computeHasUploadedObsAsset({
         ...useVisualizerSettingsStore(useShallow(state => ({
             monetBackgroundTuning: state.monetBackgroundTuning,
-            nomandBackgroundTuning: state.nomandBackgroundTuning,
             monetTuning: state.monetTuning,
             cappellaTuning: state.cappellaTuning,
         }))),

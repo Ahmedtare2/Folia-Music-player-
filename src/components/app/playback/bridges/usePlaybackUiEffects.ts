@@ -11,6 +11,8 @@ type UsePlaybackUiEffectsOptions = {
     blobUrlRef: React.RefObject<string | null>;
     volumePreviewFrameRef: React.RefObject<number | null>;
     onClearPendingUnavailableSkip?: () => void;
+    /** App-level status setter: accepted for compatibility, this hook does not raise status messages itself. */
+    statusMsg?: unknown;
 };
 
 export const usePlaybackUiEffects = ({
