@@ -1,5 +1,6 @@
 import type { Line } from '../../../types';
 import { buildLineGraphemeTimeline } from '../../../utils/lyrics/graphemeTiming';
+import { containsArabicText, orderBidiItemsForVisualRow, shapeArabicGraphemesInContext } from '../../../utils/lyrics/arabicText';
 import type { Grid } from './grid';
 
 // Pixel lyrics: the bitmap font, line wrapping, lane planning and where each banner sits at a given time.
@@ -22,13 +23,15 @@ export function pixelFont(bytes: ArrayBuffer, fallback?: GlyphFallback) {
     const count = magic ? view.getUint32(8, true) : 0;
     // A page served in place of the font (a gateway's index.html for a stale hashed name) must not be read as glyphs.
     if (magic !== 'FPX1' || bytes.byteLength < 12 + count * (5 + rows * 2)) throw new Error('Tune: not a pixel font');
-    const cache = new Map<number, Glyph>();
+    const cache = new Map<string, Glyph>();
     return {
         height: Math.ceil(rows / 2),
         glyph(char: string) {
-            const code = char.codePointAt(0) ?? 0;
-            const cached = cache.get(code);
+            // A shaped Arabic cluster (letter and its marks) is one glyph: keyed by the whole string, never by its base alone.
+            const cached = cache.get(char);
             if (cached) return cached;
+            const single = Array.from(char).length === 1;
+            const code = single ? char.codePointAt(0) ?? 0 : -1;
             let lo = 0;
             let hi = count;
             while (lo < hi) {
@@ -36,7 +39,7 @@ export function pixelFont(bytes: ArrayBuffer, fallback?: GlyphFallback) {
                 if (view.getUint32(12 + mid * 4, true) < code) lo = mid + 1;
                 else hi = mid;
             }
-            const found = lo < count && view.getUint32(12 + lo * 4, true) === code;
+            const found = single && lo < count && view.getUint32(12 + lo * 4, true) === code;
             // Marks and format characters the font lacks (zero-width space, joiners, variation selectors) take no room.
             const blank = !found && /[\p{M}\p{Cf}\s]/u.test(char);
             // Other scripts the subset leaves out (Cyrillic, Greek, Vietnamese letters, rare ideographs) are drawn by
@@ -61,7 +64,7 @@ export function pixelFont(bytes: ArrayBuffer, fallback?: GlyphFallback) {
                 }
             }
             const glyph = { width, pixels };
-            cache.set(code, glyph);
+            cache.set(char, glyph);
             return glyph;
         },
     };
@@ -72,18 +75,39 @@ export function prepareLyrics(lines: Line[], font: ReturnType<typeof pixelFont>)
         if (/^[.…。\s]*$/u.test(line.fullText)) return [];
         let width = 0;
         let cursor = 0;
-        const letters: Letter[] = buildLineGraphemeTimeline(line).flatMap(({ char, startTime }) => {
+        const timeline = buildLineGraphemeTimeline(line).map(({ char, startTime }) => {
             const found = line.fullText.indexOf(char, cursor);
             if (found >= 0) cursor = found + char.length;
+            return { char, startTime, at: found };
+        });
+        // Arabic reads right to left and its letters join: shape each letter in its word, then lay the line out in
+        // reading order, so the first word sits at the right and the sung line lights up from there.
+        const rtl = containsArabicText(line.fullText);
+        const shaped = rtl ? shapeArabicGraphemesInContext(timeline.map(entry => entry.char)) : null;
+        const ordered = shaped
+            ? orderBidiItemsForVisualRow(
+                timeline.map((entry, i) => ({ ...entry, char: shaped[i] ?? entry.char })),
+                entry => entry.char,
+                'rtl',
+            )
+            : timeline;
+        const letters: Letter[] = ordered.flatMap(({ char, startTime, at }) => {
+            if (rtl) {
+                // One shaped cluster is one glyph: the fallback draws the letter with its marks already placed.
+                const glyph = font.glyph(char);
+                const offset = width;
+                width += glyph.width;
+                return [{ char, offset, glyph, startTime, at }];
+            }
             // Composed first: a decomposed é or ộ is one glyph in the font, its marks alone are not.
             return Array.from(char.normalize('NFC'), c => {
                 const glyph = font.glyph(c);
                 const offset = width;
                 width += glyph.width;
-                return { char: c, offset, glyph, startTime, at: found };
+                return { char: c, offset, glyph, startTime, at };
             });
         });
-        return [{ index, start: line.startTime, end: line.endTime, width, letters }];
+        return [{ index, start: line.startTime, end: line.endTime, width, letters, rtl }];
     });
 }
 
@@ -141,6 +165,7 @@ export function wrapLine(line: Prepared, max: number): Prepared[] {
             end: end < line.letters.length ? line.letters[end].startTime : line.end,
             width: last.offset + last.glyph.width,
             letters,
+            rtl: line.rtl,
         }];
     });
 }
@@ -227,12 +252,17 @@ export function sungLeft(item: Banner, now: number, cols: number, speed: number)
     const progress = Math.min(1, Math.max(0, (now - item.start) / (duration * 0.9)));
     // A banner wider than 30 % of the screen scrolls on while it is sung, so its end comes into view.
     const target = item.width > cols * 0.3 ? cols * 0.7 - (item.width - cols * 0.3) * progress : Infinity;
-    const letter = item.letters[sungCount(item, now) - 1] ?? item.letters[0];
+    const letter = item.rtl ? item.letters[item.letters.length - 1] : item.letters[sungCount(item, now) - 1] ?? item.letters[0];
     const right = cols - letter.offset - letter.glyph.width;
     return Math.max(-letter.offset, Math.min(drift, target, right));
 }
 
 function sungCount(item: Banner, now: number) {
+    if (item.rtl) {
+        let count = 0;
+        for (const letter of item.letters) if (letter.startTime <= now) count++;
+        return count;
+    }
     let count = 0;
     while (count < item.letters.length && item.letters[count].startTime <= now) count++;
     return count;

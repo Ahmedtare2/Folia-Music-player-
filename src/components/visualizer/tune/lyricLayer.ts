@@ -97,15 +97,20 @@ export function lyricLayer(pixi: typeof Pixi, parent: Pixi.Container) {
             for (const { item, left, lit, light } of layout) {
                 const slot = slotFor(item, height);
                 slot.used = true;
-                // The highlight ends at the first glyph not yet sung, on a whole glyph.
-                const split = lit < 0 ? 0 : lit >= item.letters.length ? item.width + 1 : item.letters[lit].offset;
+                // The highlight ends at the first glyph not yet sung, on a whole glyph. An Arabic line is drawn in
+                // reading order (first word rightmost) and lights up from its right end, so the sung part is the
+                // right-hand side of the banner, not the left.
+                const sung = lit < 0 ? 0 : Math.min(lit, item.letters.length);
+                const split = item.rtl
+                    ? (sung <= 0 ? item.width + 1 : item.letters[item.letters.length - sung].offset)
+                    : (lit < 0 ? 0 : lit >= item.letters.length ? item.width + 1 : item.letters[lit].offset);
                 const x = left * cellWidth;
                 const scaleX = cellWidth / SCALE;
                 const scaleY = cellHeight / 2 / SCALE;
-                for (const [sprite, from, to, alpha] of [
-                    [slot.sung, 0, split, 1],
-                    [slot.rest, split, item.width + 1, light],
-                ] as const) {
+                const regions = item.rtl
+                    ? [[slot.sung, split, item.width + 1, 1], [slot.rest, 0, split, light]] as const
+                    : [[slot.sung, 0, split, 1], [slot.rest, split, item.width + 1, light]] as const;
+                for (const [sprite, from, to, alpha] of regions) {
                     crop(sprite, from, to);
                     sprite.scale.set(scaleX, scaleY);
                     sprite.position.set(x + from * cellWidth, item.y * cellHeight);
