@@ -40,6 +40,8 @@ import { hasLocalSongCover } from '../utils/localSongCover';
 import { createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers, type FoliaIgnoreMatcher } from '../utils/foliaIgnore';
 import { getLocalLibraryAvailability } from './localLibraryAvailability';
 import { hasFoliaAndroidBridge, prestageAndroidSafAudioTracks } from './android/foliaAndroidBridge';
+import { scanAndroidDirectoryTree } from './android/foliaAndroidBridge';
+import { isAndroidNativeApp } from '../utils/platform';
 import {
     createAndroidSafFileHandle,
     createLightweightStatFile,
@@ -1916,6 +1918,10 @@ export async function importFolder(expectedRootName?: string): Promise<LocalSong
         return await runLocalFolderMutation(() => importFolderContents(dirHandle, expectedRootName));
     } catch (error) {
         if ((error as Error).name === 'AbortError') return [];
+        // On a phone there is no console: say what failed so it can be reported.
+        if (isAndroidNativeApp()) {
+            try { window.alert(`Import failed: ${(error as Error)?.message ?? String(error)}`); } catch { /* no alert */ }
+        }
         throw error;
     }
 }
@@ -2008,6 +2014,17 @@ async function importFolderContents(
                 useLyricSettingsStore.getState().localLyricFormatOrder
             );
             console.log(`[LocalMusic][Import] Traversed ${diffPlan.relevantFileCount} relevant files in ${formatImportDuration(performance.now() - traversalStartedAt)}.`);
+            if (diffPlan.relevantFileCount === 0 && isAndroidNativeApp()) {
+                try {
+                    const safHandle = dirHandle as unknown as { treeUri?: string; documentId?: string };
+                    const entries = safHandle.treeUri
+                        ? await scanAndroidDirectoryTree(safHandle.treeUri, safHandle.documentId)
+                        : [];
+                    window.alert(`Import diagnostics\nFolder: ${rootFolderName}\nKind: ${isAndroidSafDirectoryHandle(dirHandle) ? 'SAF' : 'web'}\nTree: ${safHandle.treeUri ?? 'none'}\nNative scan entries: ${entries.length}\nRelevant files: ${diffPlan.relevantFileCount}\nTotal audio: ${diffPlan.totalAudioFiles}`);
+                } catch (diagnosticError) {
+                    try { window.alert(`Import diagnostics failed: ${(diagnosticError as Error)?.message ?? String(diagnosticError)}`); } catch { /* no alert */ }
+                }
+            }
 
             if (checkCancelled()) {
                 notifyLocalMusicScanProgress({
