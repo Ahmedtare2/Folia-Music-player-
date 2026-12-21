@@ -28,6 +28,8 @@ export const openOpfsImportRoot = async (name: string, create = false): Promise<
     const imports = await root.getDirectoryHandle(IMPORT_ROOT, { create: true });
     const dir = await imports.getDirectoryHandle(name, { create });
     opfsPaths.set(dir, name);
+    // Ask the browser to keep this storage rather than treat it as evictable cache: the library lives here now.
+    void navigator.storage?.persist?.().catch(() => undefined);
     return dir;
 };
 
@@ -114,5 +116,7 @@ const pickAndCopyToOpfsInner = async (): Promise<FileSystemDirectoryHandle> => {
         }
     }
     opfsPaths.set(dir, name);
+    // Ask the browser to keep this storage rather than treat it as evictable cache: the library lives here now.
+    void navigator.storage?.persist?.().catch(() => undefined);
     return dir;
 };

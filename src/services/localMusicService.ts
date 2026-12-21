@@ -315,6 +315,10 @@ const lostRootNames = new Set<string>();
 /** A saved root handle's read permission, or 'dead' when the handle no longer answers or throws. */
 export async function querySavedHandlePermission(handle: FileSystemDirectoryHandle, rootFolderName?: string): Promise<PermissionState | 'dead'> {
     if (rootFolderName && lostRootNames.has(rootFolderName)) return 'dead';
+    // The app's own private storage needs no permission: a folder the iPhone import copied into the origin private
+    // file system is inside the app. Those handles have no queryPermission to ask, so asking threw, the root counted
+    // as dead and the web app asked for the files again on every launch. It is ours, and it is readable.
+    if (getOpfsRootName(handle)) return 'granted';
     let permission: PermissionState | 'dead';
     try {
         const call = (handle as PermissionAwareDirectoryHandle).queryPermission({ mode: 'read' });

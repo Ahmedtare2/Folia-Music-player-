@@ -1498,7 +1498,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <button
                             type="button"
                             onClick={() => onChangeDisplayMode('lyrics')}
-                            className="hidden landscape:block w-full max-w-md rounded-2xl border border-white/[0.10] px-4 py-2.5 text-center backdrop-blur-xl active:scale-[0.99] transition-transform"
+                            className="hidden landscape:block w-full max-w-md landscape:max-w-[280px] rounded-2xl border border-white/[0.10] px-4 py-2.5 text-center backdrop-blur-xl active:scale-[0.99] transition-transform"
                             style={{
                                 background: `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, rgba(255,255,255,0.05)) 0%, color-mix(in srgb, ${bgTint} 78%, rgba(10,10,16,0.72)) 100%)`,
                             }}
@@ -1815,7 +1815,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     transport controls blend organically with the Dynamic Album Cover while keeping text & controls crisp. */}
                 <div
                     data-testid="mobile-cohesive-controls-dock"
-                    className={`w-full shrink-0 landscape:w-[42%] landscape:max-w-[360px] min-w-0 flex flex-col justify-center space-y-2.5 landscape:space-y-1.5 rounded-3xl px-3.5 py-2.5 transition-opacity duration-300 ${
+                    className={`w-full shrink-0 landscape:w-[34%] landscape:max-w-[400px] min-w-0 flex flex-col justify-center space-y-2.5 landscape:space-y-1.5 rounded-3xl px-3.5 py-2.5 transition-opacity duration-300 ${
                         displayMode === 'cover' ? 'landscape:[background:var(--dock-bg)] landscape:[backdrop-filter:blur(20px)] landscape:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] portrait:px-5 portrait:pb-5 portrait:mb-[3vh] portrait:min-h-[47dvh] portrait:justify-evenly' : ''
                     } ${
                         displayMode === 'stage' && stageChromeHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'

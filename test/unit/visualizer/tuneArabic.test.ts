@@ -3,8 +3,8 @@ import { prepareLyrics, pixelFont } from '../../../src/components/visualizer/tun
 import type { Line } from '../../../src/types';
 
 // src/components/visualizer/tune/tuneArabic.test.ts
-// Tune draws its own bitmap rows, so Arabic reaches the page font one cluster at a time: each has to be shaped in
-// its word (the joiners) and the row has to read right to left.
+// Tune draws its own bitmap rows, so Arabic is drawn a word at a time: the letters of a word only join when the
+// canvas lays the whole word out, and the row has to read right to left.
 
 const font = {
     height: 1,
@@ -28,21 +28,33 @@ const line = (text: string): Line => ({
 }) as unknown as Line;
 
 describe('tune arabic lyrics', () => {
-    it('lays an arabic line out right to left', () => {
+    it('lays an arabic line out right to left, a word at a time', () => {
         const [prepared] = prepareLyrics([line('أغلى من عمري')], font);
         expect(prepared.rtl).toBe(true);
-        // The line's first character is drawn last, at the right-hand end of the row.
+        // The row reads left to right on screen, so the line's first word is its last entry, at the right-hand end.
+        const words = prepared.letters.map(letter => letter.char).filter(text => text.trim());
+        expect(words).toEqual(['عمري', 'من', 'أغلى']);
         expect(prepared.letters[prepared.letters.length - 1].at).toBe(0);
-        expect(prepared.letters[0].at).toBeGreaterThan(0);
     });
 
-    it('shapes each cluster in its word, so the letters join', () => {
+    it('keeps a word whole so its letters are drawn joined', () => {
         const [prepared] = prepareLyrics([line('أغلى من عمري')], font);
-        const clusters = prepared.letters.map(letter => letter.char);
-        expect(clusters.some(cluster => cluster.includes('\u200D') || /[\uFE70-\uFEFF]/u.test(cluster))).toBe(true);
+        const first = prepared.letters[prepared.letters.length - 1];
+        expect(Array.from(first.char)).toHaveLength(4);
+        expect(first.glyph.width).toBe(4);
+        // The text stays as written: the canvas shapes it, so presentation forms would be shaped twice.
+        expect(/[\uFE70-\uFEFF]/u.test(first.char)).toBe(false);
     });
 
-    it('leaves a latin line left to right and unshaped', () => {
+    it('gives each word the time its first letter is sung', () => {
+        const [prepared] = prepareLyrics([line('أغلى من عمري')], font);
+        const first = prepared.letters[prepared.letters.length - 1];
+        const second = prepared.letters[prepared.letters.length - 2];
+        expect(first.startTime).toBeCloseTo(0);
+        expect(second.startTime).toBeGreaterThan(first.startTime);
+    });
+
+    it('leaves a latin line left to right and one letter at a time', () => {
         const [prepared] = prepareLyrics([line('Take on me')], font);
         expect(prepared.rtl).toBe(false);
         expect(prepared.letters.map(letter => letter.char).join('')).toBe('Take on me');

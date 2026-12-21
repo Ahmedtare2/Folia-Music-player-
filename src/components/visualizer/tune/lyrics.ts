@@ -1,12 +1,19 @@
 import type { Line } from '../../../types';
 import { buildLineGraphemeTimeline } from '../../../utils/lyrics/graphemeTiming';
-import { containsArabicText, orderBidiItemsForVisualRow, shapeArabicGraphemesInContext } from '../../../utils/lyrics/arabicText';
+import { containsArabicText, orderBidiItemsForVisualRow } from '../../../utils/lyrics/arabicText';
 import type { Grid } from './grid';
 
 // Pixel lyrics: the bitmap font, line wrapping, lane planning and where each banner sits at a given time.
 // Decode only glyphs used by this song. Each pair of bitmap rows becomes one terminal row.
-type Pixel = [number, number, string];
-type Glyph = { width: number; pixels: Pixel[] };
+export type Pixel = [number, number, string];
+/** How many canvas pixels one grid cell is painted at (tune/lyricLayer paints the banners at this scale). */
+export const BANNER_SCALE = 4;
+/**
+ * A glyph is either a grid of lit cells (the bitmap font, and anything drawn into 16-pixel rows) or, for a script
+ * whose letters join, a picture the page's own font drew at the banner's resolution, which keeps its joins and its
+ * detail where a 14-row grid would smear them into blocks.
+ */
+type Glyph = { width: number; pixels: Pixel[]; image?: CanvasImageSource | null };
 /** `at`: where the character sits in the line's text, for keyword colours; -1 where the timeline and text part ways. */
 type Letter = { char: string; offset: number; glyph: Glyph; startTime: number; at: number };
 /**
@@ -14,8 +21,13 @@ type Letter = { char: string; offset: number; glyph: Glyph; startTime: number; a
  * leftmost pixel; null when it cannot. `rows` and `baseline` are the font's.
  */
 export type GlyphFallback = (char: string, rows: number, baseline: number) => { width: number; rows: number[] } | null;
+/**
+ * Draws a whole word at the bitmap's size: scripts whose letters join cannot be drawn one cell at a time, because
+ * each cell keeps its own bearings and the joins come apart. `pixels` are the word's lit cells, x from its left edge.
+ */
+export type WordFallback = (text: string, rows: number, baseline: number) => { width: number; pixels: Pixel[]; image?: CanvasImageSource | null } | null;
 
-export function pixelFont(bytes: ArrayBuffer, fallback?: GlyphFallback) {
+export function pixelFont(bytes: ArrayBuffer, fallback?: GlyphFallback, words?: WordFallback) {
     const view = new DataView(bytes);
     const magic = bytes.byteLength >= 12 ? String.fromCharCode(...new Uint8Array(bytes, 0, 4)) : '';
     const rows = magic ? view.getUint8(4) : 0;
@@ -24,9 +36,8 @@ export function pixelFont(bytes: ArrayBuffer, fallback?: GlyphFallback) {
     // A page served in place of the font (a gateway's index.html for a stale hashed name) must not be read as glyphs.
     if (magic !== 'FPX1' || bytes.byteLength < 12 + count * (5 + rows * 2)) throw new Error('Tune: not a pixel font');
     const cache = new Map<string, Glyph>();
-    return {
-        height: Math.ceil(rows / 2),
-        glyph(char: string) {
+    const wordCache = new Map<string, Glyph>();
+    const glyphOf = (char: string): Glyph => {
             // A shaped Arabic cluster (letter and its marks) is one glyph: keyed by the whole string, never by its base alone.
             const cached = cache.get(char);
             if (cached) return cached;
@@ -66,8 +77,41 @@ export function pixelFont(bytes: ArrayBuffer, fallback?: GlyphFallback) {
             const glyph = { width, pixels };
             cache.set(char, glyph);
             return glyph;
-        },
     };
+    // A word drawn in one piece: the canvas lays it out, so the joins hold and nothing is cut at a cell's edge.
+    const wordOf = (text: string): Glyph => {
+        const cached = wordCache.get(text);
+        if (cached) return cached;
+        const drawn = words?.(text, rows, baseline) ?? null;
+        let glyph = drawn;
+        if (!glyph) {
+            // No canvas to draw with (tests, a shell without one): the font's own glyphs, one after another.
+            const pixels: Pixel[] = [];
+            let width = 0;
+            for (const char of Array.from(text)) {
+                const piece = glyphOf(char);
+                for (const [x, y, block] of piece.pixels) pixels.push([x + width, y, block]);
+                width += piece.width;
+            }
+            glyph = { width, pixels };
+        }
+        wordCache.set(text, glyph);
+        return glyph;
+    };
+    return { height: Math.ceil(rows / 2), glyph: glyphOf, word: wordOf };
+}
+
+// A font draws a word whole when it has that path; one that does not (a test double) is composed from its glyphs.
+function wordGlyph(font: ReturnType<typeof pixelFont>, text: string): Glyph {
+    if (typeof font.word === 'function') return font.word(text);
+    const pixels: Pixel[] = [];
+    let width = 0;
+    for (const char of Array.from(text)) {
+        const piece = font.glyph(char);
+        for (const [x, y, block] of piece.pixels) pixels.push([x + width, y, block]);
+        width += piece.width;
+    }
+    return { width, pixels };
 }
 
 export function prepareLyrics(lines: Line[], font: ReturnType<typeof pixelFont>) {
@@ -80,33 +124,43 @@ export function prepareLyrics(lines: Line[], font: ReturnType<typeof pixelFont>)
             if (found >= 0) cursor = found + char.length;
             return { char, startTime, at: found };
         });
-        // Arabic reads right to left and its letters join: shape each letter in its word, then lay the line out in
-        // reading order, so the first word sits at the right and the sung line lights up from there.
+        // Arabic joins its letters and reads right to left, so its unit is the word: each one is drawn whole and the
+        // row is laid out in reading order, putting the first word at the right edge, where the singing starts.
         const rtl = containsArabicText(line.fullText);
-        const shaped = rtl ? shapeArabicGraphemesInContext(timeline.map(entry => entry.char)) : null;
-        const ordered = shaped
-            ? orderBidiItemsForVisualRow(
-                timeline.map((entry, i) => ({ ...entry, char: shaped[i] ?? entry.char })),
-                entry => entry.char,
-                'rtl',
-            )
-            : timeline;
-        const letters: Letter[] = ordered.flatMap(({ char, startTime, at }) => {
-            if (rtl) {
-                // One shaped cluster is one glyph: the fallback draws the letter with its marks already placed.
-                const glyph = font.glyph(char);
+        if (rtl) {
+            const units: { text: string; startTime: number; at: number }[] = [];
+            let unit: { text: string; startTime: number; at: number } | null = null;
+            for (const { char, startTime, at } of timeline) {
+                if (space.test(char)) {
+                    unit = null;
+                    units.push({ text: ' ', startTime, at });
+                    continue;
+                }
+                if (!unit) {
+                    unit = { text: '', startTime, at };
+                    units.push(unit);
+                }
+                unit.text += at >= 0 ? line.fullText.slice(at, at + char.length) : char;
+                unit.startTime = Math.min(unit.startTime, startTime);
+            }
+            const ordered = orderBidiItemsForVisualRow(units, entry => entry.text, 'rtl');
+            const letters: Letter[] = ordered.map(({ text, startTime, at }) => {
+                const glyph = wordGlyph(font, text);
                 const offset = width;
                 width += glyph.width;
-                return [{ char, offset, glyph, startTime, at }];
-            }
+                return { char: text, offset, glyph, startTime, at };
+            });
+            return [{ index, start: line.startTime, end: line.endTime, width, letters, rtl: rtl as boolean }];
+        }
+        const letters: Letter[] = timeline.flatMap(({ char, startTime, at }) =>
             // Composed first: a decomposed é or ộ is one glyph in the font, its marks alone are not.
-            return Array.from(char.normalize('NFC'), c => {
+            Array.from(char.normalize('NFC'), c => {
                 const glyph = font.glyph(c);
                 const offset = width;
                 width += glyph.width;
                 return { char: c, offset, glyph, startTime, at };
-            });
-        });
+            }),
+        );
         return [{ index, start: line.startTime, end: line.endTime, width, letters, rtl }];
     });
 }
@@ -159,10 +213,13 @@ export function wrapLine(line: Prepared, max: number): Prepared[] {
         const left = line.letters[start].offset;
         const letters = line.letters.slice(start, stop).map(letter => ({ ...letter, offset: letter.offset - left }));
         const last = letters[letters.length - 1];
+        // An Arabic row is drawn in reading order, so the part's own times are the span of what it holds, not the
+        // first and last letter drawn.
+        const times = letters.map(letter => letter.startTime);
         return [{
             index: line.index,
-            start: k ? letters[0].startTime : line.start,
-            end: end < line.letters.length ? line.letters[end].startTime : line.end,
+            start: line.rtl ? Math.min(...times) : k ? letters[0].startTime : line.start,
+            end: line.rtl ? Math.max(...times) : end < line.letters.length ? line.letters[end].startTime : line.end,
             width: last.offset + last.glyph.width,
             letters,
             rtl: line.rtl,

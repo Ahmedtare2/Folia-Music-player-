@@ -15,7 +15,7 @@ import fontUrl from './fonts/fusion-pixel-10px.fpx?url';
 import { Grid } from './grid';
 import { keywordTones, type Tones } from './keywords';
 import { lyricLayer } from './lyricLayer';
-import { clearLyrics, type GlyphFallback, layoutLyrics, pixelFont, planLyrics, prepareLyrics } from './lyrics';
+import { BANNER_SCALE, clearLyrics, type GlyphFallback, layoutLyrics, pixelFont, planLyrics, prepareLyrics, type WordFallback } from './lyrics';
 import { createMood, lyricCues, REST } from './mood';
 import { createPet, type Doing, type TrickId } from './pet';
 import { drawScene } from './scenes';
@@ -77,12 +77,41 @@ export function canvasGlyphs(): GlyphFallback {
 }
 
 
+/**
+ * Draws a whole word with the page's own font, at the banner's resolution, and hands it back as a picture. A word is
+ * the unit because the letters of Arabic join: drawn a cell at a time, each keeps its own bearings and the joins come
+ * apart, and a 14-row grid smears the curves into blocks.
+ */
+export function canvasWords(): WordFallback {
+    return (text, rows) => {
+        if (rows < 4) return null;
+        const height = rows * BANNER_SCALE;
+        const canvas = document.createElement('canvas');
+        const measure = canvas.getContext('2d');
+        if (!measure) return null;
+        const font = `600 ${Math.max(8, Math.round(height * 0.78))}px sans-serif`;
+        measure.font = font;
+        const width = Math.max(1, Math.min(2048, Math.ceil(measure.measureText(text).width) + BANNER_SCALE));
+        const cells = Math.ceil(width / BANNER_SCALE);
+        canvas.width = cells * BANNER_SCALE;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        // Sizing the canvas reset its state: set the font again before drawing.
+        ctx.font = font;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#fff';
+        ctx.fillText(text, 0, Math.round(height * 0.74));
+        return { width: cells, pixels: [], image: canvas };
+    };
+}
+
 export async function createRuntime(host: HTMLDivElement, song: Song, signal: AbortSignal, read: () => RuntimeProps) {
     const [pixi, bytes] = await Promise.all([loadPixi(), fetch(fontUrl, { signal }).then((response) => {
         if (!response.ok) throw new Error(`Tune: font ${response.status}`);
         return response.arrayBuffer();
     })]);
-    const font = pixelFont(bytes, canvasGlyphs());
+    const font = pixelFont(bytes, canvasGlyphs(), canvasWords());
     const resolution = Math.min(2, window.devicePixelRatio || 1);
     const options = { backgroundAlpha: 0, antialias: false, useBackBuffer: false, powerPreference: 'high-performance', resolution, autoDensity: false } as const;
     const context = await makePixiContext(pixi, options, signal);

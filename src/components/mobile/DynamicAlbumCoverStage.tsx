@@ -160,7 +160,7 @@ export const DynamicAlbumCoverStage: React.FC<DynamicAlbumCoverStageProps> = Rea
             data-dynamic-enabled={enabled ? 'true' : 'false'}
             data-dynamic-intensity={motionProfile.effectiveIntensity}
             data-dynamic-animating={motionProfile.shouldAnimate ? 'true' : 'false'}
-            className="relative flex w-full max-w-[min(80vw,356px)] landscape:max-w-[min(46vh,220px)] shrink-0 flex-col items-center justify-center"
+            className="relative flex w-full max-w-[min(80vw,356px)] landscape:max-w-[min(66vh,560px)] shrink-0 flex-col items-center justify-center"
         >
             <style>{KEYFRAMES_CSS}</style>
 

@@ -1,12 +1,12 @@
 import type * as Pixi from 'pixi.js';
 import type { Tones } from './keywords';
-import type { Banner, LyricLayout } from './lyrics';
+import { BANNER_SCALE, type Banner, type LyricLayout } from './lyrics';
 
 // Lyric banners as sprites over the character grid. The grid only redraws at the scene's frame rate and moves
 // in whole cells; banners slide at fractional positions on every display frame, so the drift reads smoothly.
 // A banner is painted in its real colours (ink, keyword colours) with whole opaque pixels and sampled nearest, so a
 // keyword's edges stay as crisp as the rest; only the not-yet-sung part fades, by the sprite's alpha.
-const SCALE = 4;
+const SCALE = BANNER_SCALE;
 
 type Slot = { item: Banner; sung: Pixi.Sprite; rest: Pixi.Sprite; base: Pixi.Texture; used: boolean };
 
@@ -25,6 +25,22 @@ function paintBanner(item: Banner, height: number, weight: number, tones: Tones)
     const extend = Math.round(weight * SCALE);
     item.letters.forEach((letter, i) => {
         if (colors) ctx.fillStyle = css(colors[i]);
+        // A word the page's own font drew (Arabic, whose letters join) goes down at the banner's resolution, tinted
+        // to the ink or the keyword's colour, so its curves and its joins survive.
+        if (letter.glyph.image) {
+            const tinted = document.createElement('canvas');
+            tinted.width = Math.max(1, Math.round(letter.glyph.width * SCALE));
+            tinted.height = Math.max(1, rows * SCALE);
+            const paint = tinted.getContext('2d');
+            if (paint) {
+                paint.drawImage(letter.glyph.image, 0, 0);
+                paint.globalCompositeOperation = 'source-in';
+                paint.fillStyle = css(colors?.[i] ?? tones.ink);
+                paint.fillRect(0, 0, tinted.width, tinted.height);
+                ctx.drawImage(tinted, letter.offset * SCALE, 0);
+            }
+            return;
+        }
         const on = new Set<string>();
         const bits: [number, number][] = [];
         for (const [x, row, block] of letter.glyph.pixels) {
