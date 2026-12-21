@@ -43,6 +43,7 @@ import { hasFoliaAndroidBridge, prestageAndroidSafAudioTracks } from './android/
 import { scanAndroidDirectoryTree } from './android/foliaAndroidBridge';
 import { isAndroidNativeApp } from '../utils/platform';
 import {
+    createAndroidSafDirectoryHandle,
     createAndroidSafFileHandle,
     createLightweightStatFile,
     ensureLoadedSafFile,
@@ -2006,7 +2007,7 @@ async function importFolderContents(
                 || (song.filePath && song.filePath.startsWith(`${rootFolderName}/`))
             );
             const previousSnapshot = await getLocalLibrarySnapshot(rootFolderName);
-            const diffPlan = await collectImportDiffPlan(
+            let diffPlan = await collectImportDiffPlan(
                 rootFolderName,
                 dirHandle,
                 existingRootSongs,
@@ -2020,7 +2021,31 @@ async function importFolderContents(
                     const entries = safHandle.treeUri
                         ? await scanAndroidDirectoryTree(safHandle.treeUri, safHandle.documentId)
                         : [];
-                    window.alert(`Import diagnostics\nFolder: ${rootFolderName}\nKind: ${isAndroidSafDirectoryHandle(dirHandle) ? 'SAF' : 'web'}\nTree: ${safHandle.treeUri ?? 'none'}\nNative scan entries: ${entries.length}\nRelevant files: ${diffPlan.relevantFileCount}\nTotal audio: ${diffPlan.totalAudioFiles}`);
+                    // The native scan lists the folder itself; if walking the handle found nothing, import from that list directly.
+                    const scannedAudio = entries.filter(entry => getSnapshotFileKind(String(entry.name ?? '')) === 'audio').length;
+                    if (scannedAudio > 0 && safHandle.treeUri) {
+                        const flatHandle = createAndroidSafDirectoryHandle({
+                            name: rootFolderName,
+                            treeUri: safHandle.treeUri,
+                            documentId: safHandle.documentId || '',
+                            virtualEntries: entries,
+                        });
+                        const fallbackPlan = await collectImportDiffPlan(
+                            rootFolderName,
+                            flatHandle,
+                            existingRootSongs,
+                            previousSnapshot,
+                            useLyricSettingsStore.getState().localLyricFormatOrder,
+                        );
+                        if (fallbackPlan.relevantFileCount > 0) {
+                            diffPlan = fallbackPlan;
+                            try { window.alert(`Used the native folder list instead of the folder walk (${fallbackPlan.relevantFileCount} audio files found).`); } catch { /* no alert */ }
+                        }
+                    }
+                    const audioByName = entries.filter(entry => getSnapshotFileKind(String(entry.name ?? '')) === 'audio').length;
+                    const directories = entries.filter(entry => entry.kind === 'directory').length;
+                    const sample = entries.slice(0, 6).map(entry => `${String(entry.name ?? '?')}[${String(entry.kind ?? '?')}]`).join(', ');
+                    window.alert(`Import diagnostics\nFolder: ${rootFolderName}\nKind: ${isAndroidSafDirectoryHandle(dirHandle) ? 'SAF' : 'web'}\nTree: ${safHandle.treeUri ?? 'none'}\nNative scan entries: ${entries.length} (dirs ${directories})\nAudio by name: ${audioByName}\nRelevant files: ${diffPlan.relevantFileCount}\nTotal audio: ${diffPlan.totalAudioFiles}\nSample: ${sample}`);
                 } catch (diagnosticError) {
                     try { window.alert(`Import diagnostics failed: ${(diagnosticError as Error)?.message ?? String(diagnosticError)}`); } catch { /* no alert */ }
                 }
