@@ -205,10 +205,17 @@ export type FoliaVideoEncoderInfo = {
 };
 
 export interface FoliaNativeBridgePluginContract {
-    addListener?: (
-        eventName: 'directoryScanChunk',
-        listenerFunc: (event: { scanId?: string; entries?: FoliaSafEntryDescriptor[] }) => void,
-    ) => Promise<{ remove: () => Promise<void> }>;
+    addListener?: {
+        (
+            eventName: 'directoryScanChunk',
+            listenerFunc: (event: { scanId?: string; entries?: FoliaSafEntryDescriptor[] }) => void,
+        ): Promise<{ remove: () => Promise<void> }> | { remove: () => Promise<void> };
+        (
+            eventName: 'mediaAction' | 'displayRefreshRateChanged' | 'playbackClockAnchor',
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            listenerFunc: (event: any) => void,
+        ): Promise<{ remove: () => Promise<void> }> | { remove: () => Promise<void> };
+    };
     pickDirectory?: () => Promise<FoliaSafPickedDirectory | { cancelled?: boolean }>;
     pickAudioFiles?: (options?: { mimeType?: string }) => Promise<FoliaSafPickedFilesResult | { cancelled?: boolean }>;
     fetchLyricProxy?: (options: {
@@ -350,11 +357,7 @@ export interface FoliaNativeBridgePluginContract {
     getPlaybackPosition?: () => Promise<FoliaNativePlaybackClockAnchor & { ok: boolean }>;
     setEqProcessorSettings?: (options: { enabled: boolean; gainsDb: number[]; preampDb: number; limiterEnabled: boolean }) => Promise<{ ok: boolean }>;
     getEqProcessorStatus?: () => Promise<FoliaNativeEqStatus & { ok: boolean }>;
-    addListener?: (
-        eventName: 'mediaAction' | 'displayRefreshRateChanged' | 'playbackClockAnchor' | 'directoryScanChunk',
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        listenerFunc: (event: any) => void,
-    ) => Promise<{ remove: () => Promise<void> }> | { remove: () => Promise<void> };
+
 }
 
 /** What the native EQ reports about itself while ExoPlayer plays through it. */
