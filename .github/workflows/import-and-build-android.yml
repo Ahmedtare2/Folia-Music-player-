@@ -6,12 +6,6 @@ on:
       - 'folia-android-source.zip'
       - '.github/workflows/import-and-build-android.yml'
   workflow_dispatch:
-    inputs:
-      require_release_signing:
-        description: 'Require release signing secrets and fail if ANDROID_KEYSTORE_* secrets are not configured'
-        required: false
-        default: 'true'
-        type: string
 
 permissions:
   contents: write
@@ -812,10 +806,7 @@ jobs:
       - name: Install npm dependencies
         run: |
           set -euo pipefail
-          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-          if [[ ! -f "node_modules/@capacitor/android/capacitor/build.gradle" ]]; then
-            npm install --no-save --no-audit --no-fund @capacitor/core@8.5.2 @capacitor/android@8.5.2 @capacitor/cli@8.5.2
-          fi
+          npm ci --no-audit --no-fund
           test -f node_modules/@capacitor/android/capacitor/build.gradle
 
       - name: Run TypeScript typecheck and Android / Arabic / Mobile unit tests
@@ -833,7 +824,9 @@ jobs:
             test/unit/playback/currentSongLibraryRoutes.test.ts \
             test/unit/lyrics/lrclibProvider.test.ts \
             test/unit/lyrics/sourcePriority.test.ts \
-            test/unit/onlineMusic/omniArchitecture.test.ts
+            test/unit/onlineMusic/omniArchitecture.test.ts \
+            test/unit/services/androidSafScanBridge.test.ts
+          ./node_modules/.bin/vitest run -c vitest.config.ts test/formal/androidSafScanBridge.model.test.ts
 
       - name: Build production Android web bundle and sync Capacitor Android project
         run: |
@@ -855,6 +848,13 @@ jobs:
             }
             console.log("Verified production Capacitor config:", JSON.stringify(cfg.server));
           '
+
+      - name: Run Android JVM unit tests
+        working-directory: ./android
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest --stacktrace --no-daemon
 
       - name: Build Diagnostic Android Debug APK with Gradle
         working-directory: ./android
@@ -942,46 +942,31 @@ jobs:
           [[ -z "${ANDROID_KEY_ALIAS:-}" ]] && MISSING_SECRETS+=("ANDROID_KEY_ALIAS")
           [[ -z "${ANDROID_KEY_PASSWORD:-}" ]] && MISSING_SECRETS+=("ANDROID_KEY_PASSWORD")
 
-          if (( ${#MISSING_SECRETS[@]} == 0 )); then
-            printf "%s" "${ANDROID_KEYSTORE_BASE64}" | tr -d '\r\n ' | base64 -d > "${KEYSTORE_FILE}"
-            chmod 600 "${KEYSTORE_FILE}"
-
-            if [[ ! -s "${KEYSTORE_FILE}" ]]; then
-              echo "::error::Decoded keystore file at ${KEYSTORE_FILE} is empty. Verify that ANDROID_KEYSTORE_BASE64 contains valid Base64-encoded keystore bytes."
-              exit 1
-            fi
-
-            if ! keytool -list -keystore "${KEYSTORE_FILE}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" -alias "${ANDROID_KEY_ALIAS}" >/dev/null 2>&1; then
-              echo "::error::Keystore verification failed: keytool could not read alias '${ANDROID_KEY_ALIAS}' from ANDROID_KEYSTORE_BASE64 with the provided ANDROID_KEYSTORE_PASSWORD."
-              rm -f "${KEYSTORE_FILE}"
-              exit 1
-            fi
-
-            echo "FOLIA_UPLOAD_STORE_FILE=${KEYSTORE_FILE}" >> "${GITHUB_ENV}"
-            echo "FOLIA_UPLOAD_STORE_PASSWORD=${ANDROID_KEYSTORE_PASSWORD}" >> "${GITHUB_ENV}"
-            echo "FOLIA_UPLOAD_KEY_ALIAS=${ANDROID_KEY_ALIAS}" >> "${GITHUB_ENV}"
-            echo "FOLIA_UPLOAD_KEY_PASSWORD=${ANDROID_KEY_PASSWORD}" >> "${GITHUB_ENV}"
-            echo "Verified external release keystore and alias '${ANDROID_KEY_ALIAS}'."
-          else
-            echo "::warning::Repository signing secrets (${MISSING_SECRETS[*]}) are not configured in Settings -> Secrets and variables -> Actions. Generating a fallback release keystore in ${KEYSTORE_FILE} so the signed Release APK can still be built and installed on your phone."
-            FALLBACK_PASS="FoliaReleaseKey2026!"
-            FALLBACK_ALIAS="folia-release"
-            keytool -genkeypair -v \
-              -keystore "${KEYSTORE_FILE}" \
-              -storetype PKCS12 \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -alias "${FALLBACK_ALIAS}" \
-              -storepass "${FALLBACK_PASS}" \
-              -keypass "${FALLBACK_PASS}" \
-              -dname "CN=Folia Music Player, OU=Mobile, O=Folia, L=Cairo, S=Cairo, C=EG" >/dev/null 2>&1
-            chmod 600 "${KEYSTORE_FILE}"
-            echo "FOLIA_UPLOAD_STORE_FILE=${KEYSTORE_FILE}" >> "${GITHUB_ENV}"
-            echo "FOLIA_UPLOAD_STORE_PASSWORD=${FALLBACK_PASS}" >> "${GITHUB_ENV}"
-            echo "FOLIA_UPLOAD_KEY_ALIAS=${FALLBACK_ALIAS}" >> "${GITHUB_ENV}"
-            echo "FOLIA_UPLOAD_KEY_PASSWORD=${FALLBACK_PASS}" >> "${GITHUB_ENV}"
+          if (( ${#MISSING_SECRETS[@]} > 0 )); then
+            echo "::error::Production release signing is disabled because required GitHub Actions secrets are missing: ${MISSING_SECRETS[*]}. Configure a permanent keystore before publishing an update-compatible APK."
+            echo "The diagnostic Debug APK is still available from the earlier build step. No temporary signing key will be generated."
+            exit 1
           fi
+
+          printf "%s" "${ANDROID_KEYSTORE_BASE64}" | tr -d '\r\n ' | base64 -d > "${KEYSTORE_FILE}"
+          chmod 600 "${KEYSTORE_FILE}"
+
+          if [[ ! -s "${KEYSTORE_FILE}" ]]; then
+            echo "::error::Decoded keystore file at ${KEYSTORE_FILE} is empty. Verify that ANDROID_KEYSTORE_BASE64 contains valid Base64-encoded keystore bytes."
+            exit 1
+          fi
+
+          if ! keytool -list -keystore "${KEYSTORE_FILE}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" -alias "${ANDROID_KEY_ALIAS}" >/dev/null 2>&1; then
+            echo "::error::Keystore verification failed: keytool could not read alias '${ANDROID_KEY_ALIAS}' from ANDROID_KEYSTORE_BASE64 with the provided ANDROID_KEYSTORE_PASSWORD."
+            rm -f "${KEYSTORE_FILE}"
+            exit 1
+          fi
+
+          echo "FOLIA_UPLOAD_STORE_FILE=${KEYSTORE_FILE}" >> "${GITHUB_ENV}"
+          echo "FOLIA_UPLOAD_STORE_PASSWORD=${ANDROID_KEYSTORE_PASSWORD}" >> "${GITHUB_ENV}"
+          echo "FOLIA_UPLOAD_KEY_ALIAS=${ANDROID_KEY_ALIAS}" >> "${GITHUB_ENV}"
+          echo "FOLIA_UPLOAD_KEY_PASSWORD=${ANDROID_KEY_PASSWORD}" >> "${GITHUB_ENV}"
+          echo "Verified persistent release keystore and alias '${ANDROID_KEY_ALIAS}'."
 
       - name: Build Optimized & Signed Android Release APK with Gradle
         working-directory: ./android
@@ -1009,11 +994,11 @@ jobs:
 
           echo "=== Verifying APK cryptographic signature (v1/v2/v3) with apksigner ==="
           APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)"
-          if [[ -n "${APKSIGNER}" && -x "${APKSIGNER}" ]]; then
-            "${APKSIGNER}" verify --verbose --print-certs "${RELEASE_APK}"
-          else
-            jarsigner -verify -verbose -certs "${RELEASE_APK}" >/dev/null
+          if [[ -z "${APKSIGNER}" || ! -x "${APKSIGNER}" ]]; then
+            echo "::error::Android Build Tools apksigner was not found; refusing to publish an APK without verifying modern APK signatures."
+            exit 1
           fi
+          "${APKSIGNER}" verify --verbose --print-certs "${RELEASE_APK}"
 
           RELEASE_ARTIFACT_DIR="/tmp/folia-release-apk-artifact"
           rm -rf "${RELEASE_ARTIFACT_DIR}"
@@ -1056,8 +1041,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f apk-output/
           if ! git diff --cached --quiet; then
-            git commit -m "chore(android): publish signed release ${RELEASE_APK_FILENAME} in apk-output/ [skip ci]" || true
-            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::Could not push apk-output/ to branch."
+            git commit -m "chore(android): publish signed release ${RELEASE_APK_FILENAME} in apk-output/ [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
           # 2. Publish/update GitHub Release ('android-release-latest') with both Release and Debug .apk attached
@@ -1068,11 +1053,11 @@ jobs:
             UPLOAD_FILES+=("/tmp/folia-apk-artifact/${DEBUG_APK_FILENAME}")
           fi
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            gh release upload "${RELEASE_TAG}" "${UPLOAD_FILES[@]}" --clobber || true
+            gh release upload "${RELEASE_TAG}" "${UPLOAD_FILES[@]}" --clobber
           else
             gh release create "${RELEASE_TAG}" "${UPLOAD_FILES[@]}" \
               --title "Folia Android Production Release APK (v${VERSION})" \
-              --notes "Optimized, R8-minified, and cryptographically signed Android production release APK from commit ${GITHUB_SHA}. Tap **${RELEASE_APK_FILENAME}** under Assets to download and install directly on your Android phone." || true
+              --notes "Optimized, R8-minified, and cryptographically signed Android production release APK from commit ${GITHUB_SHA}. Tap **${RELEASE_APK_FILENAME}** under Assets to download and install directly on your Android phone."
           fi
 
           RELEASE_DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${RELEASE_APK_FILENAME}"
