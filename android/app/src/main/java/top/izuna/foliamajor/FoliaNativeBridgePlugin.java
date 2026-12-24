@@ -45,18 +45,17 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.UUID;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
 import org.json.JSONArray;
@@ -81,6 +80,7 @@ public class FoliaNativeBridgePlugin extends Plugin {
     private final ExecutorService exportExecutor = Executors.newSingleThreadExecutor();
     private final java.util.HashMap<String, FoliaVideoExporter> videoExporters = new java.util.HashMap<>();
     private final ExecutorService ioExecutor = Executors.newFixedThreadPool(4);
+    private final Map<String, AtomicBoolean> activeSafScans = new ConcurrentHashMap<>();
 
     public static final String MEDIA_CACHE_ROOT_DIR = "folia_media_cache";
     public static final String LEGACY_MEDIA_CACHE_ROOT_DIR = "media_cache";
@@ -196,21 +196,6 @@ public class FoliaNativeBridgePlugin extends Plugin {
         instance.notifyListeners("displayRefreshRateChanged", data, true);
     }
 
-    private static boolean isAllowedLyricProxyHost(@Nullable String hostname) {
-        if (hostname == null || hostname.isEmpty()) return false;
-        String host = hostname.toLowerCase(Locale.ROOT);
-        return "qq.com".equals(host)
-            || host.endsWith(".qq.com")
-            || "y.gtimg.cn".equals(host)
-            || "kugou.com".equals(host)
-            || host.endsWith(".kugou.com")
-            || "kgimg.com".equals(host)
-            || host.endsWith(".kgimg.com")
-            || "api.amll.dev".equals(host)
-            || "163.com".equals(host)
-            || host.endsWith(".163.com")
-            || "lrclib.net".equals(host);
-    }
 
     /**
      * Native HTTP/HTTPS relay for online lyric providers (matching Electron's proxyLyricRequest in
@@ -224,95 +209,143 @@ public class FoliaNativeBridgePlugin extends Plugin {
             call.reject("Missing url parameter");
             return;
         }
-        final String method = call.getString("method", "GET");
+        final String requestedMethod = call.getString("method", "GET");
+        final String method = requestedMethod == null ? "GET" : requestedMethod.trim().toUpperCase(Locale.ROOT);
+        if (!"GET".equals(method) && !"POST".equals(method)) {
+            call.reject("Native lyric proxy only supports GET and POST requests.");
+            return;
+        }
         final JSObject reqHeaders = call.getObject("headers", new JSObject());
         final String reqBody = call.getString("body");
+        final byte[] initialBodyBytes = reqBody == null ? new byte[0] : reqBody.getBytes(StandardCharsets.UTF_8);
+        if (initialBodyBytes.length > FoliaLyricProxyPolicy.MAX_REQUEST_BODY_BYTES) {
+            call.reject("Lyric proxy request body exceeds the 64 KiB limit.");
+            return;
+        }
         final Integer timeoutParam = call.getInt("timeoutMs", 8000);
         final int timeoutMs = Math.max(1500, Math.min(15000, timeoutParam != null ? timeoutParam : 8000));
 
         ioExecutor.execute(() -> {
             HttpURLConnection conn = null;
             try {
-                URL targetUrl = new URL(targetUrlStr.trim());
-                String host = targetUrl.getHost();
-                if (!isAllowedLyricProxyHost(host)) {
-                    call.reject("Forbidden lyric proxy host: " + host);
-                    return;
-                }
+                URL currentUrl = FoliaLyricProxyPolicy.parseAndValidate(targetUrlStr.trim());
+                String currentMethod = method;
+                byte[] currentBody = initialBodyBytes.length > 0 ? initialBodyBytes : null;
+                boolean forwardSensitiveHeaders = true;
+                int redirectCount = 0;
+                int status;
+                String statusText;
+                String bodyText;
+                JSObject respHeaders;
 
-                conn = (HttpURLConnection) targetUrl.openConnection();
-                conn.setInstanceFollowRedirects(true);
-                conn.setConnectTimeout(timeoutMs);
-                conn.setReadTimeout(timeoutMs);
-                String upperMethod = method != null ? method.toUpperCase(Locale.ROOT) : "GET";
-                conn.setRequestMethod(upperMethod);
+                while (true) {
+                    conn = (HttpURLConnection) currentUrl.openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(timeoutMs);
+                    conn.setReadTimeout(timeoutMs);
+                    conn.setRequestMethod(currentMethod);
+                    conn.setRequestProperty("Accept-Encoding", "gzip, deflate");
 
-                if (reqHeaders != null) {
-                    Iterator<String> keys = reqHeaders.keys();
-                    while (keys.hasNext()) {
-                        String key = keys.next();
-                        if (key == null) continue;
-                        String lowerKey = key.toLowerCase(Locale.ROOT);
-                        if ("host".equals(lowerKey)
-                            || "connection".equals(lowerKey)
-                            || "content-length".equals(lowerKey)
-                            || "origin".equals(lowerKey)
-                            || "referer".equals(lowerKey)) {
-                            continue;
-                        }
-                        String val = reqHeaders.getString(key);
-                        if (val != null) {
-                            conn.setRequestProperty(key, val);
-                        }
-                    }
-                }
-                if (host != null && (host.equals("163.com") || host.endsWith(".163.com"))) {
-                    conn.setRequestProperty("Referer", "https://music.163.com");
-                }
-
-                if (reqBody != null && !reqBody.isEmpty() && ("POST".equals(upperMethod) || "PUT".equals(upperMethod))) {
-                    conn.setDoOutput(true);
-                    byte[] bodyBytes = reqBody.getBytes(StandardCharsets.UTF_8);
-                    conn.setFixedLengthStreamingMode(bodyBytes.length);
-                    try (OutputStream os = conn.getOutputStream()) {
-                        os.write(bodyBytes);
-                        os.flush();
-                    }
-                }
-
-                int status = conn.getResponseCode();
-                String statusText = conn.getResponseMessage();
-                InputStream rawStream = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
-                String bodyText = "";
-                if (rawStream != null) {
-                    String contentEncoding = conn.getContentEncoding();
-                    InputStream decodedStream = rawStream;
-                    if (contentEncoding != null) {
-                        String lowerEnc = contentEncoding.toLowerCase(Locale.ROOT);
-                        if (lowerEnc.contains("gzip")) {
-                            decodedStream = new GZIPInputStream(rawStream);
-                        } else if (lowerEnc.contains("deflate")) {
-                            decodedStream = new InflaterInputStream(rawStream);
+                    if (reqHeaders != null) {
+                        Iterator<String> keys = reqHeaders.keys();
+                        while (keys.hasNext()) {
+                            String key = keys.next();
+                            if (key == null) continue;
+                            String lowerKey = key.toLowerCase(Locale.ROOT);
+                            if ("host".equals(lowerKey)
+                                || "connection".equals(lowerKey)
+                                || "content-length".equals(lowerKey)
+                                || "origin".equals(lowerKey)
+                                || "referer".equals(lowerKey)
+                                || "accept-encoding".equals(lowerKey)) {
+                                continue;
+                            }
+                            if (!forwardSensitiveHeaders && !FoliaLyricProxyPolicy.isSafeRedirectHeader(lowerKey)) {
+                                continue;
+                            }
+                            String val = reqHeaders.getString(key);
+                            if (val != null) conn.setRequestProperty(key, val);
                         }
                     }
-                    try (InputStream in = decodedStream; ByteArrayOutputStream baos = new ByteArrayOutputStream(16384)) {
-                        byte[] buf = new byte[8192];
-                        int read;
-                        while ((read = in.read(buf)) != -1) {
-                            baos.write(buf, 0, read);
-                        }
-                        bodyText = new String(baos.toByteArray(), StandardCharsets.UTF_8);
+                    String host = currentUrl.getHost();
+                    if (host != null && (host.equalsIgnoreCase("163.com") || host.toLowerCase(Locale.ROOT).endsWith(".163.com"))) {
+                        conn.setRequestProperty("Referer", "https://music.163.com");
                     }
-                }
 
-                JSObject respHeaders = new JSObject();
-                Map<String, List<String>> headerFields = conn.getHeaderFields();
-                if (headerFields != null) {
-                    for (Map.Entry<String, List<String>> entry : headerFields.entrySet()) {
-                        if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
-                            respHeaders.put(entry.getKey().toLowerCase(Locale.ROOT), entry.getValue().get(0));
+                    if (currentBody != null && "POST".equals(currentMethod)) {
+                        conn.setDoOutput(true);
+                        conn.setFixedLengthStreamingMode(currentBody.length);
+                        try (OutputStream os = conn.getOutputStream()) {
+                            os.write(currentBody);
+                            os.flush();
                         }
                     }
+
+                    status = conn.getResponseCode();
+                    String location = conn.getHeaderField("Location");
+                    boolean redirectStatus = status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+                    if (redirectStatus && location != null && !location.trim().isEmpty()) {
+                        if (redirectCount >= FoliaLyricProxyPolicy.MAX_REDIRECTS) {
+                            throw new java.io.IOException("Lyric proxy exceeded the redirect limit.");
+                        }
+                        URL nextUrl = FoliaLyricProxyPolicy.resolveRedirect(currentUrl, location);
+                        if (!FoliaLyricProxyPolicy.isSameHost(currentUrl, nextUrl)) {
+                            forwardSensitiveHeaders = false;
+                            if ("POST".equals(currentMethod) && currentBody != null && (status == 307 || status == 308)) {
+                                throw new java.io.IOException("Cross-host POST redirects with a request body are not followed.");
+                            }
+                        }
+                        if ((status == 301 || status == 302 || status == 303) && "POST".equals(currentMethod)) {
+                            currentMethod = "GET";
+                            currentBody = null;
+                        }
+                        redirectCount += 1;
+                        conn.disconnect();
+                        conn = null;
+                        currentUrl = nextUrl;
+                        continue;
+                    }
+
+                    statusText = conn.getResponseMessage();
+                    InputStream rawStream = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+                    bodyText = "";
+                    if (conn.getContentLengthLong() > FoliaLyricProxyPolicy.MAX_RESPONSE_BYTES) {
+                        throw new java.io.IOException("Lyric proxy response exceeds the 12 MiB limit.");
+                    }
+                    if (rawStream != null) {
+                        String contentEncoding = conn.getContentEncoding();
+                        InputStream decodedStream = rawStream;
+                        if (contentEncoding != null) {
+                            String lowerEnc = contentEncoding.toLowerCase(Locale.ROOT);
+                            if (lowerEnc.contains("gzip")) {
+                                decodedStream = new GZIPInputStream(rawStream);
+                            } else if (lowerEnc.contains("deflate")) {
+                                decodedStream = new InflaterInputStream(rawStream);
+                            }
+                        }
+                        try (InputStream in = decodedStream; ByteArrayOutputStream baos = new ByteArrayOutputStream(16384)) {
+                            byte[] buf = new byte[8192];
+                            int read;
+                            while ((read = in.read(buf)) != -1) {
+                                if (baos.size() + read > FoliaLyricProxyPolicy.MAX_RESPONSE_BYTES) {
+                                    throw new java.io.IOException("Decoded lyric proxy response exceeds the 12 MiB limit.");
+                                }
+                                baos.write(buf, 0, read);
+                            }
+                            bodyText = new String(baos.toByteArray(), StandardCharsets.UTF_8);
+                        }
+                    }
+
+                    respHeaders = new JSObject();
+                    Map<String, List<String>> headerFields = conn.getHeaderFields();
+                    if (headerFields != null) {
+                        for (Map.Entry<String, List<String>> entry : headerFields.entrySet()) {
+                            if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
+                                respHeaders.put(entry.getKey().toLowerCase(Locale.ROOT), entry.getValue().get(0));
+                            }
+                        }
+                    }
+                    break;
                 }
 
                 JSObject result = new JSObject();
@@ -325,9 +358,7 @@ public class FoliaNativeBridgePlugin extends Plugin {
             } catch (Exception e) {
                 call.reject("Native lyric proxy request failed: " + e.getMessage(), e);
             } finally {
-                if (conn != null) {
-                    conn.disconnect();
-                }
+                if (conn != null) conn.disconnect();
             }
         });
     }
@@ -819,96 +850,62 @@ public class FoliaNativeBridgePlugin extends Plugin {
     public void scanDirectoryTree(PluginCall call) {
         final String rawTreeUri = call.getString("treeUri", "");
         final String rootDocIdParam = call.getString("documentId", "");
+        final String requestedScanId = call.getString("scanId", "");
+        final boolean streamChunks = requestedScanId != null && !requestedScanId.trim().isEmpty();
+        final String scanId = streamChunks ? requestedScanId.trim() : UUID.randomUUID().toString();
         if (rawTreeUri == null || rawTreeUri.isEmpty()) {
             JSObject empty = new JSObject();
             empty.put("entries", new JSArray());
+            empty.put("complete", true);
+            empty.put("cancelled", false);
+            empty.put("entryCount", 0);
             call.resolve(empty);
             return;
         }
 
         final Context context = getContext();
+        if (context == null) {
+            call.reject("Android context is unavailable while scanning the selected folder.");
+            return;
+        }
+        final AtomicBoolean cancelled = new AtomicBoolean(false);
+        activeSafScans.put(scanId, cancelled);
         ioExecutor.execute(() -> {
             try {
-                Uri treeUri = Uri.parse(rawTreeUri);
-                String rootDocId = (rootDocIdParam != null && !rootDocIdParam.isEmpty())
-                    ? rootDocIdParam
-                    : DocumentsContract.getTreeDocumentId(treeUri);
-
-                JSArray entries = new JSArray();
-                ContentResolver resolver = context.getContentResolver();
-                Set<String> visitedDocs = new HashSet<>();
-                Deque<FolderQueueItem> queue = new ArrayDeque<>();
-                queue.add(new FolderQueueItem(rootDocId, ""));
-
-                while (!queue.isEmpty()) {
-                    FolderQueueItem current = queue.removeFirst();
-                    if (current.documentId == null || !visitedDocs.add(current.documentId)) {
-                        continue;
-                    }
-
-                    Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, current.documentId);
-                    try (Cursor cursor = resolver.query(childrenUri, TREE_PROJECTION, null, null, null)) {
-                        if (cursor == null) continue;
-                        while (cursor.moveToNext()) {
-                            String docId = cursor.getString(0);
-                            String name = cursor.getString(1);
-                            String mimeType = cursor.getString(2);
-                            long size = cursor.isNull(3) ? 0L : cursor.getLong(3);
-                            long lastModified = cursor.isNull(4) ? 0L : cursor.getLong(4);
-
-                            if (docId == null || name == null || name.isEmpty()) {
-                                continue;
-                            }
-
-                            String relPath = current.relativePrefix.isEmpty()
-                                ? name
-                                : (current.relativePrefix + "/" + name);
-                            boolean isDirectory = DocumentsContract.Document.MIME_TYPE_DIR.equals(mimeType);
-                            Uri contentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId);
-
-                            if (isDirectory) {
-                                JSObject dirEntry = new JSObject();
-                                dirEntry.put("name", name);
-                                dirEntry.put("relativePath", relPath);
-                                dirEntry.put("kind", "directory");
-                                dirEntry.put("documentId", docId);
-                                dirEntry.put("contentUri", contentUri.toString());
-                                dirEntry.put("mimeType", mimeType);
-                                dirEntry.put("size", 0);
-                                dirEntry.put("lastModified", lastModified);
-                                entries.put(dirEntry);
-
-                                if (!".foliaignore".equalsIgnoreCase(name)) {
-                                    queue.addLast(new FolderQueueItem(docId, relPath));
-                                }
-                            } else if (isRelevantMusicOrLyricOrCoverFile(name)) {
-                                if (size > 0L) {
-                                    FoliaSafStreamHandler.cacheResolvedSize(contentUri.toString(), size);
-                                }
-                                JSObject fileEntry = new JSObject();
-                                fileEntry.put("name", name);
-                                fileEntry.put("relativePath", relPath);
-                                fileEntry.put("kind", "file");
-                                fileEntry.put("documentId", docId);
-                                fileEntry.put("contentUri", contentUri.toString());
-                                fileEntry.put("mimeType", mimeType != null ? mimeType : "application/octet-stream");
-                                fileEntry.put("size", size);
-                                fileEntry.put("lastModified", lastModified);
-                                entries.put(fileEntry);
-                            }
-                        }
-                    } catch (Exception ignored) {
-                        // Skip unreadable subdirectory and continue scanning.
-                    }
-                }
-
-                JSObject result = new JSObject();
-                result.put("entries", entries);
+                JSObject result = FoliaSafDirectoryScanner.scan(
+                    context,
+                    rawTreeUri,
+                    rootDocIdParam,
+                    scanId,
+                    streamChunks,
+                    cancelled,
+                    this::dispatchSafScanChunk
+                );
                 call.resolve(result);
             } catch (Exception e) {
                 call.reject("Failed to scan SAF directory tree: " + e.getMessage(), e);
+            } finally {
+                activeSafScans.remove(scanId, cancelled);
             }
         });
+    }
+
+    private void dispatchSafScanChunk(String scanId, JSArray entries) {
+        JSObject event = new JSObject();
+        event.put("scanId", scanId);
+        event.put("entries", entries);
+        notifyListeners("directoryScanChunk", event, false);
+    }
+
+    @PluginMethod
+    public void cancelDirectoryTreeScan(PluginCall call) {
+        final String scanId = call.getString("scanId", "");
+        AtomicBoolean cancellation = scanId == null ? null : activeSafScans.get(scanId);
+        boolean accepted = cancellation != null && cancellation.compareAndSet(false, true);
+        JSObject result = new JSObject();
+        result.put("ok", true);
+        result.put("cancelled", accepted);
+        call.resolve(result);
     }
 
     @PluginMethod
@@ -2576,44 +2573,6 @@ public class FoliaNativeBridgePlugin extends Plugin {
         }
     }
 
-    private static boolean isRelevantMusicOrLyricOrCoverFile(String fileName) {
-        String lower = fileName.toLowerCase(Locale.ROOT);
-        if (".foliaignore".equals(lower)
-            || "cover.png".equals(lower)
-            || "cover.jpg".equals(lower)
-            || "cover.jpeg".equals(lower)) {
-            return true;
-        }
-        return lower.endsWith(".mp3")
-            || lower.endsWith(".flac")
-            || lower.endsWith(".m4a")
-            || lower.endsWith(".alac")
-            || lower.endsWith(".wav")
-            || lower.endsWith(".aif")
-            || lower.endsWith(".aiff")
-            || lower.endsWith(".caf")
-            || lower.endsWith(".ogg")
-            || lower.endsWith(".opus")
-            || lower.endsWith(".aac")
-            || lower.endsWith(".wma")
-            || lower.endsWith(".wv")
-            || lower.endsWith(".ape")
-            || lower.endsWith(".tta")
-            || lower.endsWith(".lrc")
-            || lower.endsWith(".vtt")
-            || lower.endsWith(".ttml")
-            || lower.endsWith(".qrc")
-            || lower.endsWith(".yrc")
-            || lower.endsWith(".krc")
-            || lower.endsWith(".fia")
-            || lower.endsWith(".mp4")
-            || lower.endsWith(".webm")
-            || lower.endsWith(".mkv")
-            || lower.endsWith(".m4v")
-            || lower.endsWith(".mov")
-            || lower.endsWith(".3gp");
-    }
-
     private static void persistReadPermissionQuietly(ContentResolver resolver, Uri uri) {
         try {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -2636,7 +2595,7 @@ public class FoliaNativeBridgePlugin extends Plugin {
         } catch (Exception ignored) {
             return null;
         }
-        if (displayName == null || displayName.isEmpty() || !isRelevantMusicOrLyricOrCoverFile(displayName)) {
+        if (displayName == null || displayName.isEmpty() || !FoliaSafDirectoryScanner.isRelevantMusicOrLyricOrCoverFile(displayName)) {
             return null;
         }
         String mimeType = resolver.getType(uri);
@@ -2668,13 +2627,4 @@ public class FoliaNativeBridgePlugin extends Plugin {
         return "Music";
     }
 
-    private static final class FolderQueueItem {
-        final String documentId;
-        final String relativePrefix;
-
-        FolderQueueItem(String documentId, String relativePrefix) {
-            this.documentId = documentId;
-            this.relativePrefix = relativePrefix;
-        }
-    }
 }

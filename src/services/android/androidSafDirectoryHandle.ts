@@ -9,6 +9,7 @@ import {
     readAndroidContentUriBytes,
     resolveAndroidRelativeFile,
     scanAndroidDirectoryTree,
+    cancelAndroidSafDirectoryTreeScans,
     type FoliaAndroidExtractedMetadata,
     type FoliaSafEntryDescriptor,
 } from './foliaAndroidBridge';
@@ -106,6 +107,7 @@ export const isAndroidSafDirectoryHandle = (handle: unknown): handle is AndroidS
 const sharedTreeEntriesCache = new Map<string, Promise<FoliaSafEntryDescriptor[]>>();
 
 export const invalidateAndroidSafTreeCache = (treeUri?: string): void => {
+    cancelAndroidSafDirectoryTreeScans(treeUri);
     if (!treeUri) {
         sharedTreeEntriesCache.clear();
         return;

@@ -27,6 +27,37 @@ def hasReleaseKeystore = (
     releaseKeyPassword != null
 )
 
+def packageJsonFile = new File(rootProject.projectDir.parentFile, 'package.json')
+if (!packageJsonFile.isFile()) {
+    throw new GradleException("Folia version source not found: ${packageJsonFile}")
+}
+def packageJson = new groovy.json.JsonSlurper().parse(packageJsonFile)
+def applicationVersion = packageJson.version?.toString()
+def semverMatcher = applicationVersion == null ? null : (applicationVersion =~ /^(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$/)
+if (semverMatcher == null || !semverMatcher.matches()) {
+    throw new GradleException("package.json version must be SemVer (A.B.C): ${applicationVersion}")
+}
+def versionMajor = semverMatcher[0][1].toInteger()
+def versionMinor = semverMatcher[0][2].toInteger()
+def versionPatch = semverMatcher[0][3].toInteger()
+if (versionMinor >= 1000 || versionPatch >= 1000) {
+    throw new GradleException("Folia Android versionCode supports minor and patch components below 1000: ${applicationVersion}")
+}
+// Android versionCode stays monotonic across app versions and repeated CI builds.
+// The final three digits are reserved for workflow runs; SemVer major supports values through 21.
+def ciBuildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+if (ciBuildNumber < 1 || ciBuildNumber > 999) {
+    throw new GradleException("GITHUB_RUN_NUMBER must be between 1 and 999 for Android versionCode generation; got ${ciBuildNumber}. Bump package.json version before continuing.")
+}
+def generatedVersionCode = (versionMajor * 100_000_000L) + (versionMinor * 100_000L) + (versionPatch * 1_000L) + ciBuildNumber
+if (generatedVersionCode > 2_147_483_647L) {
+    throw new GradleException("Generated Android versionCode exceeds the Play/Android limit: ${generatedVersionCode}. Bump strategy needs updating for this app version.")
+}
+def androidVersionCode = generatedVersionCode.toInteger()
+if (androidVersionCode < 1 || androidVersionCode > 2_147_483_647) {
+    throw new GradleException("Invalid FOLIA_VERSION_CODE: ${androidVersionCode}")
+}
+
 def requireReleaseSigning = (
     (project.hasProperty('requireReleaseSigning') && project.property('requireReleaseSigning').toString().toBoolean()) ||
     System.getenv('FOLIA_REQUIRE_RELEASE_SIGNING') == 'true'
@@ -39,8 +70,8 @@ android {
         applicationId "top.izuna.foliamajor"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "0.7.21+styles4"
+        versionCode androidVersionCode
+        versionName applicationVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -89,6 +120,15 @@ android {
 gradle.taskGraph.whenReady { taskGraph ->
     def runningReleaseTask = taskGraph.allTasks.any { task ->
         task.name.toLowerCase().contains('release')
+    }
+    def fallbackSigningAlias = releaseKeyAlias == 'folia-release'
+    def fallbackSigningPassword = releaseStorePassword == 'FoliaReleaseKey2026!'
+    if (runningReleaseTask && requireReleaseSigning && (fallbackSigningAlias || fallbackSigningPassword)) {
+        throw new GradleException(
+            "The temporary fallback signing identity is not permitted for production releases. " +
+            "Configure the persistent ANDROID_KEYSTORE_* GitHub Actions secrets using the keystore " +
+            "that must sign every future update."
+        )
     }
     if (runningReleaseTask && requireReleaseSigning && !hasReleaseKeystore) {
         throw new GradleException(

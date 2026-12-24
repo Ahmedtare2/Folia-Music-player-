@@ -1,4 +1,8 @@
 import { isAndroidNativeApp } from '../../utils/platform';
+import {
+    cancelAndroidSafDirectoryTreeScans as cancelAndroidSafDirectoryTreeScansCore,
+    scanAndroidDirectoryTree as scanAndroidDirectoryTreeCore,
+} from './androidSafDirectoryScan';
 
 // src/services/android/foliaAndroidBridge.ts
 // Typed interface and runtime bridge to the native Android Capacitor plugin (FoliaNativeBridgePlugin)
@@ -201,6 +205,10 @@ export type FoliaVideoEncoderInfo = {
 };
 
 export interface FoliaNativeBridgePluginContract {
+    addListener?: (
+        eventName: 'directoryScanChunk',
+        listenerFunc: (event: { scanId?: string; entries?: FoliaSafEntryDescriptor[] }) => void,
+    ) => Promise<{ remove: () => Promise<void> }>;
     pickDirectory?: () => Promise<FoliaSafPickedDirectory | { cancelled?: boolean }>;
     pickAudioFiles?: (options?: { mimeType?: string }) => Promise<FoliaSafPickedFilesResult | { cancelled?: boolean }>;
     fetchLyricProxy?: (options: {
@@ -244,7 +252,15 @@ export interface FoliaNativeBridgePluginContract {
         contentUri?: string;
     }) => Promise<FoliaPrestageSafAudioResult>;
     checkDirectoryPermission?: (options: { treeUri: string }) => Promise<{ granted: boolean; exists: boolean }>;
-    scanDirectoryTree?: (options: { treeUri: string; documentId?: string }) => Promise<{ entries: FoliaSafEntryDescriptor[] }>;
+    scanDirectoryTree?: (options: { treeUri: string; documentId?: string; scanId?: string }) => Promise<{
+        entries?: FoliaSafEntryDescriptor[];
+        scanId?: string;
+        complete?: boolean;
+        cancelled?: boolean;
+        entryCount?: number;
+        failedDirectories?: number;
+    }>;
+    cancelDirectoryTreeScan?: (options: { scanId: string }) => Promise<{ ok: boolean; cancelled?: boolean }>;
     resolveRelativeFile?: (options: { treeUri: string; relativePath: string }) => Promise<{ entry: FoliaSafEntryDescriptor | null }>;
     checkFileReadable?: (options: { contentUri: string; treeUri?: string }) => Promise<{ readable: boolean; size?: number; lastModified?: number }>;
     getVideoEncoderInfo?: () => Promise<FoliaVideoEncoderInfo>;
@@ -335,7 +351,7 @@ export interface FoliaNativeBridgePluginContract {
     setEqProcessorSettings?: (options: { enabled: boolean; gainsDb: number[]; preampDb: number; limiterEnabled: boolean }) => Promise<{ ok: boolean }>;
     getEqProcessorStatus?: () => Promise<FoliaNativeEqStatus & { ok: boolean }>;
     addListener?: (
-        eventName: 'mediaAction' | 'displayRefreshRateChanged' | 'playbackClockAnchor',
+        eventName: 'mediaAction' | 'displayRefreshRateChanged' | 'playbackClockAnchor' | 'directoryScanChunk',
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         listenerFunc: (event: any) => void,
     ) => Promise<{ remove: () => Promise<void> }> | { remove: () => Promise<void> };
@@ -575,15 +591,18 @@ export const checkAndroidDirectoryPermission = async (
     }
 };
 
+/** Cancels any active native SAF folder scans. */
+export const cancelAndroidSafDirectoryTreeScans = (treeUri?: string): void => {
+    cancelAndroidSafDirectoryTreeScansCore(getNativePlugin(), treeUri);
+};
+
+/** Scans an Android SAF folder using bounded native batches. */
 export const scanAndroidDirectoryTree = async (
     treeUri: string,
     documentId?: string,
-): Promise<FoliaSafEntryDescriptor[]> => {
-    const plugin = getNativePlugin();
-    if (!plugin?.scanDirectoryTree) return [];
-    const response = await plugin.scanDirectoryTree({ treeUri, documentId });
-    return Array.isArray(response?.entries) ? response.entries : [];
-};
+): Promise<FoliaSafEntryDescriptor[]> => (
+    scanAndroidDirectoryTreeCore(getNativePlugin(), treeUri, documentId)
+);
 
 export const resolveAndroidRelativeFile = async (
     treeUri: string,

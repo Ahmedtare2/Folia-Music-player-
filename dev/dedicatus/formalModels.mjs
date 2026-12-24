@@ -11,6 +11,11 @@
 /** @type {FormalModelEntry[]} */
 export const FORMAL_MODELS = [
     {
+        module: 'src/services/android/androidSafDirectoryScan.ts',
+        model: 'test/formal/androidSafScanBridge.model.test.ts',
+        invariants: '取消的扫描绝不返回部分曲库；原生结束后 promise 才结束；原生取消最多发一次；已开始的扫描在原生回复后最终结束',
+    },
+    {
         module: 'src/stores/useWallHandoffStore.ts',
         model: 'test/formal/wallHandoffStore.model.test.ts',
         invariants: '会话在就有计时器推着走、不在就没有；过期会话的回报不改状态；阶段只往前；开翻后起点不变；放着不管一定结束',

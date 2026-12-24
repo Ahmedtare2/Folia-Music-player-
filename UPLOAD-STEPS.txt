@@ -1,6 +1,7 @@
-Folia 0.8.4 rebase, first build.
+Folia Android source update — 0.8.4
 
-1. Rename this file to folia-android-source.zip (drop the -084 suffix).
-2. Upload it to the root of Ahmedtare2/Folia-Music-player-, replacing the old folia-android-source.zip.
-3. Commit. The Android workflow starts by itself.
-4. If the run goes red, download the log zip and send it to me. First build after a rebase usually needs one or two rounds of type errors fixed.
+1. Rename the supplied Folia-Android-Ready-To-Upload.zip file to folia-android-source.zip, then upload it to the repository root, replacing the old source ZIP.
+2. Commit the ZIP. The workflow imports it, runs the web/TypeScript checks, and builds the diagnostic Debug APK.
+3. Replace .github/workflows/import-and-build-android.yml with the separately supplied Folia-import-and-build-android.yml file. The active workflow is deliberately excluded from ZIP replacement.
+4. Configure the four permanent signing secrets described in PHONE_SETUP.md. Never use a generated per-run key for production updates.
+5. Run the workflow again. If the installed app was previously signed with a temporary per-run key, back up its data and reinstall the first APK signed with the permanent key.

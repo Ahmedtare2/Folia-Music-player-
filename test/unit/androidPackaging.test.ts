@@ -98,6 +98,11 @@ describe('Android Capacitor packaging & production release configuration', () =>
         expect(appBuildGradle).toContain('requireReleaseSigning');
         expect(appBuildGradle).toContain('FOLIA_UPLOAD_STORE_FILE');
         expect(appBuildGradle).toContain('ANDROID_KEYSTORE_PASSWORD');
+        expect(appBuildGradle).toContain("new File(rootProject.projectDir.parentFile, 'package.json')");
+        expect(appBuildGradle).toContain('versionCode androidVersionCode');
+        expect(appBuildGradle).toContain('versionName applicationVersion');
+        expect(appBuildGradle).toContain('GITHUB_RUN_NUMBER');
+        expect(appBuildGradle).toContain('temporary fallback signing identity is not permitted');
 
         // Verify ProGuard rules protect Capacitor plugins, Folia native classes, and WebView JS interfaces
         expect(proguardRules).toContain('com.getcapacitor.Plugin');
@@ -171,6 +176,12 @@ describe('Android Capacitor packaging & production release configuration', () =>
         expect(importYaml).toContain('ANDROID_KEYSTORE_PASSWORD');
         expect(importYaml).toContain('ANDROID_KEY_ALIAS');
         expect(importYaml).toContain('ANDROID_KEY_PASSWORD');
+        expect(importYaml).toContain('Production release signing is disabled');
+        expect(importYaml).not.toContain('FoliaReleaseKey2026!');
+        expect(importYaml).not.toContain('keytool -genkeypair');
+        expect(importYaml).toContain('npm ci --no-audit --no-fund');
+        expect(importYaml).not.toContain('npm ci --no-audit --no-fund || npm install');
+        expect(importYaml).toContain('refusing to publish an APK without verifying modern APK signatures');
 
         const phoneSetupMd = fs.readFileSync(phoneSetupPath, 'utf8');
         expect(phoneSetupMd).toContain('ANDROID_KEYSTORE_BASE64');

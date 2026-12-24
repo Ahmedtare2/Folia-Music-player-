@@ -238,6 +238,8 @@ export function cancelLocalLibraryScan(rootFolderName?: string): void {
             cancelledScanRoots.set(normalized, (cancelledScanRoots.get(normalized) || 0) + 1);
         }
     }
+    // Clearing the shared SAF cache also cancels the native directory traversal, not just the JS import epoch.
+    invalidateAndroidSafTreeCache();
     if (activeScanProgress && activeScanProgress.active) {
         const nextDetail: LocalMusicScanProgressDetail = {
             ...activeScanProgress,
@@ -949,6 +951,7 @@ async function buildSnapshotTree(
             childEntries.push(entry);
         }
     } catch (error) {
+        if ((error as Error)?.name === 'AbortError') throw error;
         // 根目录都列不出来：这不是「里面的文件被删光了」，整次扫描放弃，由调用方决定怎么说。
         if (currentPath === rootFolderName) {
             throw new LocalFolderUnavailableError(rootFolderName, 'unreadable', { cause: error });
@@ -1014,6 +1017,7 @@ async function buildSnapshotTree(
                 children.push(childResult.tree);
                 relevantFileCount += childResult.relevantFileCount;
             } catch (error) {
+                if ((error as Error)?.name === 'AbortError') throw error;
                 console.warn(`[LocalMusic][Import] Skip failed child directory "${childPath}":`, error);
                 // 和列不出内容的目录一样对待：留一支空的占位，它下面已有的歌保留。
                 notes.unreadablePaths.add(childPath);
@@ -1923,10 +1927,7 @@ export async function importFolder(expectedRootName?: string): Promise<LocalSong
         return await runLocalFolderMutation(() => importFolderContents(dirHandle, expectedRootName));
     } catch (error) {
         if ((error as Error).name === 'AbortError') return [];
-        // On a phone there is no console: say what failed so it can be reported.
-        if (isAndroidNativeApp()) {
-            try { window.alert(`Import failed: ${(error as Error)?.message ?? String(error)}`); } catch { /* no alert */ }
-        }
+        console.error('[LocalMusic][Import] Android folder import failed:', error);
         throw error;
     }
 }
@@ -2043,15 +2044,24 @@ async function importFolderContents(
                         );
                         if (fallbackPlan.relevantFileCount > 0) {
                             diffPlan = fallbackPlan;
-                            try { window.alert(`Used the native folder list instead of the folder walk (${fallbackPlan.relevantFileCount} audio files found).`); } catch { /* no alert */ }
+                            console.info(`[LocalMusic][Import] Used the native folder listing after the handle walk found no files (${fallbackPlan.relevantFileCount} relevant files).`);
                         }
                     }
                     const audioByName = entries.filter(entry => getSnapshotFileKind(String(entry.name ?? '')) === 'audio').length;
                     const directories = entries.filter(entry => entry.kind === 'directory').length;
-                    const sample = entries.slice(0, 6).map(entry => `${String(entry.name ?? '?')}[${String(entry.kind ?? '?')}]`).join(', ');
-                    window.alert(`Import diagnostics\nFolder: ${rootFolderName}\nKind: ${isAndroidSafDirectoryHandle(dirHandle) ? 'SAF' : 'web'}\nTree: ${safHandle.treeUri ?? 'none'}\nNative scan entries: ${entries.length} (dirs ${directories})\nAudio by name: ${audioByName}\nRelevant files: ${diffPlan.relevantFileCount}\nTotal audio: ${diffPlan.totalAudioFiles}\nSample: ${sample}`);
+                    console.info('[LocalMusic][Import] Native SAF fallback diagnostics:', {
+                        folder: rootFolderName,
+                        kind: isAndroidSafDirectoryHandle(dirHandle) ? 'SAF' : 'web',
+                        treeUri: safHandle.treeUri ?? null,
+                        entries: entries.length,
+                        directories,
+                        audioByName,
+                        relevantFiles: diffPlan.relevantFileCount,
+                        totalAudioFiles: diffPlan.totalAudioFiles,
+                    });
                 } catch (diagnosticError) {
-                    try { window.alert(`Import diagnostics failed: ${(diagnosticError as Error)?.message ?? String(diagnosticError)}`); } catch { /* no alert */ }
+                    console.warn('[LocalMusic][Import] Native SAF fallback diagnostics failed:', diagnosticError);
+                    throw diagnosticError;
                 }
             }
 
