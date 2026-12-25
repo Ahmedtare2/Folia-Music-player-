@@ -81,7 +81,7 @@ export const LocalSongMetadataMatchDialog = ({ song, assignment, isDaylight, onC
     const localCoverUrl = getLocalCoverAssetUrl(song.localCoverAssetId, 512);
     const requestIdRef = useRef(0);
     const { ask: askConfirm, dialog: confirmDialog } = useConfirmDialog(isDaylight);
-    const target = useMemo(() => buildLocalSongMetadataSearchTarget(song), [song, shown]);
+    const target = useMemo(() => buildLocalSongMetadataSearchTarget(song, shown ?? undefined), [song, shown]);
     const currentTitle = song.title;
     const currentArtist = (shown?.artists ?? song.importedMetadata.artistNames).join(', ') || t('localMusic.unknownArtist');
     const currentAlbum = (shown ? shown.album : song.importedMetadata.albumName) || t('localMusic.unknownAlbum');

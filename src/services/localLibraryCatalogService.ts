@@ -17,6 +17,7 @@ import { createLocalLibraryAssignment, resolveEntityNames } from './localLibrary
 import { assignImportedSongs } from './localLibraryImportCatalog';
 import { sanitizeLocalSongForStorage } from './repositories/localSongRepository';
 import { deleteUnreferencedLocalCoverAssets } from './localCoverAssetService';
+import { forgetOnlineMatch } from '../utils/localSongFieldPlan';
 import {
   updatePersistedLibraryIndexSongs,
   writeOfflineSavedLyricsForSong,
@@ -74,7 +75,7 @@ export const applyMatchedMetadata = async (
       if (!song) return undefined;
       if (options.skipIfMarkedPureMusic && song.markedPureMusic) return song;
       const updatedSong: LocalSong = { ...song, ...options.songPatch };
-      const assignmentOrigin = options.assignmentOrigin || 'auto-match';
+      const assignmentOrigin = options.assignmentOrigin || 'manual-match';
       if (metadata.source) {
         updatedSong.onlineMetadata = {
           source: metadata.source,
@@ -85,7 +86,7 @@ export const applyMatchedMetadata = async (
           album: cleanLocalLibraryName(metadata.album?.name)
             ? { id: metadata.album?.id, name: cleanLocalLibraryName(metadata.album?.name)! }
             : undefined,
-          coverUrl: metadata.coverUrl,
+          coverUrl: options.keepShownCover && updatedSong.useOnlineCover ? song.onlineMetadata?.coverUrl : metadata.coverUrl,
           matchMode: assignmentOrigin === 'manual-match' ? 'manual' : 'auto',
           matchedAt: Date.now(),
         };
@@ -167,6 +168,7 @@ export const applyManualMetadata = async (
 export const restoreImportedMetadata = async (
   songId: string,
   songPatch: Partial<LocalSong> = {},
+  options: { forgetOnlineMatch?: boolean } = {},
 ): Promise<LocalSong | undefined> => {
   const result = await appDatabase.transaction(
     'rw',
@@ -174,12 +176,14 @@ export const restoreImportedMetadata = async (
     async () => {
       const song = await appDatabase.local_music.get(songId);
       if (!song) return undefined;
-      const restored: LocalSong = {
+      const patched: LocalSong = {
         ...song,
         ...songPatch,
         title: song.importedMetadata.title,
         titleOrigin: 'import',
       };
+      // "Don't use online data" also forgets the stored online match.
+      const restored = options.forgetOnlineMatch && patched.onlineMetadata ? forgetOnlineMatch(patched, Date.now()) : patched;
       const entities = await appDatabase.local_library_entities.toArray();
       const current = await appDatabase.local_library_assignments.get(songId);
       const artistEntityIds = resolveEntityNames(

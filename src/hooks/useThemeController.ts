@@ -618,7 +618,8 @@ export function useThemeController({
         // When auto-switching song themes is enabled and this song has no cached theme yet,
         // derive a faithful theme directly from the song's album cover artwork if available.
         const candidateSongObj = typeof songOrId === 'object' ? (songOrId as SongResult) : null;
-        const songCoverCandidate = candidateSongObj?.album?.coverUrl || coverUrl || null;
+        // Only the song's own cover: the `coverUrl` prop can still belong to the previous song here.
+        const songCoverCandidate = candidateSongObj?.album?.coverUrl || null;
         if (songCoverCandidate && !isCustomThemePreferred) {
             void (async () => {
                 try {
@@ -630,7 +631,11 @@ export function useThemeController({
                         if (candidateSongObj) {
                             await saveToCache(`dual_theme_${getPlaybackSongKey(candidateSongObj)}`, autoCoverTheme);
                         }
-                        applyDualTheme(autoCoverTheme, { respectCustomPreference: true });
+                        // Playback may have moved on while the cover was being read.
+                        const latestSong = usePlaybackStore.getState().currentSong;
+                        if (candidateSongObj && latestSong && getPlaybackSongKey(latestSong) === getPlaybackSongKey(candidateSongObj)) {
+                            applyDualTheme(autoCoverTheme, { respectCustomPreference: true });
+                        }
                     }
                 } catch {
                     // Ignore background cover extraction failure

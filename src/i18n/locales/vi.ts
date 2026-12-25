@@ -1480,6 +1480,8 @@ export default {
       "visualizer-metaphor": { "title": "Hiệu ứng thị giác: Metaphor", "description": "Chuyển sang Metaphor, lời bài hát bằng mực tan chảy, halftone và hạt nhiễu, cắt cảnh dứt khoát giữa các máy quay" },
       "visualizer-hanabi": { "title": "Hiệu ứng thị giác: Hanabi", "description": "Chuyển sang PV lời pháo hoa Hanabi" },
       "visualizer-machi": { "title": "Hiệu ứng thị giác: Machi", "description": "Chuyển sang mô hình phố thu nhỏ Machi" },
+      "visualizer-filmgate": { "title": "Hiệu ứng thị giác: Filmgate", "description": "Chuyển sang hiệu ứng điện ảnh Filmgate" },
+      "visualizer-astral": { "title": "Hiệu ứng thị giác: Astral", "description": "Chuyển sang hiệu ứng mô hình thiên văn 3D Astral" },
       "desktop-toggle-remote-control": { "title": "Bật/tắt cửa sổ điều khiển", "description": "Mở hoặc đóng cửa sổ điều khiển" },
       "desktop-toggle-main-window-always-on-top": { "title": "Bật/tắt cửa sổ chính luôn trên cùng", "description": "Ghim hoặc bỏ ghim cửa sổ chính lên trên các cửa sổ khác" },
       "background-monet-full-overlay": { "title": "Nền: Phủ toàn màn hình Monet", "description": "Chuyển nền sang bố cục phủ toàn màn hình Monet" },
@@ -2722,6 +2724,7 @@ export default {
   "lyricProvider": {
     "netease": "NetEase Cloud Music",
     "amll": "AMLLDB",
+    "lrclib": "LRCLIB",
     "qq": "QQ Music",
     "kugou": "Kugou Music",
   },

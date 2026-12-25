@@ -898,7 +898,7 @@ describe('localMusicService', () => {
             expect(deleteLocalSong).not.toHaveBeenCalled();
             expect(saveLocalLibrarySnapshot).not.toHaveBeenCalled();
             expect(saveDirHandles).not.toHaveBeenCalled();
-            expect(removeDeletedLocalSongsFromFoliaPlaylists).not.toHaveBeenCalled();
+            expect(deleteLocalSongs).not.toHaveBeenCalled();
             const message = useStatusMessageStore.getState().message;
             expect(message).toMatchObject({ type: 'error' });
             expect(message?.text).toContain('“Music”');
@@ -929,7 +929,7 @@ describe('localMusicService', () => {
             const result = await resyncFolder('Music');
 
             expect(deleteLocalSong).not.toHaveBeenCalled();
-            expect(removeDeletedLocalSongsFromFoliaPlaylists).not.toHaveBeenCalled();
+            expect(deleteLocalSongs).not.toHaveBeenCalled();
             expect(result?.map(song => song.id).sort()).toEqual(songs.map(song => song.id).sort());
             const saved = vi.mocked(saveLocalLibrarySnapshot).mock.calls.at(-1)?.[0] as LocalLibrarySnapshot;
             expect(flattenPaths(saved)).toEqual(flattenPaths(snapshot));
@@ -960,7 +960,7 @@ describe('localMusicService', () => {
 
             const result = await resyncFolder('Music');
 
-            expect(vi.mocked(deleteLocalSong).mock.calls.map(call => call[0])).toEqual([sibling.id]);
+            expect(vi.mocked(deleteLocalSongs).mock.calls.flatMap(call => call[0])).toEqual([sibling.id]);
             expect(result?.map(song => song.filePath)).toEqual(['Music/Disc 2/Track 02.mp3']);
         });
 
@@ -978,7 +978,7 @@ describe('localMusicService', () => {
 
             await resyncFolder('Music');
 
-            expect(vi.mocked(deleteLocalSong).mock.calls.map(call => call[0])).toEqual([inDisc10.id]);
+            expect(vi.mocked(deleteLocalSongs).mock.calls.flatMap(call => call[0])).toEqual([inDisc10.id]);
         });
 
         it('does not delete when a readable root yields no file at all while the library has songs for it', async () => {
@@ -1003,7 +1003,7 @@ describe('localMusicService', () => {
 
             await resyncFolder('Music');
 
-            expect(vi.mocked(deleteLocalSong).mock.calls.map(call => call[0]).sort()).toEqual(songs.map(song => song.id).sort());
+            expect(vi.mocked(deleteLocalSongs).mock.calls.flatMap(call => call[0]).sort()).toEqual(songs.map(song => song.id).sort());
         });
 
         it('still deletes the song of a file that is really gone, and drops it from the playlists', async () => {
@@ -1016,7 +1016,7 @@ describe('localMusicService', () => {
 
             const result = await resyncFolder('Music');
 
-            expect(vi.mocked(deleteLocalSong).mock.calls.map(call => call[0])).toEqual([gone.id]);
+            expect(vi.mocked(deleteLocalSongs).mock.calls.flatMap(call => call[0])).toEqual([gone.id]);
             expect(removeDeletedLocalSongsFromFoliaPlaylists).toHaveBeenCalledWith([gone.id]);
             expect(result?.map(song => song.filePath)).toEqual(['Music/Disc 1/Track 01.mp3']);
             expect(saveLocalLibrarySnapshot).toHaveBeenCalledTimes(1);

@@ -11,6 +11,7 @@ import { createSafeObjectUrl } from '../utils/blobGuards';
 import { repairFlacMetadata } from '../utils/flacMetadataRepair';
 import { resolveExplicitFileTimedLyricFormat, type ExplicitFileTimedLyricFormat } from '../utils/lyrics/formatDetection';
 import { applyMatchedMetadata } from './localLibraryCatalogService';
+import { handleLocalSongFilesChanged } from './localMetadataFill';
 import { buildLyricSearchQuery } from '../utils/lyrics/searchQuery';
 import { buildLocalSongLyricMatchContext, shouldRefreshLocalSongLyricsFromMetadata } from '../utils/lyrics/localSongMatchContext';
 import {
@@ -77,6 +78,8 @@ interface ImportPreparationMetrics {
 }
 
 interface FileEntryForImport {
+    // New or rewritten audio file (not one re-read only because the parser version changed).
+    audioFileChanged?: boolean;
     handle: FileSystemFileHandle;
     file: File;
     folderName: string;
@@ -1294,6 +1297,9 @@ async function collectImportDiffPlan(
             || existingSong.localCoverNeedsAssetMigration
         ) {
             changedEntries.push({
+                audioFileChanged: !existingSong
+                    || existingSong.fileSignature !== snapshotFile.signature
+                    || existingSong.embeddedMetadataVersion === undefined,
                 handle: traversedFile.handle,
                 file: traversedFile.file,
                 folderName,
@@ -1527,7 +1533,8 @@ async function buildImportedSong(
             : (preserveHydratedAudioMetadata && existingSong?.localCoverSource === 'embedded'
                 ? 'embedded'
                 : undefined),
-        localCoverNeedsAssetMigration: folderCover && !folderCover.assetId
+        // A removed folder cover sends the file back through hydration, to read its embedded one.
+        localCoverNeedsAssetMigration: (folderCover && !folderCover.assetId) || (!folderCover && existingSong?.localCoverSource === 'folder')
             ? true
             : (preserveHydratedAudioMetadata ? existingSong?.localCoverNeedsAssetMigration : undefined),
         hasNoEmbeddedCover: folderCover
@@ -1705,12 +1712,22 @@ async function hydrateSongMetadata(song: LocalSong): Promise<{ song: LocalSong; 
 const removedRootGenerations = new Map<string, number>();
 
 interface HydrationScanSummaryContext {
+    // New or rewritten files: handed to the online metadata fill once their tags are saved.
+    changedFileSongIds: ReadonlySet<string>;
     discoveredSongs: number;
     skippedSongs: number;
     initialFailedSongs: number;
     alreadyHydratedChangedSongs: number;
     startedGlobalEpoch: number;
     startedRootEpoch: number;
+}
+
+function handOverChangedFiles(rootFolderName: string, songs: LocalSong[], changedFileSongIds?: ReadonlySet<string>) {
+    const handOver = songs.filter(song => changedFileSongIds?.has(song.id)).map(song => song.id);
+    if (handOver.length === 0) return;
+    void handleLocalSongFilesChanged(handOver).catch((error: unknown) => {
+        console.warn(`[LocalMusic][Import] Metadata fill for changed files of "${rootFolderName}" failed:`, error);
+    });
 }
 
 async function hydrateImportedSongsInBackground(
@@ -1784,6 +1801,7 @@ async function hydrateImportedSongsInBackground(
                 const visibleBatch = batch.filter(song => !isLocalFolderIgnored(song.folderName || song.filePath, ignoredPaths));
                 repairSwappedTitleArtistAndAlbumMetadata(visibleBatch, songs);
                 if (visibleBatch.length > 0) await saveLocalSongs(visibleBatch);
+                handOverChangedFiles(rootFolderName, visibleBatch, context?.changedFileSongIds);
             });
             savedCount += batch.length;
             if (forceNotify || savedCount % HYDRATION_REFRESH_EVERY === 0 || savedCount === songs.length) {
@@ -1910,6 +1928,8 @@ export async function resumeInterruptedLocalLibraryScans(): Promise<number> {
             skippedSongs: Math.max(0, rootTotal - songsToHydrate.length),
             initialFailedSongs: 0,
             alreadyHydratedChangedSongs: 0,
+            // Never read: the scan that saw these files stopped before handing them over.
+            changedFileSongIds: new Set(songsToHydrate.filter(song => song.embeddedMetadataVersion === undefined).map(song => song.id)),
         }).catch(err => {
             console.warn(`[LocalMusic] Failed to resume interrupted scan for "${rootFolderName}":`, err);
         });
@@ -2275,12 +2295,18 @@ async function importFolderContents(
                 song => song.embeddedMetadataVersion !== EMBEDDED_METADATA_VERSION || song.localCoverNeedsAssetMigration
             );
             const alreadyHydratedChangedSongs = songsToPersist.length - songsNeedingHydration.length;
+            const changedFileSongIds = new Set(processedSongs.flatMap((result, index) => (
+                result.song && diffPlan.changedEntries[index].audioFileChanged ? [result.song.id] : []
+            )));
+            const needingHydrationIds = new Set(songsNeedingHydration.map(song => song.id));
+            handOverChangedFiles(rootFolderName, songsToPersist.filter(song => !needingHydrationIds.has(song.id)), changedFileSongIds);
 
             void hydrateImportedSongsInBackground(rootFolderName, songsNeedingHydration, {
                 discoveredSongs: diffPlan.totalAudioFiles,
                 skippedSongs: diffPlan.reusedSongs.length,
                 initialFailedSongs,
                 alreadyHydratedChangedSongs,
+                changedFileSongIds,
                 startedGlobalEpoch,
                 startedRootEpoch,
             }).catch(error => {
@@ -2421,7 +2447,7 @@ export async function matchLyrics(
                     song.matchedLyricsSongId = bestMatch.id ?? matchContext.metadataCandidate?.songId;
                     song.matchedLyricsSource = bestMatch.source ?? matchContext.metadataCandidate?.source;
                     await recordAutomaticLyricMatchSuccess(song);
-                    await applyMatchedMetadata(song.id, {}, { lyricsOnly: true, songPatch: song, skipIfMarkedPureMusic: true });
+                    await applyMatchedMetadata(song.id, {}, { lyricsOnly: true, songPatch: song, skipIfMarkedPureMusic: true, assignmentOrigin: 'auto-match' });
                     return null;
                 }
 
@@ -2445,7 +2471,7 @@ export async function matchLyrics(
                     await recordAutomaticLyricMatchSuccess(song);
 
                     if (matchContext.metadataCandidate) {
-                        await applyMatchedMetadata(song.id, {}, { lyricsOnly: true, songPatch: song, skipIfMarkedPureMusic: true });
+                        await applyMatchedMetadata(song.id, {}, { lyricsOnly: true, songPatch: song, skipIfMarkedPureMusic: true, assignmentOrigin: 'auto-match' });
                         return bestMatch.lyrics;
                     }
 
@@ -2478,6 +2504,7 @@ export async function matchLyrics(
                             useOnlineCover: Boolean(coverUrl && !hasLocalSongCover(song)),
                         },
                         protectOrigins: ['manual', 'manual-match', 'split'],
+                        assignmentOrigin: 'auto-match',
                         skipIfMarkedPureMusic: true,
                     });
                     return bestMatch.lyrics;
@@ -2545,6 +2572,7 @@ export async function matchLyrics(
             }, {
                 songPatch: { ...song, useOnlineCover: Boolean(coverUrl && !hasLocalSongCover(song)) },
                 protectOrigins: ['manual', 'manual-match', 'split'],
+                assignmentOrigin: 'auto-match',
                 skipIfMarkedPureMusic: true,
             });
 
@@ -2566,7 +2594,7 @@ export async function matchLyrics(
         await recordAutomaticLyricMatchSuccess(song);
 
         if (matchContext.metadataCandidate) {
-            await applyMatchedMetadata(song.id, {}, { lyricsOnly: true, songPatch: song, skipIfMarkedPureMusic: true });
+            await applyMatchedMetadata(song.id, {}, { lyricsOnly: true, songPatch: song, skipIfMarkedPureMusic: true, assignmentOrigin: 'auto-match' });
             return processed.lyrics;
         }
 
@@ -2581,6 +2609,7 @@ export async function matchLyrics(
         }, {
             songPatch: { ...song, useOnlineCover: Boolean(coverUrl && !hasLocalSongCover(song)) },
             protectOrigins: ['manual', 'manual-match', 'split'],
+            assignmentOrigin: 'auto-match',
             skipIfMarkedPureMusic: true,
         });
         return processed.lyrics;

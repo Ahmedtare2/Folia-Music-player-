@@ -156,7 +156,7 @@ export const fillLocalSongMetadataOnline = async (
     if (participants('metadata').ready.length === 0) return { songId: song.id, status: 'skipped' };
     try {
         const target = await buildLocalSongFillSearchTarget(song);
-        const candidate = await findAutomaticOnlineMetadataCandidate(song, signal);
+        const candidate = await findAutomaticOnlineMetadataCandidate(song, signal, target);
         if (signal?.aborted) throw abortError();
         if (!isLocalMetadataAutoMatchEnabled()) return { songId: song.id, status: 'skipped' };
         if (!candidate) {
