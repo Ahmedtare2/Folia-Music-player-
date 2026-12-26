@@ -33,8 +33,10 @@ const currentWritingChar = (laid: LaidLine[], T: number): { c: LaidChar; next: L
         let k = -1;
         line.chars.forEach((c, i) => { if (c.glyph && startOf(c) <= T && (k < 0 || startOf(c) >= startOf(line.chars[k]))) k = i; });
         if (k < 0) continue;
+        // Next in SUNG order: right-to-left lines store their units in screen order, so the array index says nothing.
+        const now = startOf(line.chars[k]);
         let next: LaidChar | null = null;
-        for (let i = k + 1; i < line.chars.length && !next; i += 1) if (line.chars[i].glyph) next = line.chars[i];
+        for (const c of line.chars) if (c.glyph && startOf(c) > now && (!next || startOf(c) < startOf(next))) next = c;
         return { c: line.chars[k], next };
     }
     return null;
@@ -50,6 +52,9 @@ export const pointOnUnit = (c: LaidChar, T: number): { x: number; y: number } =>
     const p = clamp((T - startOf(c)) / writeDur(c));
     return { x: c.x + c.s * (right - (right - left) * p - 0.5), y: c.y };
 };
+
+// Time constant of the follow spring, in seconds: short enough to sweep with the writing without jerking.
+const SPRING = 0.05;
 
 export class NebbiaSpot {
     x = 0; y = 0; r = 0; i = 0;
@@ -69,15 +74,16 @@ export class NebbiaSpot {
             // Joined words travel while they are written, then hand over to the next word in the pause after them.
             const from = hasCursiveJoiningScript(c.ch) && next ? Math.min(startOf(c) + writeDur(c), startOf(next)) : startOf(c);
             const u = next ? smooth(clamp((this.t - from) / Math.max(0.05, startOf(next) - from))) : 0;
-            const here = pointOnUnit(c, this.t), there = next ? pointOnUnit(next, startOf(next)) : here;
+            // Aim slightly ahead by what the spring trails behind, so the light stays on the pen.
+            const here = pointOnUnit(c, this.t + 2 * SPRING), there = next ? pointOnUnit(next, startOf(next)) : here;
             const gx = here.x + (there.x - here.x) * u, gy = here.y + (there.y - here.y) * u, gr = next ? c.s + (next.s - c.s) * u : c.s;
             if (!this.init || dt === 0) {
                 this.x = gx; this.y = gy; this.r = gr;
                 this.vx = this.vy = this.vr = 0;
                 this.init = true;
             }
-            // 临界阻尼弹簧，分几步积分保证稳定；时间常数约 0.1 秒
-            const w = 1 / 0.1, n = Math.ceil(dt / 0.008);
+            // 临界阻尼弹簧，分几步积分保证稳定；时间常数见 SPRING
+            const w = 1 / SPRING, n = Math.ceil(dt / 0.008);
             for (let j = 0; j < n; j += 1) {
                 const h = dt / n;
                 this.vx += (w * w * (gx - this.x) - 2 * w * this.vx) * h; this.x += this.vx * h;
