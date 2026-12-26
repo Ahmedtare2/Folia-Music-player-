@@ -1254,14 +1254,14 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     {/* Portrait: the album cover runs edge to edge from the very top of the screen and fades into the
                         controls (full-bleed style). Landscape keeps the cover card. */}
                     {effectiveCover && !(videoStageState.shouldShowVideo && effectiveAlbumVideoUrl) && (
-                        <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 h-1/2 landscape:hidden" style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)' }}>
+                        <div data-testid="mobile-cover-fullbleed" className="absolute inset-x-0 top-0 aspect-square max-h-[52%] landscape:hidden" style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 62%, rgba(0,0,0,0.75) 76%, rgba(0,0,0,0.3) 90%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 62%, rgba(0,0,0,0.75) 76%, rgba(0,0,0,0.3) 90%, transparent 100%)' }}>
                             <img
                                 src={effectiveCover}
                                 alt=""
                                 aria-hidden="true"
                                 onError={() => setCoverLoadError(true)}
                                 className="h-full w-full object-cover"
-                                style={{ objectPosition: 'center 18%' }}
+                                style={{ objectPosition: 'center' }}
                             />
                         </div>
                     )}
@@ -1352,7 +1352,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <button
                             type="button"
                             onClick={onOpenLattice}
-                            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.07] text-zinc-200 backdrop-blur-md active:scale-95 transition-all"
+                            className={`${displayMode === 'cover' ? 'portrait:hidden ' : ''}flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.07] text-zinc-200 backdrop-blur-md active:scale-95 transition-all`}
                             aria-label="Open Lattice queue collage"
                             title="Lattice Queue Collage"
                         >
@@ -1363,7 +1363,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         type="button"
                         data-testid="mobile-now-playing-eq-btn"
                         onClick={() => onChangeSubDrawer(subDrawer === 'equalizer' ? 'none' : 'equalizer')}
-                        className={`relative flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md active:scale-95 transition-all ${
+                        className={`${displayMode === 'cover' ? 'portrait:hidden ' : ''}relative flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md active:scale-95 transition-all ${
                             subDrawer === 'equalizer'
                                 ? 'bg-white text-zinc-950'
                                 : 'bg-white/[0.07] text-zinc-200'
@@ -1395,7 +1395,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     <button
                         type="button"
                         onClick={() => onChangeSubDrawer(subDrawer === 'queue' ? 'none' : 'queue')}
-                        className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md active:scale-95 transition-all ${
+                        className={`${displayMode === 'cover' ? 'portrait:hidden ' : ''}flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md active:scale-95 transition-all ${
                             subDrawer === 'queue'
                                 ? 'bg-white text-zinc-950'
                                 : 'bg-white/[0.07] text-zinc-200'
@@ -1833,14 +1833,14 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                         <div className="min-w-0 flex-1">
                             <h2
                                 dir={titleDir}
-                                className={`truncate text-base landscape:text-sm font-bold tracking-tight text-white ${displayMode === 'cover' ? 'portrait:text-xl' : ''}`}
+                                className={`truncate text-base landscape:text-sm font-bold tracking-tight text-white ${displayMode === 'cover' ? 'portrait:text-[22px]' : ''}`}
                                 style={{ unicodeBidi: 'plaintext' }}
                             >
                                 {currentSong.name}
                             </h2>
                             <p
                                 dir={artistDir}
-                                className="truncate text-xs font-medium text-zinc-300/90 mt-0.5"
+                                className={`truncate text-xs font-medium text-zinc-300/90 mt-0.5 ${displayMode === 'cover' ? 'portrait:text-[18px] portrait:!text-white/60' : ''}`}
                                 style={{ unicodeBidi: 'plaintext' }}
                             >
                                 {artistName}{albumName && displayMode !== 'cover' ? ` · ${albumName}` : ''}
@@ -1884,7 +1884,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                     <div className="space-y-1 touch-none">
                         <div dir="ltr" className="relative flex h-7 landscape:h-6 items-center touch-pan-x">
                             <div
-                                className="relative h-1.5 w-full overflow-hidden rounded-full"
+                                className={`relative h-1.5 w-full overflow-hidden rounded-full ${displayMode === 'cover' ? 'portrait:h-[7px]' : ''}`}
                                 style={{
                                     backgroundColor: 'rgba(255, 255, 255, 0.16)',
                                     boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.35)',
@@ -1902,7 +1902,7 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                             </div>
                             <div
                                 ref={progressThumbRef}
-                                className="pointer-events-none absolute inset-x-0 h-3"
+                                className={`pointer-events-none absolute inset-x-0 h-3 ${displayMode === 'cover' ? 'portrait:opacity-0' : ''}`}
                                 style={{ transform: 'translateX(0%)' }}
                             >
                                 <div

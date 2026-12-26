@@ -33,8 +33,8 @@ export const loadImagePixels = async (imageUrl: string, { silent = false }: { si
             }
 
             // Resize for performance
-            const width = 50;
-            const height = 50;
+            const width = 72;
+            const height = 72;
             canvas.width = width;
             canvas.height = height;
 
@@ -147,7 +147,8 @@ const clusterBins = (bins: Cluster[], clusterCount: number): Cluster[] => {
 // Grey clusters keep a floor so an all-grey cover still yields its greys in area order.
 const scoreCluster = (cluster: Cluster, totalWeight: number) => {
     const share = cluster.weight / totalWeight;
-    const area = Math.sqrt(share) * (0.1 + 0.9 * smoothstep(0.004, 0.03, share));
+    // share^0.75: the colour that covers most of the art wins over a small loud detail.
+    const area = Math.pow(share, 0.75) * (0.1 + 0.9 * smoothstep(0.004, 0.03, share));
     const chroma = 0.2 + 0.8 * smoothstep(0.02, 0.13, Math.hypot(cluster.a, cluster.b));
     const lightness = 0.25 + 0.75 * Math.max(0, 1 - ((cluster.L - 0.62) / 0.42) ** 2);
     return area * chroma * lightness;

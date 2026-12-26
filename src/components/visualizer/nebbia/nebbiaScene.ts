@@ -1,3 +1,4 @@
+import { hasCursiveJoiningScript } from '../../../utils/lyrics/arabicText';
 import { clamp, NEBBIA_FIXED, smooth } from './nebbiaConstants';
 import { isIconChar, type NebbiaChar, type NebbiaSourceLine } from './nebbiaChars';
 import { isWideChar } from './nebbiaBlocks';
@@ -106,6 +107,22 @@ const applyAppear = (line: LaidLine, tuning: NebbiaTuning, idx: number, seed: nu
     const canFade = tuning.appear.includes('fade');
     const kind = kinds.length ? kinds[Math.floor(createVisualizerRng((seed + idx * 613 + 11) >>> 0)() * kinds.length)] : null;
     const cs = line.chars.filter(c => c.glyph);
+    // Arabic and other joined scripts: each word sweeps over its own sung time, so lag never piles up.
+    if (cs.length && cs.some(c => hasCursiveJoiningScript(c.ch))) {
+        // Line-only timing can spread the words over a long instrumental gap: pull them back to a singable span.
+        const singable = Math.max(1.5, cs.reduce((n, c) => n + [...c.ch].length, 0) * 0.22);
+        const f = line.end - line.t > singable * 2 ? (singable * 1.4) / (line.end - line.t) : 1;
+        for (const c of cs) {
+            c.wt = Math.max(line.t, line.t + (c.t - line.t) * f - 0.08);
+            c.wd = clamp(c.d * f * 0.95, 0.2, 2.5);
+        }
+        if (kind === 'breath') {
+            line.appearBreathAt = cs[0].wt - NEBBIA_FIXED.breathSpread - 0.3;
+            line.appearBreathUntil = line.end + NEBBIA_FIXED.breathHold;
+        }
+        for (const c of line.chars) c.appearDur = kind ? 0 : clamp(c.d * 3, 0.35, 1.2);
+        return;
+    }
     const nat = cs.map(c => naturalWriteTime(c.glyph!, tuning.writeSpeed));
     // Writing has to be done soon after the last word is sung. It used to be allowed to run on until the next line began,
     // which on a line with a gap after it showed the words seconds after they were sung. Now the pen is sped up

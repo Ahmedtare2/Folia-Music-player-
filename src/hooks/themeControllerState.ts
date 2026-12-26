@@ -1,3 +1,4 @@
+import { createVisualizerRng } from '../components/visualizer/visualizerSeedHash';
 import { DualTheme, Theme } from '../types';
 import { applyStoredAnimationIntensityToDualTheme } from '../services/themePreferences';
 import { FALLBACK_AI_DUAL_THEME } from '../services/themeSanitizer';
@@ -163,5 +164,6 @@ export const buildBuiltinDualTheme = ({
     coverColors?: string[];
     random?: () => number;
 } = {}): DualTheme => applyStoredAnimationIntensityToDualTheme(
-    generateBuiltinDualTheme({ coverColors, random }),
+    // Same cover, same theme: without a given generator, seed one from the cover's colours.
+    generateBuiltinDualTheme({ coverColors, random: random ?? (coverColors.length ? createVisualizerRng(coverColors.join('|')) : undefined) }),
 );

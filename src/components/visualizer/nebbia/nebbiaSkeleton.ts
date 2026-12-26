@@ -128,5 +128,11 @@ export const skeletonPolys = (ch: string, fontFamily: string, fontWeight: number
     for (const p of polys) if (p[0][1] + p[0][0] * 0.6 > p[p.length - 1][1] + p[p.length - 1][0] * 0.6) p.reverse();
     const minOf = (p: Pt[], axis: 0 | 1) => p.reduce((m, q) => Math.min(m, q[axis]), Infinity);
     polys.sort((a, b) => (minOf(a, 1) - minOf(b, 1)) * 0.6 + (minOf(a, 0) - minOf(b, 0)));
+    // Right-to-left scripts: every stroke starts at its right end and the word sweeps right to left.
+    if (/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(ch)) {
+        for (const p of polys) if (p[0][0] < p[p.length - 1][0]) p.reverse();
+        const right = (p: Pt[]) => p.reduce((m, q) => Math.max(m, q[0]), -Infinity);
+        polys.sort((a, b) => right(b) - right(a));
+    }
     return polys.length ? polys : null;
 };
