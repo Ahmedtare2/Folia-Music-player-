@@ -280,9 +280,8 @@ export const normalizePaletteCacheKey = (urlOrAssetId: string | null | undefined
     return `url_${fnv1a64Hex(trimmed)}`;
 };
 
-// Bump the prefix when colour extraction changes, so old palettes are read again from the cover.
 const toDiskPaletteFileKey = (normalizedKey: string): string => (
-    `v2-${normalizedKey.startsWith('sha256:') ? normalizedKey.slice('sha256:'.length) : normalizedKey}`
+    normalizedKey.startsWith('sha256:') ? normalizedKey.slice('sha256:'.length) : normalizedKey
 );
 
 const touchMemoryPaletteCache = (key: string, record: CachedCoverPaletteRecord): void => {

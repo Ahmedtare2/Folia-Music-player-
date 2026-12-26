@@ -105,7 +105,10 @@ public class FoliaNativeBridgePlugin extends Plugin {
         activeInstanceRef = new WeakReference<>(this);
         Context context = getContext();
         if (context != null) {
-            ioExecutor.execute(() -> ensureMediaCacheDirectories(context));
+            ioExecutor.execute(() -> {
+                ensureMediaCacheDirectories(context);
+                dropOutdatedPalettes(context);
+            });
         }
     }
 
@@ -132,6 +135,23 @@ public class FoliaNativeBridgePlugin extends Plugin {
             }
         }
         return paletteDbHelper;
+    }
+
+    // Once after the colour ranking changed: saved palettes are recalculated from the cover art.
+    private static void dropOutdatedPalettes(Context context) {
+        File marker = new File(context.getFilesDir(), "palette_ranking_v2");
+        if (marker.exists()) return;
+        File[] files = getMediaCacheNamespaceDir(context, CACHE_NAMESPACE_PALETTES).listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (file.getName().endsWith(".json") && !file.delete()) return;
+            }
+        }
+        try {
+            marker.createNewFile();
+        } catch (java.io.IOException ignored) {
+            // Tried again on the next start.
+        }
     }
 
     public static File getMediaCacheNamespaceDir(Context context, String namespace) {
@@ -2120,55 +2140,55 @@ public class FoliaNativeBridgePlugin extends Plugin {
     }
 
     private static List<String> extractVibrantHexColors(int[] pixels, int count) {
-        List<int[]> candidates = new ArrayList<>();
-        List<int[]> fallback = new ArrayList<>();
-        for (int i = 0; i < pixels.length; i += 2) {
-            int argb = pixels[i];
-            int a = (argb >>> 24) & 0xff;
-            if (a < 128) continue;
+        // Ranked by how much of the cover a colour fills, so a small bright detail cannot lead.
+        java.util.Map<Integer, double[]> bins = new java.util.LinkedHashMap<>();
+        int total = 0;
+        for (int argb : pixels) {
+            if ((argb >>> 24) < 128) continue;
             int r = (argb >>> 16) & 0xff;
             int g = (argb >>> 8) & 0xff;
             int b = argb & 0xff;
-            int max = Math.max(r, Math.max(g, b));
-            int min = Math.min(r, Math.min(g, b));
-            double l = (max + min) / 2.0;
-            double denom = 255.0 - Math.abs(max + min - 255.0);
-            double sat = (max == min || denom <= 0.0) ? 0.0 : (max - min) / denom;
-            int satScore = (int) Math.round(((max - min) / 255.0) * 1000.0);
-            if (sat > 0.2 && l > 30.0 && l < 220.0) {
-                candidates.add(new int[] { r, g, b, satScore });
-            } else if (fallback.size() < 100) {
-                fallback.add(new int[] { r, g, b, satScore });
+            Integer key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+            double[] bin = bins.get(key);
+            if (bin == null) {
+                bin = new double[5];
+                bins.put(key, bin);
             }
+            bin[0] += r;
+            bin[1] += g;
+            bin[2] += b;
+            bin[3] += 1;
+            total++;
         }
-        if (candidates.isEmpty()) {
-            candidates.addAll(fallback);
+        List<double[]> ranked = new ArrayList<>(bins.values());
+        for (double[] bin : ranked) {
+            for (int i = 0; i < 3; i++) bin[i] /= bin[3];
+            double max = Math.max(bin[0], Math.max(bin[1], bin[2]));
+            double min = Math.min(bin[0], Math.min(bin[1], bin[2]));
+            double chroma = (max - min) / 255.0;
+            double light = (max + min) / 510.0;
+            bin[4] = Math.pow(bin[3] / total, 0.75)
+                * (0.2 + 0.8 * Math.min(1.0, chroma / 0.35))
+                * Math.max(0.15, 1.0 - Math.pow((light - 0.5) / 0.5, 2));
         }
-        Collections.sort(candidates, (a, b) -> Integer.compare(b[3], a[3]));
+        Collections.sort(ranked, (x, y) -> Double.compare(y[4], x[4]));
 
-        List<int[]> distinct = new ArrayList<>();
-        for (int[] c : candidates) {
-            if (distinct.size() >= count) break;
+        List<double[]> picks = new ArrayList<>();
+        List<String> hexList = new ArrayList<>();
+        for (double[] c : ranked) {
+            if (picks.size() >= count) break;
             boolean isDistinct = true;
-            for (int[] dc : distinct) {
-                double dist = Math.sqrt(
-                    Math.pow(c[0] - dc[0], 2)
-                    + Math.pow(c[1] - dc[1], 2)
-                    + Math.pow(c[2] - dc[2], 2)
-                );
-                if (dist <= 20.0) {
+            for (double[] p : picks) {
+                double dr = c[0] - p[0], dg = c[1] - p[1], db = c[2] - p[2];
+                if (Math.sqrt(dr * dr + dg * dg + db * db) <= 36.0) {
                     isDistinct = false;
                     break;
                 }
             }
-            if (isDistinct || distinct.isEmpty()) {
-                distinct.add(c);
-            }
-        }
-
-        List<String> hexList = new ArrayList<>(distinct.size());
-        for (int[] c : distinct) {
-            hexList.add(String.format(Locale.ROOT, "#%02x%02x%02x", c[0], c[1], c[2]));
+            if (!isDistinct) continue;
+            picks.add(c);
+            hexList.add(String.format(Locale.ROOT, "#%02x%02x%02x",
+                (int) Math.round(c[0]), (int) Math.round(c[1]), (int) Math.round(c[2])));
         }
         return hexList;
     }
