@@ -1,0 +1,1 @@
+import{i as e,r as t}from"./useMotionSettingsStore-DFQ6H-7W.js";var n=n=>e(e=>t(e,n));export{n as t};
