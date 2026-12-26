@@ -601,7 +601,13 @@ export function useThemeController({
             ? await getCachedThemeStateForSong(songOrId)
             : await getCachedThemeState(songOrId);
 
-        if (cachedTheme.kind === 'dual') {
+        // A saved built-in theme is worked out from the cover again: the same cover always gives the same result,
+        // and themes saved under an older colour rule would otherwise stay wrong for good.
+        const songCover = typeof songOrId === 'object' ? (songOrId as SongResult).album?.coverUrl : null;
+        const rederive = cachedTheme.kind === 'dual' && cachedTheme.theme.dark.provider === 'Built-in'
+            && Boolean(songCover) && !isCustomThemePreferred;
+
+        if (cachedTheme.kind === 'dual' && !rederive) {
             setCurrentSongHasLocalAiTheme(true);
             applyDualTheme(cachedTheme.theme, { respectCustomPreference: false });
             return 'dual' as const;

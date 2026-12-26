@@ -140,3 +140,51 @@ export const extractRepresentativeColorsFromPixels = (
         .sort((a, b) => b.weight - a.weight)
         .map(toHex);
 };
+
+// The theme's colours, read by hue family: shades of one colour count together and a small detail does not lead.
+// A cover that is almost all grey returns a grey, so its theme stays neutral.
+export const extractCoverThemeColors = (pixels: Uint8ClampedArray): string[] => {
+    const chromatic: { r: number; g: number; b: number; h: number; w: number; }[] = [];
+    const grey = { r: 0, g: 0, b: 0, n: 0 };
+    let total = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+        const [r, g, b, a] = [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]];
+        if (a < 128) continue;
+        total += 1;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const chroma = (max - min) / 255;
+        const light = (max + min) / 510;
+        if (chroma > 0.12 && light > 0.08 && light < 0.92) {
+            const d = max - min;
+            const h = ((max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 + 360) % 360;
+            chromatic.push({ r, g, b, h, w: Math.sqrt(chroma) }); // area counts for more than vividness
+        } else {
+            grey.r += r; grey.g += g; grey.b += b; grey.n += 1;
+        }
+    }
+    if (total === 0) return [];
+
+    const hex = (r: number, g: number, b: number) => `#${[r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+    const greyColor = grey.n > 0 ? hex(grey.r / grey.n, grey.g / grey.n, grey.b / grey.n) : null;
+    if (chromatic.length < total * 0.08) return greyColor ? [greyColor] : [];
+
+    const bins = new Array<number>(36).fill(0);
+    for (const p of chromatic) bins[Math.floor(p.h / 10) % 36] += p.w;
+    const scores = bins.map((_, i) => [-2, -1, 0, 1, 2].reduce((sum, o) => sum + bins[(i + o + 36) % 36] * (3 - Math.abs(o)), 0));
+    const gap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+    const family = (bin: number) => {
+        const sum = { r: 0, g: 0, b: 0, w: 0 };
+        for (const p of chromatic) {
+            if (gap(p.h, bin * 10 + 5) > 22) continue;
+            sum.r += p.r * p.w; sum.g += p.g * p.w; sum.b += p.b * p.w; sum.w += p.w;
+        }
+        return hex(sum.r / sum.w, sum.g / sum.w, sum.b / sum.w);
+    };
+    const first = scores.indexOf(Math.max(...scores));
+    let second = -1;
+    scores.forEach((score, i) => {
+        if (gap(i * 10, first * 10) >= 40 && score >= scores[first] * 0.2 && (second < 0 || score > scores[second])) second = i;
+    });
+    return [family(first), ...(second >= 0 ? [family(second)] : []), ...(greyColor ? [greyColor] : [])];
+};

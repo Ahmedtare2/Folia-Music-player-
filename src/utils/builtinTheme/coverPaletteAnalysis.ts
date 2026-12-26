@@ -126,8 +126,12 @@ export const analyzeCoverPalette = (coverColors: string[], random: () => number)
 
     const base = pickBaseColor(parsedColors, random);
     const supportHue = pickSupportHue(parsedColors, base);
-    const scheme = pickScheme(base.s, supportHue, random);
-    const accentJitter = scheme === 'monochrome' ? 0 : (random() - 0.5) * 16;
+    // With a cover to read, only hues that are on it are used; harmony schemes are for coverless songs.
+    const fromCover = parsedColors.length > 0;
+    const scheme: HarmonyScheme = fromCover
+        ? (supportHue !== null ? 'duotone' : 'monochrome')
+        : pickScheme(base.s, supportHue, random);
+    const accentJitter = fromCover || scheme === 'monochrome' ? 0 : (random() - 0.5) * 16;
 
     return {
         baseHue: normalizeHue(base.h),
@@ -136,7 +140,7 @@ export const analyzeCoverPalette = (coverColors: string[], random: () => number)
         baseChroma: base.chroma,
         accentHue: normalizeHue(resolveAccentHue(scheme, base.h, supportHue, random) + accentJitter),
         scheme,
-        tone: pickWeighted<PaletteTone>(random, [
+        tone: fromCover ? (base.chroma > 0.11 ? 'rich' : base.chroma > 0.05 ? 'tinted' : 'ink') : pickWeighted<PaletteTone>(random, [
             { value: 'ink', weight: 3 },
             { value: 'tinted', weight: 4 },
             { value: 'rich', weight: 2.5 },

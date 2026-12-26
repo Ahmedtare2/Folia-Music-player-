@@ -49,7 +49,8 @@ const buildBackgroundColor = (mode: ThemeMode, palette: CoverPalette, random: ()
 
     return hslToHex({
         h: palette.baseHue,
-        s: Math.max(MIN_BACKGROUND_SATURATION, between(random, saturationRange) * coverWeight),
+        // A grey cover keeps a grey ground.
+        s: palette.baseChroma < 0.025 ? 0.02 : Math.max(MIN_BACKGROUND_SATURATION, between(random, saturationRange) * coverWeight),
         l: between(random, lightnessRange),
     });
 };
@@ -97,7 +98,7 @@ const buildAccentColor = (
     const lightness = between(random, ranges.lightness);
     const [minChroma, maxChroma] = ranges.chroma;
     const vividness = clamp01(palette.baseChroma / VIVID_COVER_CHROMA);
-    const chroma = (minChroma + (maxChroma - minChroma) * vividness) * between(random, [0.9, 1.05]);
+    const chroma = palette.baseChroma < 0.025 ? 0 : (minChroma + (maxChroma - minChroma) * vividness) * between(random, [0.9, 1.05]);
 
     const solve = (hslHue: number) => {
         const oklchHue = toOklchHue(hslHue);

@@ -1,3 +1,4 @@
+import { extractCoverThemeColors } from './colorPalette';
 import { extractRepresentativeColorsFromPixels } from './colorPalette';
 import { extractAssetIdFromCoverUrl, resolveLocalCoverObjectUrl } from '../services/localCoverRuntime';
 import { buildBuiltinDualTheme } from '../hooks/themeControllerState';
@@ -185,7 +186,22 @@ export const extractThemeColorsFromPixels = (imageData: Uint8ClampedArray, count
     return picks.map(pick => toHex(oklabToSrgb(pick)));
 };
 
+// Read from the image itself, so palettes saved by an older rule (or by Android) do not decide the theme.
+const themeColorMemo = new Map<string, string[]>();
+
 export const extractColors = async (imageUrl: string, count: number = 5): Promise<string[]> => {
+    const known = themeColorMemo.get(imageUrl);
+    if (known) return known.slice(0, count);
+    const fresh = await Promise.race([
+        loadImagePixels(imageUrl, { silent: true }).catch(() => null),
+        new Promise<null>(resolve => setTimeout(() => resolve(null), 1500)),
+    ]);
+    const fromImage = fresh ? extractCoverThemeColors(fresh) : [];
+    if (fromImage.length > 0) {
+        themeColorMemo.set(imageUrl, fromImage);
+        return fromImage.slice(0, count);
+    }
+
     const cached = await readCachedCoverPalette(imageUrl);
     if (cached?.vibrantColors && cached.vibrantColors.length > 0) {
         return cached.vibrantColors.slice(0, count);
