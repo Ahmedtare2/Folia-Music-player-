@@ -332,6 +332,7 @@ export interface FoliaNativeBridgePluginContract {
         refreshRate?: number;
         dim?: number;
     }>;
+    mediaVolume?: (options: { volume?: number }) => Promise<{ volume: number }>;
     setNativeVisualizerPalette?: (options: FoliaNativeVisualizerPaletteOptions) => Promise<{
         ok: boolean;
         colorCount?: number;
@@ -1163,6 +1164,17 @@ export const setAndroidNativeVisualizerState = async (
         return Boolean(res?.ok ?? true);
     } catch {
         return false;
+    }
+};
+
+/** Reads the phone's media volume (0..1), setting it first when a value is given. Null off Android. */
+export const androidMediaVolume = async (volume?: number): Promise<number | null> => {
+    const plugin = getNativePlugin();
+    if (!plugin?.mediaVolume) return null;
+    try {
+        return (await plugin.mediaVolume(volume === undefined ? {} : { volume })).volume;
+    } catch {
+        return null;
     }
 };
 

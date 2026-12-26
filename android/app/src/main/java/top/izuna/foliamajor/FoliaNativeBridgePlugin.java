@@ -1741,6 +1741,25 @@ public class FoliaNativeBridgePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void mediaVolume(PluginCall call) {
+        android.media.AudioManager audio = getContext() == null ? null
+            : (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (audio == null) {
+            call.reject("Audio service unavailable");
+            return;
+        }
+        int stream = android.media.AudioManager.STREAM_MUSIC;
+        int max = Math.max(1, audio.getStreamMaxVolume(stream));
+        Float wanted = call.getFloat("volume");
+        if (wanted != null) {
+            audio.setStreamVolume(stream, Math.round(Math.max(0f, Math.min(1f, wanted)) * max), 0);
+        }
+        JSObject res = new JSObject();
+        res.put("volume", (double) audio.getStreamVolume(stream) / max);
+        call.resolve(res);
+    }
+
+    @PluginMethod
     public void setVolume(PluginCall call) {
         Float volParam = call.getFloat("volume", 1.0f);
         float volume = volParam != null ? Math.max(0f, Math.min(1f, volParam)) : 1.0f;

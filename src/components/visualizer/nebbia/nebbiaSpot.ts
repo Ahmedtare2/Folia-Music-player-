@@ -1,3 +1,4 @@
+import { hasCursiveJoiningScript } from '../../../utils/lyrics/arabicText';
 import { clamp, smooth } from './nebbiaConstants';
 import type { LaidChar, LaidLine } from './nebbiaScene';
 
@@ -39,6 +40,17 @@ const currentWritingChar = (laid: LaidLine[], T: number): { c: LaidChar; next: L
     return null;
 };
 
+const writeDur = (c: LaidChar) => Math.max(0.05, c.appearDur > 0 ? c.appearDur : c.wd);
+
+// Where the light sits on a unit at time T. A joined-script word is one unit, so sweep it from its right edge to its left.
+export const pointOnUnit = (c: LaidChar, T: number): { x: number; y: number } => {
+    if (!c.glyph || !hasCursiveJoiningScript(c.ch)) return { x: c.x, y: c.y };
+    let left = Infinity, right = -Infinity;
+    for (const st of c.glyph.strokes) for (const [px] of st.pts) { left = Math.min(left, px); right = Math.max(right, px); }
+    const p = clamp((T - startOf(c)) / writeDur(c));
+    return { x: c.x + c.s * (right - (right - left) * p - 0.5), y: c.y };
+};
+
 export class NebbiaSpot {
     x = 0; y = 0; r = 0; i = 0;
     private vx = 0; private vy = 0; private vr = 0;
@@ -54,8 +66,11 @@ export class NebbiaSpot {
         const cur = currentWritingChar(laid, this.t);
         if (cur) {
             const { c, next } = cur;
-            const u = next ? smooth(clamp((this.t - startOf(c)) / Math.max(0.05, startOf(next) - startOf(c)))) : 0;
-            const gx = next ? c.x + (next.x - c.x) * u : c.x, gy = next ? c.y + (next.y - c.y) * u : c.y, gr = next ? c.s + (next.s - c.s) * u : c.s;
+            // Joined words travel while they are written, then hand over to the next word in the pause after them.
+            const from = hasCursiveJoiningScript(c.ch) && next ? Math.min(startOf(c) + writeDur(c), startOf(next)) : startOf(c);
+            const u = next ? smooth(clamp((this.t - from) / Math.max(0.05, startOf(next) - from))) : 0;
+            const here = pointOnUnit(c, this.t), there = next ? pointOnUnit(next, startOf(next)) : here;
+            const gx = here.x + (there.x - here.x) * u, gy = here.y + (there.y - here.y) * u, gr = next ? c.s + (next.s - c.s) * u : c.s;
             if (!this.init || dt === 0) {
                 this.x = gx; this.y = gy; this.r = gr;
                 this.vx = this.vy = this.vr = 0;

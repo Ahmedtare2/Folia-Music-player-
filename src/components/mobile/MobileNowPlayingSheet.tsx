@@ -1,3 +1,4 @@
+import { androidMediaVolume } from '../../services/android/foliaAndroidBridge';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionValue, useMotionValueEvent } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -514,6 +515,21 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
     const isEqualizerEnabled = useAudioSettingsStore(state => state.audioEqualizerSettings.enabled);
     const playerVolume = useAudioSettingsStore(state => state.volume);
     const setPlayerVolume = useAudioSettingsStore(state => state.handleSetVolume);
+    // On Android the slider is the phone's media volume; polled so the hardware buttons move it too.
+    const [phoneVolume, setPhoneVolume] = React.useState<number | null>(null);
+    React.useEffect(() => {
+        let live = true;
+        let restored = false;
+        const read = () => void androidMediaVolume().then(value => {
+            if (!live || value === null) return;
+            setPhoneVolume(value);
+            // The app's own gain has no control of its own here, so it must not stay turned down.
+            if (!restored) { restored = true; if (!useAudioSettingsStore.getState().isMuted) setPlayerVolume(1); }
+        });
+        read();
+        const timer = window.setInterval(() => { if (!document.hidden) read(); }, 500);
+        return () => { live = false; window.clearInterval(timer); };
+    }, [setPlayerVolume]);
     const automixOn = useAutomixSettingsStore(state => state.automixEnabled);
     const toggleAutomix = useAutomixSettingsStore(state => state.handleToggleAutomix);
     const openDesktopEqualizer = useAudioSettingsStore(state => state.openAudioEqualizer);
@@ -2083,8 +2099,13 @@ export const MobileNowPlayingSheet: React.FC<MobileNowPlayingSheetProps> = ({
                                     min={0}
                                     max={1}
                                     step={0.01}
-                                    value={playerVolume}
-                                    onChange={(e) => setPlayerVolume(Number(e.currentTarget.value))}
+                                    value={phoneVolume ?? playerVolume}
+                                    onChange={(e) => {
+                                        const next = Number(e.currentTarget.value);
+                                        if (phoneVolume === null) { setPlayerVolume(next); return; }
+                                        setPhoneVolume(next);
+                                        void androidMediaVolume(next);
+                                    }}
                                     aria-label="Volume"
                                     className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/25 accent-white"
                                 />
